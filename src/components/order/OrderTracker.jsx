@@ -42,9 +42,9 @@ const OrderTracker = ({ order }) => {
             )}
             <span
               className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-semibold ${
-                done ? 'border-brand-600 bg-brand-600 text-white'
-                  : active ? 'border-brand-600 bg-white text-brand-700'
-                    : 'border-line bg-white text-ink-faint'
+                done ? 'border-brand-600 bg-brand-600 text-on-brand'
+                  : active ? 'border-brand-600 bg-surface text-brand-700'
+                    : 'border-line bg-surface text-ink-faint'
               }`}
             >
               {done ? <Check size={14} strokeWidth={3} /> : i + 1}

@@ -42,7 +42,7 @@ const SearchBox = ({ value, onChange, label }) => (
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={label}
-      className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+      className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
     />
   </label>
 );
@@ -295,7 +295,7 @@ const AdminTaxonomy = () => {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.key)}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${active ? 'bg-white text-brand-800 shadow-[var(--shadow-card)]' : 'text-ink-soft hover:bg-white/60 hover:text-ink'}`}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${active ? 'bg-surface text-brand-800 shadow-[var(--shadow-card)]' : 'text-ink-soft hover:bg-surface/60 hover:text-ink'}`}
             >
               <Icon size={16} /> {t.label}
               {t.count !== undefined && <span className="rounded-full bg-line-soft px-2 py-0.5 text-[11px] tabular-nums text-ink-soft">{t.count}</span>}
@@ -308,7 +308,7 @@ const AdminTaxonomy = () => {
       {!data && !loadError && <div className="p-16 text-center"><Loader2 size={24} className="mx-auto animate-spin text-brand-500" /></div>}
 
       {data && tab === 'niches' && (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <form onSubmit={addNiche} className="grid gap-3 border-b border-line p-4 sm:grid-cols-[1fr_220px_auto] sm:items-end sm:px-6">
             <Field label="New niche" htmlFor="niche-name" error={addError.niche}>
               <Input id="niche-name" value={newNiche.name} maxLength={80} onChange={(e) => setNewNiche((v) => ({ ...v, name: e.target.value }))} placeholder="e.g. Home Insurance" error={addError.niche} />
@@ -343,7 +343,7 @@ const AdminTaxonomy = () => {
       )}
 
       {data && tab === 'countries' && (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <form onSubmit={addCountry} className="grid gap-3 border-b border-line p-4 sm:grid-cols-[110px_1fr_200px_auto] sm:items-end sm:px-6">
             <Field label="Code" htmlFor="country-code" error={addError.code}>
               <Input

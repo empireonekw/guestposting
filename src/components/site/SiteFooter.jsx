@@ -20,7 +20,7 @@ const SiteFooter = ({ taxonomy }) => {
   const countries = POPULAR_COUNTRIES.map((c) => taxonomy.countries.find((x) => x.code === c)).filter(Boolean);
 
   return (
-    <footer className="bg-night text-mist">
+    <footer className="bg-aurora grain text-mist">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">

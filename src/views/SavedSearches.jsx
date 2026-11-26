@@ -79,7 +79,7 @@ const Row = ({ search, describe, onChange, onDelete }) => {
               value={search.alerts}
               disabled={busy}
               onChange={(e) => save({ alerts: e.target.value })}
-              className="h-9 rounded-lg border border-line bg-white pl-8 pr-2 text-[13px] text-ink outline-none focus:border-brand-500"
+              className="h-9 rounded-lg border border-line bg-surface pl-8 pr-2 text-[13px] text-ink outline-none focus:border-brand-500"
             >
               {ALERTS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
             </select>
@@ -136,7 +136,7 @@ const SavedSearches = () => {
         <Button href="/sites" variant="secondary">New search</Button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         {error ? (
           <p className="p-12 text-center text-[14px] text-danger">{error}</p>
         ) : !data ? (

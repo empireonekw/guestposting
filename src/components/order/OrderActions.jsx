@@ -230,7 +230,7 @@ const OrderActions = ({ order, onAct, busy }) => {
   const any = order.actions?.some((a) => !['dispute_reply', 'resolve', 'check_link', 'report_link', 'link_fixed', 'link_open_case', 'link_resolve'].includes(a));
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <h2 className="text-[15px] font-semibold text-ink">Next step</h2>
       <p className={`mt-1 text-[14px] ${order.late ? 'font-medium text-amber-700' : 'text-ink-soft'}`}>{statusLine(order)}</p>
       {order.status === 'published' && order.liveLink && (

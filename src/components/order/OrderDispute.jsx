@@ -57,7 +57,7 @@ const Decide = ({ order, onAct, busy }) => {
       <p className="flex items-center gap-2 text-[14px] font-semibold text-ink"><Gavel size={16} /> Decide this dispute</p>
       <div className="space-y-2">
         {DISPUTE_OUTCOMES.map((o) => (
-          <label key={o.value} className={`flex cursor-pointer gap-3 rounded-lg border bg-white p-3 ${outcome === o.value ? 'border-brand-500' : 'border-line'}`}>
+          <label key={o.value} className={`flex cursor-pointer gap-3 rounded-lg border bg-surface p-3 ${outcome === o.value ? 'border-brand-500' : 'border-line'}`}>
             <input type="radio" name="outcome" value={o.value} checked={outcome === o.value} onChange={() => { setOutcome(o.value); setError(''); }} className="mt-1 accent-brand-600" />
             <span>
               <span className="block text-[14px] font-medium text-ink">{o.label}</span>
@@ -91,7 +91,7 @@ const OrderDispute = ({ order, onAct, busy }) => {
   const resolution = d.resolution?.outcome ? DISPUTE_OUTCOMES.find((o) => o.value === d.resolution.outcome) : null;
 
   return (
-    <section className="rounded-2xl border border-red-200 bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="rounded-2xl border border-red-200 bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Scale size={17} className="text-danger" /> Dispute</h2>
         {resolution

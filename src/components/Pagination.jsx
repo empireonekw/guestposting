@@ -31,7 +31,7 @@ const Pagination = ({ page, pages, total, limit, onChange, label = 'results' }) 
             onClick={() => onChange(page - 1)}
             disabled={page <= 1}
             aria-label="Previous page"
-            className={`${btn} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed`}
+            className={`${btn} border border-slate-200 bg-surface text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed`}
           >
             <ChevronLeft size={16} />
           </button>
@@ -44,7 +44,7 @@ const Pagination = ({ page, pages, total, limit, onChange, label = 'results' }) 
                 key={n}
                 onClick={() => onChange(n)}
                 aria-current={n === page ? 'page' : undefined}
-                className={`${btn} ${n === page ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+                className={`${btn} ${n === page ? 'bg-slate-900 text-on-dark' : 'border border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'}`}
               >
                 {n}
               </button>
@@ -55,7 +55,7 @@ const Pagination = ({ page, pages, total, limit, onChange, label = 'results' }) 
             onClick={() => onChange(page + 1)}
             disabled={page >= pages}
             aria-label="Next page"
-            className={`${btn} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed`}
+            className={`${btn} border border-slate-200 bg-surface text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed`}
           >
             <ChevronRight size={16} />
           </button>

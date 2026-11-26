@@ -32,9 +32,9 @@ const Delta = ({ current, previous, dark = false }) => {
 
 const BigCard = ({ label, value, previous, format = (v) => v.toLocaleString(), days, variant = 'white', href, delta }) => {
   const styles = {
-    brand: 'bg-brand-gradient text-white border-transparent',
+    brand: 'bg-brand-gradient text-on-brand border-transparent',
     dark: 'bg-aurora text-white border-transparent',
-    white: 'bg-white text-ink border-line',
+    white: 'bg-surface text-ink border-line',
   }[variant];
   const sub = variant === 'white' ? 'text-ink-soft' : 'text-white/75';
   const body = (
@@ -94,7 +94,7 @@ const AdminOverview = () => {
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Overview</h1>
           <p className="mt-2 text-[15px] text-ink-soft">Orders, sign-ups and listings on {BRAND.name}, compared with the previous {days} days.</p>
         </div>
-        <label className="relative inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white pl-4 pr-3 text-[14px] font-medium text-ink shadow-[var(--shadow-card)]">
+        <label className="relative inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-[14px] font-medium text-ink shadow-[var(--shadow-card)]">
           <Calendar size={16} className="text-ink-faint" />
           <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Period" className="cursor-pointer appearance-none bg-transparent pr-5 outline-none">
             {PERIODS.map((p) => <option key={p} value={p}>Last {p} days</option>)}
@@ -110,7 +110,7 @@ const AdminOverview = () => {
 
       {!data ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="h-[168px] animate-pulse rounded-3xl bg-white" />)}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="h-[168px] animate-pulse rounded-3xl bg-surface" />)}
         </div>
       ) : (
         <>
@@ -123,7 +123,7 @@ const AdminOverview = () => {
           </div>
 
           {/* Strip */}
-          <div className="mt-4 grid grid-cols-2 divide-line overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-card)] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x">
+          <div className="mt-4 grid grid-cols-2 divide-line overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x">
             {[
               ['New sellers', c.newSellers.current, c.newSellers],
               ['New listings', c.newListings.current, c.newListings],
@@ -144,14 +144,14 @@ const AdminOverview = () => {
 
           {/* Charts */}
           <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_380px]">
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-lg font-semibold text-ink">Order value over time</h2>
               </div>
               <p className="mb-2 text-[15px] text-ink-soft"><span className="font-bold text-ink">{money(c.orderValue.current)}</span> in total <Delta current={c.orderValue.current} previous={c.orderValue.previous} /></p>
               <OrderValueChart series={data.series} />
             </section>
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <h2 className="text-lg font-semibold text-ink">Listings by status</h2>
               <p className="mb-5 text-[14px] text-ink-soft">Every website sellers and our team added</p>
               <StatusDonut
@@ -160,7 +160,7 @@ const AdminOverview = () => {
                 parts={[
                   { label: 'Live', value: t.liveSites, color: '#059669' },
                   { label: 'Waiting for review', value: t.pendingSites, color: '#d97706' },
-                  { label: 'Changes requested', value: t.changesSites || 0, color: '#8B7CC7' },
+                  { label: 'Changes requested', value: t.changesSites || 0, color: 'var(--color-brand-500)' },
                   { label: 'Rejected', value: t.rejectedSites, color: '#dc2626' },
                 ]}
               />
@@ -169,7 +169,7 @@ const AdminOverview = () => {
 
           {/* Lists */}
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <section className="rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+            <section className="rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
               <h2 className="px-3 pb-2 pt-2 text-lg font-semibold text-ink">Needs attention</h2>
               {a.newServices > 0 && <AttentionRow icon={PackageCheck} label="New package and service orders" count={a.newServices} href="/admin/service-orders?status=new" tone="bg-amber-50 text-amber-700" />}
               {a.lateServices > 0 && <AttentionRow icon={PackageCheck} label="Late package and service orders" count={a.lateServices} href="/admin/service-orders?status=late" tone="bg-red-50 text-red-700" />}
@@ -179,7 +179,7 @@ const AdminOverview = () => {
               <AttentionRow icon={CalendarClock} label="Metrics out of date" count={a.stale} href="/admin/metrics?view=stale" tone="bg-line-soft text-ink-soft" />
             </section>
 
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-ink">Recent orders</h2>
                 <Link href="/admin/orders" className="text-[13px] font-semibold text-brand-700 hover:underline">All orders</Link>
@@ -201,7 +201,7 @@ const AdminOverview = () => {
               )}
             </section>
 
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-ink">Waiting for review</h2>
                 <Link href="/admin/listings" className="text-[13px] font-semibold text-brand-700 hover:underline">Review</Link>

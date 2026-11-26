@@ -79,7 +79,7 @@ const AdminReviews = () => {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Reviews</h1>
         <p className="mt-1 text-[14px] text-ink-soft">Check what was reported and hide what is abusive, fake or off-topic. An honest bad review should stay.</p>
       </div>
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-6 lg:flex-row lg:items-center">
           <div className="flex flex-wrap gap-1" role="tablist">
             {TABS.map((t) => (
@@ -94,7 +94,7 @@ const AdminReviews = () => {
             <span className="sr-only">Search reviews</span>
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
             <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Text, website, buyer or seller…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
           </label>
         </div>
         {error && <p className="border-b border-line bg-red-50 px-6 py-3 text-[13px] text-red-800">{error}</p>}

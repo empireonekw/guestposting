@@ -283,14 +283,14 @@ const AdminCoupons = () => {
           ['Discount given', totals ? money(totals.discount) : '–'],
           ['Paid by those buyers', totals ? money(totals.sales) : '–'],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+          <div key={label} className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
             <p className="text-[12px] font-medium text-ink-faint">{label}</p>
             <p className="mt-1 text-xl font-bold tabular-nums text-ink">{value}</p>
           </div>
         ))}
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1" role="tablist">
             {TABS.map((t) => (
@@ -302,7 +302,7 @@ const AdminCoupons = () => {
           <label className="relative lg:w-72">
             <span className="sr-only">Search coupons</span>
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Code or description…" className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Code or description…" className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
           </label>
         </div>
 
@@ -322,7 +322,7 @@ const AdminCoupons = () => {
               <li key={c._id} className="flex flex-col gap-3 px-4 py-3.5 sm:px-6 md:flex-row md:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-ink px-2 py-0.5 font-mono text-[13px] font-semibold tracking-wide text-white">{c.code}</span>
+                    <span className="rounded-md bg-ink px-2 py-0.5 font-mono text-[13px] font-semibold tracking-wide text-on-dark">{c.code}</span>
                     <Badge tone={STATE[c.state]?.tone}>{STATE[c.state]?.label || c.state}</Badge>
                     <span className="text-[13px] font-medium text-ink">{c.summary}</span>
                   </div>

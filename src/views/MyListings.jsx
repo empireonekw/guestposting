@@ -111,7 +111,7 @@ const MyListings = () => {
         </div>
         <button 
           onClick={() => router.push('/add-listing')}
-          className="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-medium text-[14px] shadow-lg shadow-blue-500/20 flex items-center gap-2 hover:bg-blue-700 transition-all active:scale-95"
+          className="bg-blue-600 text-on-brand px-5 py-2.5 rounded-lg font-medium text-[14px] shadow-lg shadow-blue-500/20 flex items-center gap-2 hover:bg-blue-700 transition-all active:scale-95"
         >
           <Plus size={18} /> Add New Site
         </button>
@@ -123,7 +123,7 @@ const MyListings = () => {
           { label: 'Live Inventory', val: stats.approvedListings || 0, icon: <CheckCircle2 size={18}/>, color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: 'Pending Review', val: stats.pendingListings || 0, icon: <Loader2 size={18}/>, color: 'text-amber-600', bg: 'bg-amber-50' },
         ].map((s, i) => (
-          <div key={i} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between transition-colors">
+          <div key={i} className="bg-surface p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between transition-colors">
             <div>
               <p className="text-[12px] font-semibold text-slate-500 uppercase tracking-wider mb-1">{s.label}</p>
               <p className={`text-2xl font-bold text-slate-900`}>{loading ? '...' : s.val}</p>
@@ -136,7 +136,7 @@ const MyListings = () => {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible"> {/* CHANGED TO overflow-visible */}
+      <div className="bg-surface rounded-2xl border border-slate-200 shadow-sm overflow-visible"> {/* CHANGED TO overflow-visible */}
         <div className="overflow-x-auto overflow-y-visible"> {/* CHANGED TO overflow-y-visible */}
           <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
@@ -210,7 +210,7 @@ const MyListings = () => {
                       <div className="flex justify-end items-center gap-2 relative">
                         
                         {activeConfirmId === site._id && (
-                          <div className={`absolute right-0 z-50 w-64 p-4 bg-white border border-slate-200 shadow-2xl rounded-2xl animate-in fade-in zoom-in-95 duration-200 ${
+                          <div className={`absolute right-0 z-50 w-64 p-4 bg-surface border border-slate-200 shadow-2xl rounded-2xl animate-in fade-in zoom-in-95 duration-200 ${
                             index === 0 ? 'top-full mt-2' : 'bottom-full mb-3'
                           }`}> 
                             {/* FIX: index === 0 ? 'top-full' : 'bottom-full' ensures first row popup goes DOWN */}
@@ -228,7 +228,7 @@ const MyListings = () => {
                               </div>
                             </div>
                             {/* Pointer Arrow Adjustment */}
-                            <div className={`absolute right-4 w-3 h-3 bg-white border-slate-200 rotate-45 ${
+                            <div className={`absolute right-4 w-3 h-3 bg-surface border-slate-200 rotate-45 ${
                               index === 0 ? '-top-1.5 border-t border-l' : '-bottom-1.5 border-b border-r'
                             }`}></div>
                           </div>

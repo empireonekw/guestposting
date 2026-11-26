@@ -3,14 +3,14 @@
 import { useRef, useState } from 'react';
 import { money } from '@/lib/format';
 
-// Order value per day: this period (brand purple, solid) against the previous
+// Order value per day: this period (dark slate, solid) against the previous
 // period (muted grey, dashed) on one axis. Legend names both lines, the
 // tooltip shows both values, and a table view is one click away.
 const W = 760;
 const H = 280;
 const PAD = { top: 16, right: 16, bottom: 30, left: 56 };
-const CURRENT = '#7058AD';
-const PREVIOUS = '#9C97B3';
+const CURRENT = 'var(--color-brand-600)';
+const PREVIOUS = 'var(--color-slate-500)';
 
 const niceMax = (v) => {
   if (v <= 0) return 10;
@@ -76,10 +76,10 @@ export const OrderValueChart = ({ series = [] }) => {
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + innerH} stroke="var(--color-slate-300)" />}
             <path d={line('previous')} fill="none" stroke={PREVIOUS} strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" />
             <path d={line('value')} fill="none" stroke={CURRENT} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-            {hp && <circle cx={x(hover)} cy={y(hp.value)} r="4.5" fill={CURRENT} stroke="#fff" strokeWidth="2" />}
+            {hp && <circle cx={x(hover)} cy={y(hp.value)} r="4.5" fill={CURRENT} stroke="var(--color-surface)" strokeWidth="2" />}
           </svg>
           {hp && (
-            <div className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg border border-line bg-white px-3 py-2 text-[12px] shadow-[var(--shadow-pop)]" style={{ left: `${(x(hover) / W) * 100}%`, transform: hover > n / 2 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }}>
+            <div className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] shadow-[var(--shadow-pop)]" style={{ left: `${(x(hover) / W) * 100}%`, transform: hover > n / 2 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }}>
               <p className="mb-1 font-semibold text-ink">{dayLabel(hp.day)}</p>
               <p className="flex justify-between gap-4 text-ink-soft"><span>This period</span><span className="font-semibold tabular-nums text-ink">{money(hp.value)}</span></p>
               <p className="flex justify-between gap-4 text-ink-soft"><span>Orders</span><span className="font-semibold tabular-nums text-ink">{hp.orders}</span></p>

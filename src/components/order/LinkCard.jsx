@@ -90,7 +90,7 @@ const ResolveForm = ({ order, onAct, busy }) => {
     <form onSubmit={submit} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/50 p-4">
       <p className="text-[14px] font-semibold text-ink">Settle this lost link</p>
       {options.map((o) => (
-        <label key={o.value} className={`flex cursor-pointer gap-3 rounded-lg border bg-white p-3 ${outcome === o.value ? 'border-brand-500' : 'border-line'}`}>
+        <label key={o.value} className={`flex cursor-pointer gap-3 rounded-lg border bg-surface p-3 ${outcome === o.value ? 'border-brand-500' : 'border-line'}`}>
           <input type="radio" name="link-outcome" value={o.value} checked={outcome === o.value} onChange={() => { setOutcome(o.value); setError(''); }} className="mt-1 accent-brand-600" />
           <span>
             <span className="block text-[14px] font-medium text-ink">{o.label}</span>
@@ -124,7 +124,7 @@ const LinkCard = ({ order, onAct, busy }) => {
   const monitored = order.status === 'completed' && link.guaranteeUntil;
 
   return (
-    <section className={`rounded-2xl border bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 ${open ? 'border-red-200' : 'border-line'}`}>
+    <section className={`rounded-2xl border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6 ${open ? 'border-red-200' : 'border-line'}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><ShieldCheck size={17} className="text-brand-600" /> Link check</h2>
         {status && <Badge tone={LINK_STATUS_TONE[status]}>{LINK_STATUS_LABEL[status] || status}</Badge>}

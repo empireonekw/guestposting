@@ -48,7 +48,7 @@ const AdminLogs = () => {
       {/* Header - Modernized */}
       <div className="mb-8 border-b border-slate-200 pb-5">
         <div className="flex items-center gap-3 mb-1">
-          <div className="p-2 bg-slate-900 text-white rounded-lg shadow-sm">
+          <div className="p-2 bg-slate-900 text-on-dark rounded-lg shadow-sm">
             <Activity size={20} />
           </div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">System Audit Trail</h1>
@@ -57,7 +57,7 @@ const AdminLogs = () => {
       </div>
 
       {/* Timeline Container */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+      <div className="bg-surface border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
         
         {loading ? (
           /* Sleek Skeleton for Timeline */
@@ -100,7 +100,7 @@ const AdminLogs = () => {
                   </div>
 
                   {/* Timeline Node */}
-                  <div className={`absolute -left-[17px] top-1.5 w-8 h-8 rounded-full ${style.bg} border-4 border-white flex items-center justify-center shadow-sm transition-transform group-hover:scale-110`}>
+                  <div className={`absolute -left-[17px] top-1.5 w-8 h-8 rounded-full ${style.bg} border-4 border-surface flex items-center justify-center shadow-sm transition-transform group-hover:scale-110`}>
                     <Icon size={14} className={style.color} strokeWidth={2.5} />
                   </div>
 

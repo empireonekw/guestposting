@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { Mail, Lock, User, Briefcase, ArrowLeft, ShieldCheck, TrendingUp, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
 import BRAND from '@/data/brand';
+import ThemeToggle from '@/components/theme/ThemeToggle';
 import Logo from '@/components/ui/Logo';
 
 const Register = () => {
@@ -35,10 +36,10 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex w-full bg-white font-sans selection:bg-blue-100">
+    <div className="min-h-screen flex w-full bg-surface font-sans selection:bg-blue-100">
       
       {/* Left Panel - Brand Identity */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#0F172A] text-white flex-col justify-between p-20 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-aurora text-white flex-col justify-between p-20 relative overflow-hidden">
         {/* Subtle Ambient Glows */}
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px]"></div>
         <div className="absolute bottom-[-5%] right-[-5%] w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[100px]"></div>
@@ -79,6 +80,7 @@ const Register = () => {
         >
           <ArrowLeft size={16} /> Back to Home
         </Link>
+        <ThemeToggle className="absolute right-6 top-6 lg:right-12 lg:top-10" />
 
         <div className="max-w-[400px] w-full mx-auto mt-12 lg:mt-0">
           <div className="mb-10 text-center lg:text-left">
@@ -104,7 +106,7 @@ const Register = () => {
                   placeholder="e.g. John Doe"
                   required
                   onChange={handleChange}
-                  className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
+                  className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -120,7 +122,7 @@ const Register = () => {
                   placeholder="name@company.com"
                   required
                   onChange={handleChange}
-                  className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
+                  className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -137,7 +139,7 @@ const Register = () => {
                   required
                   minLength="6"
                   onChange={handleChange}
-                  className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
+                  className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -150,7 +152,7 @@ const Register = () => {
                 <select
                   name="role"
                   onChange={handleChange}
-                  className="w-full pl-11 pr-10 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 appearance-none cursor-pointer"
+                  className="w-full pl-11 pr-10 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 appearance-none cursor-pointer"
                 >
                   <option value="buyer">I want to BUY guest posts</option>
                   <option value="seller">I want to SELL guest posts</option>
@@ -164,7 +166,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-slate-900 text-white font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-70 flex justify-center items-center gap-2 mt-4"
+              className="w-full bg-slate-900 text-on-dark font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-70 flex justify-center items-center gap-2 mt-4"
             >
               {loading ? (
                 <>

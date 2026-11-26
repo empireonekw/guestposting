@@ -71,9 +71,9 @@ const Saved = () => {
         </div>
       </div>
 
-      {note && <p role="status" className="mb-4 rounded-xl border border-line bg-white px-4 py-3 text-[13px] text-ink">{note}</p>}
+      {note && <p role="status" className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-[13px] text-ink">{note}</p>}
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         {error ? (
           <p className="p-12 text-center text-[14px] text-danger">{error}</p>
         ) : !data ? (

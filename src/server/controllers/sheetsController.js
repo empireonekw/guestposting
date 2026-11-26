@@ -143,14 +143,14 @@ const addTab = (book, name, sites, taxonomy, admin, used) => {
   sites.forEach((l) => ws.addRow(rowFor(l, taxonomy)));
   const header = ws.getRow(1);
   header.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF5A3B8C' } };
+  header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF14110F' } };
   header.alignment = { vertical: 'middle', wrapText: true };
   header.height = 32;
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: ws.columns.length } };
   ['price', 'li'].forEach((k) => { ws.getColumn(k).numFmt = '#,##0.00'; });
   ['traffic', 'semrush', 'keywords'].forEach((k) => { ws.getColumn(k).numFmt = '#,##0'; });
   ws.getColumn('checked').numFmt = 'yyyy-mm-dd';
-  ws.getColumn('order').font = { color: { argb: 'FF5A3B8C' }, underline: true };
+  ws.getColumn('order').font = { color: { argb: 'FF14110F' }, underline: true };
   return ws;
 };
 

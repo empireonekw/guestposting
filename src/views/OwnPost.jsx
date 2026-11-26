@@ -73,12 +73,12 @@ const OwnPost = () => {
       </p>
 
       {sites.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-line bg-white p-8 text-center shadow-[var(--shadow-card)]">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-8 text-center shadow-[var(--shadow-card)]">
           <p className="text-[14px] text-ink-soft">You don&rsquo;t have any websites listed yet.</p>
           <Button href="/add-listing" className="mt-4">Add a website</Button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-6 space-y-5 rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <form onSubmit={submit} noValidate className="mt-6 space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Website" required htmlFor="listingId" error={errors.listingId}>
               <Select id="listingId" value={f.listingId} onChange={(e) => set('listingId', e.target.value)} error={errors.listingId}>

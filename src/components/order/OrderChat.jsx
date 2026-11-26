@@ -92,7 +92,7 @@ const OrderChat = ({ orderId, me, closed }) => {
   };
 
   return (
-    <section className="flex h-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+    <section className="flex h-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
         <MessageSquare size={16} className="text-brand-600" />
         <h2 className="text-[15px] font-semibold text-ink">Order chat</h2>
@@ -110,7 +110,7 @@ const OrderChat = ({ orderId, me, closed }) => {
             <div key={m._id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[14px] ${
                 m.fromTeam ? 'border border-brand-200 bg-brand-50 text-brand-900'
-                  : mine ? 'bg-brand-600 text-white' : 'border border-line bg-white text-ink'
+                  : mine ? 'bg-brand-600 text-on-brand' : 'border border-line bg-surface text-ink'
               } ${m.isSending ? 'opacity-60' : ''}`}
               >
                 {!mine && <p className={`mb-0.5 text-[11px] font-semibold ${m.fromTeam ? 'text-brand-700' : 'text-ink-faint'}`}>{m.fromTeam ? BRAND.supportName : m.sender?.name}</p>}
@@ -161,7 +161,7 @@ const OrderChat = ({ orderId, me, closed }) => {
             placeholder={closed ? 'This order is closed, but you can still write.' : 'Write a message…'}
             className="max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-line px-3 py-2 text-[14px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
           />
-          <button type="submit" disabled={!text.trim() && !files.length} aria-label="Send" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40">
+          <button type="submit" disabled={!text.trim() && !files.length} aria-label="Send" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-on-brand hover:bg-brand-500 disabled:opacity-40">
             <Send size={16} />
           </button>
         </div>

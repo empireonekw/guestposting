@@ -105,7 +105,7 @@ const PlaceServiceOrder = () => {
       <p className="mt-1 text-[14px] text-ink-soft">Fill in this one form. Our team checks it and starts the work.</p>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
-        <form id="service-form" onSubmit={submit} noValidate className="min-w-0 space-y-6 rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <form id="service-form" onSubmit={submit} noValidate className="min-w-0 space-y-6 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
           <BriefFields kind={service.kind} values={values} set={set} errors={errors} targets={targets} setTargets={changeTargets} max={option.quantity} />
           <Field label="Client or project (optional)" htmlFor="sf-clientName" hint={forOthers ? 'Ordering for a client? Only you and our team see this.' : 'For your own records.'}>
             <Input id="sf-clientName" value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={120} />
@@ -113,7 +113,7 @@ const PlaceServiceOrder = () => {
         </form>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
             <h2 className="text-[15px] font-semibold text-ink">Your order</h2>
             <Field label="Size" htmlFor="so-size" className="mt-3">
               <Select id="so-size" value={option._id} onChange={(e) => changeOption(e.target.value)}>

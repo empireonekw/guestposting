@@ -157,7 +157,7 @@ const AdminUsers = () => {
       {/* Search and role filter */}
       {/* Sellers waiting for approval */}
       {waiting.length > 0 && (
-        <section aria-labelledby="waiting-h" className="mb-6 overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
+        <section aria-labelledby="waiting-h" className="mb-6 overflow-hidden rounded-2xl border border-amber-200 bg-surface shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-3.5">
             <h2 id="waiting-h" className="flex items-center gap-2 text-[15px] font-semibold text-amber-900">
               <Store size={16} /> Sellers waiting for approval
@@ -207,7 +207,7 @@ const AdminUsers = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or email..."
-            className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            className="w-full pl-9 pr-3 py-2.5 bg-surface border border-slate-200 rounded-xl text-[13px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
           />
         </label>
         <label>
@@ -215,7 +215,7 @@ const AdminUsers = () => {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="w-full sm:w-44 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] outline-none focus:border-blue-500"
+            className="w-full sm:w-44 px-3 py-2.5 bg-surface border border-slate-200 rounded-xl text-[13px] outline-none focus:border-blue-500"
           >
             <option value="">All roles</option>
             <option value="buyer">Buyers</option>
@@ -228,7 +228,7 @@ const AdminUsers = () => {
           <select
             value={sellerFilter}
             onChange={(e) => setSellerFilter(e.target.value)}
-            className="w-full sm:w-48 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] outline-none focus:border-blue-500"
+            className="w-full sm:w-48 px-3 py-2.5 bg-surface border border-slate-200 rounded-xl text-[13px] outline-none focus:border-blue-500"
           >
             <option value="">All sellers</option>
             <option value="pending">Sellers waiting</option>
@@ -239,7 +239,7 @@ const AdminUsers = () => {
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
@@ -284,12 +284,12 @@ const AdminUsers = () => {
                   const showConfirm = activeConfirmId === u._id;
 
                   return (
-                    <tr key={u._id} className={`hover:bg-slate-50/50 transition-colors group ${u.isSuspended ? 'bg-slate-50/30' : 'bg-white'}`}>
+                    <tr key={u._id} className={`hover:bg-slate-50/50 transition-colors group ${u.isSuspended ? 'bg-slate-50/30' : 'bg-surface'}`}>
                       
                       {/* User Info Col */}
                       <td className="p-4 pl-6">
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold shrink-0 ${u.isSuspended ? 'bg-slate-200 text-slate-400' : 'bg-blue-600 text-white'}`}>
+                          <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold shrink-0 ${u.isSuspended ? 'bg-slate-200 text-slate-400' : 'bg-blue-600 text-on-brand'}`}>
                             {u.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
@@ -369,7 +369,7 @@ const AdminUsers = () => {
                           
                           {/* INLINE CONFIRMATION POPOVER */}
                           {showConfirm && (
-                            <div className="absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-white border border-slate-200 shadow-xl rounded-xl p-2.5 flex items-center gap-3 w-max z-10 animate-in slide-in-from-right-4 fade-in duration-200">
+                            <div className="absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-surface border border-slate-200 shadow-xl rounded-xl p-2.5 flex items-center gap-3 w-max z-10 animate-in slide-in-from-right-4 fade-in duration-200">
                               <span className="text-[12px] font-medium text-slate-700 pl-1">
                                 Are you sure?
                               </span>
@@ -409,8 +409,8 @@ const AdminUsers = () => {
                             disabled={isProcessingSuspension || showConfirm}
                             className={`inline-flex items-center justify-center min-w-[90px] gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                               u.isSuspended 
-                              ? 'bg-slate-900 hover:bg-slate-800 text-white' 
-                              : 'bg-white border border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200'
+                              ? 'bg-slate-900 hover:bg-slate-800 text-on-dark' 
+                              : 'bg-surface border border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200'
                             }`}
                           >
                             {isProcessingSuspension ? (

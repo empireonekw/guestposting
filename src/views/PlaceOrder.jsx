@@ -106,7 +106,7 @@ const PlaceOrder = () => {
   const forOthers = user && user.role !== 'buyer';
 
   const choice = (value, Icon, title, text) => (
-    <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${f.contentSource === value ? 'border-brand-500 bg-brand-50' : 'border-line bg-white hover:bg-canvas'}`}>
+    <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${f.contentSource === value ? 'border-brand-500 bg-brand-50' : 'border-line bg-surface hover:bg-canvas'}`}>
       <input type="radio" name="contentSource" value={value} checked={f.contentSource === value} onChange={() => set('contentSource', value)} className="mt-1 accent-brand-600" />
       <span>
         <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink"><Icon size={15} /> {title}</span>
@@ -128,10 +128,10 @@ const PlaceOrder = () => {
       </p>
 
       {sellsInsertion && (
-        <div className="mt-4 inline-flex rounded-xl border border-line bg-white p-1 shadow-[var(--shadow-card)]" role="tablist" aria-label="What to order">
+        <div className="mt-4 inline-flex rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-card)]" role="tablist" aria-label="What to order">
           {[['guest_post', 'Guest post', listing.price], ['link_insertion', 'Link insertion', listing.linkInsertionPrice]].map(([v, label, p]) => (
             <button key={v} type="button" role="tab" aria-selected={(insertion ? 'link_insertion' : 'guest_post') === v} onClick={() => switchProduct(v)}
-              className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold ${(insertion ? 'link_insertion' : 'guest_post') === v ? 'bg-brand-600 text-white' : 'text-ink-soft hover:text-ink'}`}>
+              className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold ${(insertion ? 'link_insertion' : 'guest_post') === v ? 'bg-brand-600 text-on-brand' : 'text-ink-soft hover:text-ink'}`}>
               {label} · {money(p)}
             </button>
           ))}
@@ -141,7 +141,7 @@ const PlaceOrder = () => {
       <AwayNotice vacation={away} className="mt-5" />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <form id="order-form" onSubmit={submit} noValidate className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <form id="order-form" onSubmit={submit} noValidate className="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
           {!insertion && <div className="grid gap-2 sm:grid-cols-2">
             {choice('buyer', FileText, 'I have the article', 'Paste it below (formatting from Word or Google Docs is kept).')}
             {choice('seller', PenLine, 'The publisher writes it', `Tell them the topic. Adds about 2 days.`)}
@@ -192,7 +192,7 @@ const PlaceOrder = () => {
         </form>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
             <p className="text-[15px] font-semibold text-ink">{listing.domain}</p>
             <p className="mt-1 text-[13px] text-ink-soft">DR {listing.dr || '–'} · DA {listing.da || '–'} · {compact(listing.traffic)} traffic · {listing.linkType === 'nofollow' ? 'nofollow' : 'dofollow'}</p>
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">

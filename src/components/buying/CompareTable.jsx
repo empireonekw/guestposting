@@ -140,7 +140,7 @@ const CompareTable = ({ listings, missing, taxonomy }) => {
                   <div className="flex items-start justify-center gap-1">
                     <Link href={`/sites/${l.domain}`} className="break-all text-[15px] font-semibold text-ink hover:text-brand-700">{l.domain}</Link>
                     {l.isVerified && <BadgeCheck size={15} className="mt-0.5 shrink-0 text-brand-600" aria-label="Verified" />}
-                    <button type="button" onClick={() => drop(l._id)} aria-label={`Remove ${l.domain} from comparison`} className="ml-1 rounded p-0.5 text-ink-faint hover:bg-white hover:text-danger"><X size={14} /></button>
+                    <button type="button" onClick={() => drop(l._id)} aria-label={`Remove ${l.domain} from comparison`} className="ml-1 rounded p-0.5 text-ink-faint hover:bg-surface hover:text-danger"><X size={14} /></button>
                   </div>
                   <p className="mt-1 text-lg font-bold tabular-nums text-ink">{money(l.price)}</p>
                   <div className="mt-2 flex items-center justify-center gap-1.5">
@@ -156,7 +156,7 @@ const CompareTable = ({ listings, missing, taxonomy }) => {
             {table.map((row) => {
               if (row.group) {
                 return (
-                  <tr key={`g-${row.group}`} className="bg-white">
+                  <tr key={`g-${row.group}`} className="bg-surface">
                     <th colSpan={listings.length + 1} scope="colgroup" className="px-4 pb-1.5 pt-5 text-left text-[11px] font-semibold uppercase tracking-wider text-brand-700">{row.group}</th>
                   </tr>
                 );
@@ -164,7 +164,7 @@ const CompareTable = ({ listings, missing, taxonomy }) => {
               const best = bestIndex(row, listings);
               return (
                 <tr key={row.label} className="border-t border-line-soft">
-                  <th scope="row" className="sticky left-0 z-10 bg-white px-4 py-2.5 text-left text-[13px] font-medium text-ink-soft">{row.label}</th>
+                  <th scope="row" className="sticky left-0 z-10 bg-surface px-4 py-2.5 text-left text-[13px] font-medium text-ink-soft">{row.label}</th>
                   {listings.map((l, i) => (
                     <td key={l._id} className={`px-4 py-2.5 text-center tabular-nums ${best.includes(i) ? 'bg-emerald-50 font-semibold text-emerald-800' : 'text-ink'}`}>
                       {row.show(l)}

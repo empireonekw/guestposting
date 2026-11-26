@@ -12,7 +12,7 @@ const CompareBar = () => {
   const pathname = usePathname();
   if (!list.length || pathname === '/compare') return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 shadow-[var(--shadow-pop)] backdrop-blur">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 shadow-[var(--shadow-pop)] backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
         <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
           <GitCompareArrows size={15} className="text-brand-600" /> Compare {list.length}/{MAX_COMPARE}

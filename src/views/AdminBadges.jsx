@@ -53,9 +53,9 @@ const BadgeEditor = ({ badge, fields, onSaved }) => {
   const other = Object.entries(errors).find(([k]) => !known.has(k))?.[1];
 
   return (
-    <form onSubmit={save} className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <form onSubmit={save} className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className={`flex h-10 w-10 items-center justify-center rounded-full ${f.enabled ? 'bg-brand-600 text-white' : 'bg-line-soft text-ink-faint'}`}><Icon size={19} /></span>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-full ${f.enabled ? 'bg-brand-600 text-on-brand' : 'bg-line-soft text-ink-faint'}`}><Icon size={19} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[16px] font-semibold text-ink">{badge.name} {!badge.enabled && <Badge>Off</Badge>}</p>
           <p className="flex items-center gap-1 text-[12px] text-ink-faint"><Users size={12} /> {badge.holders} seller{badge.holders === 1 ? ' has' : 's have'} it</p>

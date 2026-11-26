@@ -59,7 +59,7 @@ const ArticleView = ({ html, words, domain }) => {
       <div className={`relative overflow-hidden rounded-lg border border-line bg-canvas/40 ${open ? '' : 'max-h-72'}`}>
         {/* eslint-disable-next-line react/no-danger */}
         <div className="article-body px-4 py-3 text-[14px] leading-relaxed text-ink" dangerouslySetInnerHTML={{ __html: html }} />
-        {!open && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent" />}
+        {!open && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent" />}
       </div>
       <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-700 hover:underline" aria-expanded={open}>
         {open ? 'Show less' : 'Show the whole article'} <ChevronDown size={14} className={open ? 'rotate-180' : ''} />

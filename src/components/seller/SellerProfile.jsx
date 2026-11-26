@@ -14,7 +14,7 @@ const day = (d) => new Date(d).toLocaleDateString('en-US', { day: 'numeric', mon
 const month = (d) => new Date(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const Tile = ({ label, value, note }) => (
-  <div className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+  <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
     <p className="text-[13px] text-ink-soft">{label}</p>
     <p className={`mt-1 font-bold tabular-nums ${value === null ? 'text-[15px] text-ink-faint' : 'text-2xl text-ink'}`}>{value === null ? 'Not enough orders yet' : value}</p>
     {note && <p className="mt-0.5 text-[12px] text-ink-faint">{note}</p>}
@@ -37,7 +37,7 @@ const SellerProfile = ({ data, pathId }) => {
       </nav>
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <div className="bg-brand-gradient flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-3xl font-bold text-white" aria-hidden="true">
+        <div className="bg-brand-gradient flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-3xl font-bold text-on-brand" aria-hidden="true">
           {seller.name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
@@ -76,7 +76,7 @@ const SellerProfile = ({ data, pathId }) => {
           {listings.length === 0 ? (
             <p className="rounded-2xl border border-line p-8 text-center text-[14px] text-ink-faint">No live sites right now.</p>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
               {listings.map((l) => (
                 <li key={l._id} className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5">
                   <div className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ const SellerProfile = ({ data, pathId }) => {
             <p className="rounded-2xl border border-line p-8 text-center text-[14px] text-ink-faint">No reviews yet. Buyers can leave one after a completed order.</p>
           ) : (
             <>
-              <ul className="mb-5 space-y-1.5 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]" aria-label="Reviews by rating">
+              <ul className="mb-5 space-y-1.5 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]" aria-label="Reviews by rating">
                 {byRating.map((r) => (
                   <li key={r.rating} className="grid grid-cols-[52px_1fr_32px] items-center gap-3 text-[13px]" title={`${r.count} of ${total} reviews`}>
                     <span className="text-ink-soft">{r.rating} star{r.rating === 1 ? '' : 's'}</span>
@@ -113,7 +113,7 @@ const SellerProfile = ({ data, pathId }) => {
               </ul>
               <ul className="space-y-3">
                 {reviews.map((r) => (
-                  <li key={r._id} className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+                  <li key={r._id} className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Stars rating={r.rating} />
                       <span className="text-[12px] text-ink-faint">{day(r.createdAt)}</span>

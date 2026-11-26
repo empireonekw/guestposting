@@ -5,7 +5,7 @@ import connectDB from '@/server/db';
 import Listing from '@/server/models/Listing';
 import { getTaxonomy } from '@/server/taxonomy';
 import { getServiceMenu } from '@/server/services';
-import { countByNicheAndCountry } from '@/server/listingSearch';
+import { countByNicheAndCountry, searchListings } from '@/server/listingSearch';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,25 +18,28 @@ export const metadata = {
 const loadCounts = async () => {
   try {
     await connectDB();
-    const [counts, sites] = await Promise.all([
+    const [counts, sites, top] = await Promise.all([
       countByNicheAndCountry(),
       Listing.countDocuments({ status: 'approved', isDeleted: { $ne: true } }),
+      // Real publishers for the sliding row: highest DR, publishers who are
+      // away left out.
+      searchListings({ sort: 'dr_desc' }, { page: 1, limit: 16 }),
     ]);
-    return { counts, sites };
+    return { counts, sites, fresh: top.listings.filter((l) => !l.seller?.vacation).slice(0, 12) };
   } catch (error) {
     console.error('Home page counts:', error.message);
-    return { counts: { niches: {}, countries: {} }, sites: 0 };
+    return { counts: { niches: {}, countries: {} }, sites: 0, fresh: [] };
   }
 };
 
 export default async function Page() {
-  const [taxonomy, { counts, sites }, services] = await Promise.all([getTaxonomy(), loadCounts(), getServiceMenu()]);
+  const [taxonomy, { counts, sites, fresh }, services] = await Promise.all([getTaxonomy(), loadCounts(), getServiceMenu()]);
   const stats = { sites, countries: taxonomy.countries.length, niches: taxonomy.niches.length };
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-surface">
       <SiteHeader taxonomy={taxonomy} services={services} />
       <main className="flex-1">
-        <HomePage taxonomy={taxonomy} counts={counts} stats={stats} services={services} />
+        <HomePage taxonomy={taxonomy} counts={counts} stats={stats} services={services} fresh={fresh} />
       </main>
       <SiteFooter taxonomy={taxonomy} />
     </div>

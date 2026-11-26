@@ -20,7 +20,7 @@ import { money } from '@/lib/format';
 // The seller dashboard (Module 7): what needs doing, how sales are going, and
 // the seller's record and badges.
 
-const card = 'rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)]';
+const card = 'rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]';
 const short = (d) => (d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) : '');
 
 const Change = ({ current, previous }) => {
@@ -35,8 +35,8 @@ const Change = ({ current, previous }) => {
 };
 
 const Task = ({ icon: Icon, label, count, href, alert }) => (
-  <Link href={href} className={`flex items-center gap-3 rounded-2xl border p-4 hover:border-brand-300 ${count && alert ? 'border-red-200 bg-red-50' : 'border-line bg-white'}`}>
-    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${count && alert ? 'bg-white text-red-700' : 'bg-brand-50 text-brand-700'}`}><Icon size={18} /></span>
+  <Link href={href} className={`flex items-center gap-3 rounded-2xl border p-4 hover:border-brand-300 ${count && alert ? 'border-red-200 bg-red-50' : 'border-line bg-surface'}`}>
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${count && alert ? 'bg-surface text-red-700' : 'bg-brand-50 text-brand-700'}`}><Icon size={18} /></span>
     <span className="min-w-0">
       <span className="block text-xl font-bold tabular-nums text-ink">{count}</span>
       <span className="block text-[13px] leading-tight text-ink-soft">{label}</span>
@@ -57,7 +57,7 @@ const BadgeProgress = ({ badge }) => {
   return (
     <div className={`rounded-2xl border p-4 ${badge.earned ? 'border-brand-200 bg-brand-50' : 'border-line'}`}>
       <div className="flex items-center gap-2.5">
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.earned ? 'bg-brand-600 text-white' : 'bg-line-soft text-ink-faint'}`}><Icon size={17} /></span>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.earned ? 'bg-brand-600 text-on-brand' : 'bg-line-soft text-ink-faint'}`}><Icon size={17} /></span>
         <div className="min-w-0">
           <p className="text-[14px] font-semibold text-ink">{badge.name}{badge.earned && <span className="ml-1.5 text-[12px] font-medium text-brand-700">earned</span>}</p>
           <p className="text-[12px] leading-tight text-ink-soft">{badge.description}</p>
@@ -133,7 +133,7 @@ const SellerDashboard = () => {
               </div>
               <div className="inline-flex rounded-xl border border-line p-1" role="group" aria-label="Period">
                 {[7, 30, 90].map((d) => (
-                  <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`rounded-lg px-3 py-1 text-[13px] font-semibold ${days === d ? 'bg-brand-600 text-white' : 'text-ink-soft hover:text-ink'}`}>{d} days</button>
+                  <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`rounded-lg px-3 py-1 text-[13px] font-semibold ${days === d ? 'bg-brand-600 text-on-brand' : 'text-ink-soft hover:text-ink'}`}>{d} days</button>
                 ))}
               </div>
             </div>

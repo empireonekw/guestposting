@@ -23,7 +23,7 @@ const Metric = ({ label, value }) => (
 
 const Done = ({ result }) => (
   <div className="mx-auto max-w-3xl pb-20">
-    <div className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+    <div className="rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
       <CheckCircle2 size={32} className="text-success" />
       <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
         {result.orders.length} order{result.orders.length === 1 ? '' : 's'} placed
@@ -174,11 +174,11 @@ const Cart = () => {
       </div>
 
       {error ? (
-        <p className="rounded-2xl border border-line bg-white p-12 text-center text-[14px] text-danger">{error}</p>
+        <p className="rounded-2xl border border-line bg-surface p-12 text-center text-[14px] text-danger">{error}</p>
       ) : !data ? (
-        <div className="rounded-2xl border border-line bg-white p-16 text-center"><Loader2 size={24} className="mx-auto animate-spin text-brand-500" /></div>
+        <div className="rounded-2xl border border-line bg-surface p-16 text-center"><Loader2 size={24} className="mx-auto animate-spin text-brand-500" /></div>
       ) : data.items.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-16 text-center shadow-[var(--shadow-card)]">
+        <div className="rounded-2xl border border-line bg-surface p-16 text-center shadow-[var(--shadow-card)]">
           <ShoppingCart size={32} className="mx-auto mb-3 text-ink-faint opacity-60" strokeWidth={1.5} />
           <p className="text-[15px] font-semibold text-ink">Your cart is empty</p>
           <p className="mt-1 text-[13px] text-ink-soft">Add sites from the publisher list, your saved sites or the domain checker.</p>
@@ -189,7 +189,7 @@ const Cart = () => {
         </div>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-          <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
             {available.length > 0 && (
               <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
                 <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-ink">
@@ -225,7 +225,7 @@ const Cart = () => {
                           disabled={busy === listingId}
                           onChange={(e) => changeProduct(listingId, e.target.value)}
                           aria-label={`What to order on ${listing.domain}`}
-                          className="mt-2 h-8 cursor-pointer rounded-lg border border-line bg-white px-2 text-[13px] text-ink outline-none focus:border-brand-500"
+                          className="mt-2 h-8 cursor-pointer rounded-lg border border-line bg-surface px-2 text-[13px] text-ink outline-none focus:border-brand-500"
                         >
                           <option value="guest_post">Guest post · {money(listing.price)}</option>
                           <option value="link_insertion">Link insertion · {money(listing.linkInsertionPrice)}</option>
@@ -259,7 +259,7 @@ const Cart = () => {
                         <span className={i.away ? '' : 'line-through'}>{i.listing?.domain || 'Removed website'}</span>
                         {i.away && <span className="ml-1.5 text-amber-800">{i.away}</span>}
                       </span>
-                      <button type="button" onClick={() => remove(i.listingId)} aria-label="Remove" className="rounded p-1 hover:bg-white hover:text-danger"><Trash2 size={13} /></button>
+                      <button type="button" onClick={() => remove(i.listingId)} aria-label="Remove" className="rounded p-1 hover:bg-surface hover:text-danger"><Trash2 size={13} /></button>
                     </li>
                   ))}
                 </ul>
@@ -268,7 +268,7 @@ const Cart = () => {
           </section>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+            <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
               <h2 className="text-[15px] font-semibold text-ink">Summary</h2>
               <dl className="mt-3 space-y-1.5 text-[14px]">
                 <div className="flex justify-between"><dt className="text-ink-soft">{chosen.length} site{chosen.length === 1 ? '' : 's'}</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>

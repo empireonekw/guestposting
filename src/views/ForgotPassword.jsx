@@ -88,10 +88,10 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex w-full bg-white font-sans selection:bg-blue-100">
+    <div className="min-h-screen flex w-full bg-surface font-sans selection:bg-blue-100">
       
       {/* Left Panel - Modern Minimalist */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#0F172A] text-white flex-col justify-between p-20 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-aurora text-white flex-col justify-between p-20 relative overflow-hidden">
         {/* Subtle Decorative Elements */}
         <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px]"></div>
         <div className="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] bg-emerald-500/10 rounded-full blur-[100px]"></div>
@@ -156,12 +156,12 @@ const ForgotPassword = () => {
                     required 
                     value={email} 
                     onChange={(e) => setEmail(e.target.value)} 
-                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium" 
+                    className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium" 
                     placeholder="e.g. mace@example.com" 
                   />
                 </div>
               </div>
-              <button disabled={loading} className="w-full bg-slate-900 text-white font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 flex justify-center items-center gap-2">
+              <button disabled={loading} className="w-full bg-slate-900 text-on-dark font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 flex justify-center items-center gap-2">
                 {loading ? <Loader2 className="animate-spin" size={18} /> : 'Send Code'}
               </button>
             </form>
@@ -179,7 +179,7 @@ const ForgotPassword = () => {
                       id={`otp-${index}`}
                       type="text"
                       maxLength="1"
-                      className="w-full h-14 bg-white border border-slate-200 rounded-xl text-center text-xl font-semibold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all shadow-sm"
+                      className="w-full h-14 bg-surface border border-slate-200 rounded-xl text-center text-xl font-semibold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all shadow-sm"
                       value={data}
                       onChange={e => handleOtpChange(e.target, index)}
                       onKeyDown={e => handleOtpKeyDown(e, index)}
@@ -199,14 +199,14 @@ const ForgotPassword = () => {
                     required 
                     value={newPassword} 
                     onChange={(e) => setNewPassword(e.target.value)} 
-                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium" 
+                    className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium" 
                     placeholder="Min. 8 characters" 
                     minLength="8" 
                   />
                 </div>
               </div>
 
-              <button disabled={loading} className="w-full bg-blue-600 text-white font-medium py-3.5 rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 flex justify-center items-center gap-2">
+              <button disabled={loading} className="w-full bg-blue-600 text-on-brand font-medium py-3.5 rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 flex justify-center items-center gap-2">
                 {loading ? <Loader2 className="animate-spin" size={18} /> : 'Reset Password'}
               </button>
             </form>
@@ -222,7 +222,7 @@ const ForgotPassword = () => {
               <p className="text-slate-500 mb-8">You can now use your new password to sign in to your workspace.</p>
               <button 
                 onClick={() => router.push('/login')} 
-                className="w-full bg-slate-900 text-white font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all"
+                className="w-full bg-slate-900 text-on-dark font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all"
               >
                 Sign In
               </button>

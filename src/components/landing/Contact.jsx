@@ -24,7 +24,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="relative py-24 px-6 bg-aurora overflow-hidden">
+    <section id="contact" className="grain relative py-24 px-6 bg-aurora overflow-hidden">
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
         
         {/* Left Column */}
@@ -41,7 +41,7 @@ const Contact = () => {
 
           <div className="space-y-5">
             <a href={`mailto:${BRAND.supportEmail}`} className="flex items-center gap-4 group w-fit">
-              <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+              <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-600 group-hover:text-on-brand transition-all duration-300">
                 <Mail size={20} />
               </div>
               <div>
@@ -53,7 +53,7 @@ const Contact = () => {
         </div>
 
         {/* Right Column: Form */}
-        <div className="bg-white rounded-[2rem] p-8 sm:p-10 shadow-2xl shadow-blue-900/20">
+        <div className="bg-surface rounded-[2rem] p-8 sm:p-10 shadow-2xl shadow-blue-900/20">
           {status === 'success' ? (
             <div className="py-12 text-center animate-in fade-in zoom-in">
               <div className="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -108,7 +108,7 @@ const Contact = () => {
 
                 <button 
                   disabled={status === 'loading'}
-                  className="w-full bg-slate-900 text-white font-semibold py-4 rounded-xl hover:bg-black transition-all text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] group mt-2 disabled:opacity-70"
+                  className="w-full bg-slate-900 text-on-dark font-semibold py-4 rounded-xl hover:bg-black transition-all text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] group mt-2 disabled:opacity-70"
                 >
                   {status === 'loading' ? (
                     <Loader2 className="animate-spin" size={18} />

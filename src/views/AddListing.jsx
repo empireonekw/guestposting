@@ -62,7 +62,7 @@ const AddListing = () => {
       onClick={() => setActiveTab(id)}
       aria-pressed={activeTab === id}
       className={`rounded-md px-5 py-1.5 text-[13px] font-medium transition-all ${
-        activeTab === id ? 'border border-line bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'
+        activeTab === id ? 'border border-line bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink'
       }`}
     >
       {label}
@@ -84,7 +84,7 @@ const AddListing = () => {
       {activeTab === 'manual' ? (
         <ListingForm mode="create" onSubmit={createListing} />
       ) : (
-        <div className="space-y-6 rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <div className="space-y-6 rounded-2xl border border-line bg-surface p-6 sm:p-8">
           {alert && (
             <div className={`flex items-start gap-3 rounded-lg border p-4 ${alert.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
               {alert.type === 'success' ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <AlertCircle size={18} className="mt-0.5 shrink-0" />}
@@ -98,7 +98,7 @@ const AddListing = () => {
             onClick={() => document.getElementById('csvInput').click()}
             className="group flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-canvas p-10 text-center transition-all hover:border-brand-500 hover:bg-brand-50/30"
           >
-            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white shadow-sm">
+            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface shadow-sm">
               {file ? <FileSpreadsheet size={24} className="text-emerald-500" strokeWidth={1.5} /> : <UploadCloud size={24} className="text-brand-600" strokeWidth={1.5} />}
             </span>
             <span className="mb-1 text-sm font-medium text-ink">{file ? file.name : 'Click to choose your .csv file'}</span>
@@ -116,7 +116,7 @@ const AddListing = () => {
             <dl className="space-y-1.5 text-[13px]">
               {CSV_COLUMNS.map(([cols, text]) => (
                 <div key={cols} className="grid gap-1 sm:grid-cols-[minmax(0,15rem)_1fr]">
-                  <dt><code className="rounded border border-line bg-white px-1.5 py-0.5 text-[11px] text-ink">{cols}</code></dt>
+                  <dt><code className="rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink">{cols}</code></dt>
                   <dd className="text-ink-soft">{text}</dd>
                 </div>
               ))}
@@ -127,7 +127,7 @@ const AddListing = () => {
             type="button"
             onClick={handleBulkUpload}
             disabled={loading || !file}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink py-2.5 text-[13px] font-medium text-white shadow-sm transition-all hover:bg-slate-800 disabled:bg-line disabled:text-ink-faint disabled:shadow-none"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink py-2.5 text-[13px] font-medium text-on-dark shadow-sm transition-all hover:bg-slate-800 disabled:bg-line disabled:text-ink-faint disabled:shadow-none"
           >
             {loading ? <><Loader2 size={16} className="animate-spin" /> Uploading…</> : 'Upload websites'}
           </button>

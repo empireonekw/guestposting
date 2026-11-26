@@ -100,7 +100,7 @@ const ComposePane = ({ initialUser, onCancel, onSent }) => {
           <span className="text-[13px] font-medium text-ink-soft">To</span>
           {to ? (
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 py-1 pl-1 pr-2 text-[13px] font-semibold text-brand-800">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">{to.name?.charAt(0).toUpperCase()}</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[11px] text-on-brand">{to.name?.charAt(0).toUpperCase()}</span>
               {to.name}
               {to.role && <span className="font-normal capitalize text-brand-700/70">· {to.role}</span>}
               <button type="button" onClick={() => setTo(null)} aria-label="Change recipient" className="rounded-full p-0.5 hover:bg-brand-100"><X size={13} /></button>
@@ -116,7 +116,7 @@ const ComposePane = ({ initialUser, onCancel, onSent }) => {
                 className="h-9 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand-500"
               />
               {results.length > 0 && (
-                <ul className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-pop)]">
+                <ul className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow-pop)]">
                   {results.map((u) => (
                     <li key={u._id}>
                       <button type="button" onClick={() => setTo(u)} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-canvas">
@@ -148,7 +148,7 @@ const ComposePane = ({ initialUser, onCancel, onSent }) => {
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); }}
           placeholder={to ? `Write to ${to.name}…` : 'Choose who to write to first'}
           disabled={!to}
-          className="min-h-40 flex-1 resize-none rounded-xl border border-line bg-white px-4 py-3 text-[14px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 disabled:bg-canvas"
+          className="min-h-40 flex-1 resize-none rounded-xl border border-line bg-surface px-4 py-3 text-[14px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 disabled:bg-canvas"
         />
         {state.error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-800">{state.error}</p>}
         <div className="mt-3 flex items-center justify-between gap-3">
@@ -305,7 +305,7 @@ const Messages = () => {
         )}
       </div>
 
-      <div className="grid h-[calc(100vh-220px)] min-h-[520px] overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-card)] md:grid-cols-[340px_1fr]">
+      <div className="grid h-[calc(100vh-220px)] min-h-[520px] overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)] md:grid-cols-[340px_1fr]">
         {/* Conversation list */}
         <aside className={`flex min-h-0 flex-col border-r border-line ${selected || compose ? 'hidden md:flex' : 'flex'}`}>
           {boxes.length > 1 && (
@@ -336,7 +336,7 @@ const Messages = () => {
               <li key={c._id}>
                 <button type="button" onClick={() => open(c._id)}
                   className={`flex w-full items-start gap-3 border-b border-line-soft px-4 py-3.5 text-left ${selected === c._id ? 'bg-brand-50/60' : 'hover:bg-canvas'}`}>
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${c.kind === 'support' ? 'bg-brand-gradient text-white' : 'bg-brand-100 text-brand-700'}`}>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${c.kind === 'support' ? 'bg-brand-gradient text-on-brand' : 'bg-brand-100 text-brand-700'}`}>
                     {c.kind === 'support' ? <LifeBuoy size={17} /> : (c.title || '?').charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -402,7 +402,7 @@ const Messages = () => {
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas/60 px-4 py-5 sm:px-6">
                 {messages.map((m) => (
                   <div key={m._id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[78%] rounded-2xl px-4 py-2.5 shadow-sm ${m.mine ? 'rounded-br-md bg-brand-600 text-white' : m.fromTeam ? 'rounded-bl-md border border-brand-200 bg-brand-50 text-ink' : 'rounded-bl-md border border-line bg-white text-ink'}`}>
+                    <div className={`max-w-[78%] rounded-2xl px-4 py-2.5 shadow-sm ${m.mine ? 'rounded-br-md bg-brand-600 text-on-brand' : m.fromTeam ? 'rounded-bl-md border border-brand-200 bg-brand-50 text-ink' : 'rounded-bl-md border border-line bg-surface text-ink'}`}>
                       {!m.mine && (
                         <p className={`mb-0.5 text-[12px] font-semibold ${m.fromTeam ? 'text-brand-700' : 'text-ink-soft'}`}>
                           {m.sender.name}{m.fromTeam && isAdmin && m.sender.staff ? ` · ${m.sender.staff}` : ''}
@@ -430,7 +430,7 @@ const Messages = () => {
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                     placeholder={thread?.kind === 'support' && isAdmin ? `Reply as ${BRAND.supportName}…` : 'Write a message… (Enter to send)'}
-                    className="max-h-40 min-h-[44px] flex-1 resize-none rounded-xl border border-line bg-white px-3.5 py-2.5 text-[14px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+                    className="max-h-40 min-h-[44px] flex-1 resize-none rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[14px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
                   />
                   <Button type="submit" loading={sending} disabled={!draft.trim()} className="h-11" aria-label="Send">{!sending && <Send size={16} />}</Button>
                 </form>

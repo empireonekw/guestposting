@@ -113,10 +113,10 @@ const NichePicker = ({ taxonomy, value, onChange, error }) => {
           disabled={value.length >= MAX_NICHES}
           placeholder={value.length >= MAX_NICHES ? `Up to ${MAX_NICHES} niches` : 'Type to find a niche, e.g. SaaS, Travel, Plumbing'}
           aria-label="Find a niche"
-          className={`h-10 w-full rounded-[var(--radius-control)] border bg-white pl-9 pr-3 text-sm outline-none focus:ring-4 ${error ? 'border-red-300 focus:ring-red-500/10' : 'border-line focus:border-brand-500 focus:ring-brand-500/10'}`}
+          className={`h-10 w-full rounded-[var(--radius-control)] border bg-surface pl-9 pr-3 text-sm outline-none focus:ring-4 ${error ? 'border-red-300 focus:ring-red-500/10' : 'border-line focus:border-brand-500 focus:ring-brand-500/10'}`}
         />
         {matches.length > 0 && (
-          <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-64 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-[var(--shadow-pop)]">
+          <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-pop)]">
             {matches.map((n) => (
               <button
                 key={n.slug}
@@ -282,7 +282,7 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
   const nicheName = (slug) => taxonomy.niches.flatMap((n) => [n, ...n.children]).find((n) => n.slug === slug)?.name || slug;
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border border-line bg-white">
+    <form onSubmit={submit} noValidate className="rounded-2xl border border-line bg-surface">
       {/* Stepper */}
       <ol className="flex border-b border-line">
         {STEPS.map((label, i) => (
@@ -295,7 +295,7 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
                 i === step ? 'border-brand-600 text-brand-700' : i < step ? 'border-transparent text-ink' : 'border-transparent text-ink-faint'
               }`}
             >
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${i < step ? 'bg-brand-600 text-white' : i === step ? 'bg-brand-50 text-brand-700' : 'bg-line-soft text-ink-faint'}`}>
+              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${i < step ? 'bg-brand-600 text-on-brand' : i === step ? 'bg-brand-50 text-brand-700' : 'bg-line-soft text-ink-faint'}`}>
                 {i < step ? <Check size={12} /> : i + 1}
               </span>
               <span className="hidden sm:inline">{label}</span>

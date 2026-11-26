@@ -91,7 +91,7 @@ const ArticleEditor = ({ value, onChange, placeholder = 'Paste or write your art
   const c = () => editor.chain().focus();
 
   return (
-    <div className={`overflow-hidden rounded-[var(--radius-control)] border bg-white focus-within:ring-4 ${error ? 'border-red-300 focus-within:ring-red-500/10' : 'border-line focus-within:border-brand-500 focus-within:ring-brand-500/10'}`}>
+    <div className={`overflow-hidden rounded-[var(--radius-control)] border bg-surface focus-within:ring-4 ${error ? 'border-red-300 focus-within:ring-red-500/10' : 'border-line focus-within:border-brand-500 focus-within:ring-brand-500/10'}`}>
       <div className="flex flex-wrap items-center gap-0.5 border-b border-line bg-canvas/60 px-2 py-1.5" role="toolbar" aria-label="Formatting">
         {editor && state ? (
           <>

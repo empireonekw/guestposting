@@ -1,9 +1,12 @@
-import { Inter } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import 'flag-icons/css/flag-icons.min.css';
 import './globals.css';
 import BRAND from '@/data/brand';
+import ThemeScript from '@/components/theme/ThemeScript';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Headings.
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap', weight: ['600', '700', '800'] });
 
 const SITE_URL = process.env.FRONTEND_URL || 'https://guestposting.live';
 
@@ -19,7 +22,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   );

@@ -104,19 +104,19 @@ const AdminServices = () => {
         </div>
       </div>
 
-      <div className="mb-4 inline-flex rounded-xl border border-line bg-white p-1 shadow-[var(--shadow-card)]" role="tablist">
+      <div className="mb-4 inline-flex rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-card)]" role="tablist">
         {[['services', 'Services & packages', data?.services?.length], ['partners', 'Partners', data?.partners?.length]].map(([v, label, n]) => (
-          <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold ${tab === v ? 'bg-brand-600 text-white' : 'text-ink-soft hover:text-ink'}`}>{label}{n !== undefined ? ` (${n})` : ''}</button>
+          <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold ${tab === v ? 'bg-brand-600 text-on-brand' : 'text-ink-soft hover:text-ink'}`}>{label}{n !== undefined ? ` (${n})` : ''}</button>
         ))}
       </div>
 
       {error ? (
-        <p className="rounded-2xl border border-line bg-white p-12 text-center text-[14px] text-danger">{error}</p>
+        <p className="rounded-2xl border border-line bg-surface p-12 text-center text-[14px] text-danger">{error}</p>
       ) : !data ? (
-        <div className="rounded-2xl border border-line bg-white p-16 text-center"><Loader2 size={24} className="mx-auto animate-spin text-brand-500" /></div>
+        <div className="rounded-2xl border border-line bg-surface p-16 text-center"><Loader2 size={24} className="mx-auto animate-spin text-brand-500" /></div>
       ) : tab === 'services' ? (
         data.services.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-white p-16 text-center shadow-[var(--shadow-card)]">
+          <div className="rounded-2xl border border-line bg-surface p-16 text-center shadow-[var(--shadow-card)]">
             <Boxes size={32} className="mx-auto mb-3 text-ink-faint opacity-60" strokeWidth={1.5} />
             <p className="text-[15px] font-semibold text-ink">Nothing on sale yet</p>
             <p className="mx-auto mt-1 max-w-md text-[13px] text-ink-soft">Start from a ready-made DR 50+, 60+, 70+, niche bundle, press release or citations template, add your prices and turn it on.</p>
@@ -125,7 +125,7 @@ const AdminServices = () => {
         ) : (
           <div className="space-y-5">
             {groups.filter(([, list]) => list.length).map(([kind, list]) => (
-              <section key={kind} className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+              <section key={kind} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
                 <h2 className="border-b border-line px-4 py-3 text-[14px] font-semibold text-ink sm:px-6">{KIND_INFO[kind].plural}</h2>
                 <ul className="divide-y divide-line">
                   {list.map((s) => {
@@ -167,14 +167,14 @@ const AdminServices = () => {
           </div>
         )
       ) : data.partners.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-16 text-center shadow-[var(--shadow-card)]">
+        <div className="rounded-2xl border border-line bg-surface p-16 text-center shadow-[var(--shadow-card)]">
           <Users size={32} className="mx-auto mb-3 text-ink-faint opacity-60" strokeWidth={1.5} />
           <p className="text-[15px] font-semibold text-ink">No partners yet</p>
           <p className="mx-auto mt-1 max-w-md text-[13px] text-ink-soft">Add the citation builders and press release services you work with, then assign orders to them.</p>
           <Button className="mt-4" onClick={() => setPartner('new')}><Plus size={16} /> Add a partner</Button>
         </div>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           {data.partners.map((p) => (
             <li key={p._id} className="flex flex-col gap-2 px-4 py-4 sm:px-6 md:flex-row md:items-center">
               <div className="min-w-0 flex-1">

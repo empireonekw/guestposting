@@ -59,8 +59,8 @@ const alertEmail = (user, search, { count, top }, href) => {
     <p>Hi ${escapeHtml(user.name || '')},</p>
     <p>${count} new website${count === 1 ? '' : 's'} match your saved search <strong>${escapeHtml(search.name)}</strong>:</p>
     <ul>${rows}</ul>
-    <p><a href="${escapeHtml(base)}${escapeHtml(href)}" style="display:inline-block;background:#5A3B8C;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">See all matches</a></p>
-    <p style="color:#858099;font-size:13px">You get this because you turned on alerts for this search. Change or stop them on <a href="${escapeHtml(base)}/saved-searches">Saved searches</a>.<br>${escapeHtml(BRAND.name)}</p>
+    <p><a href="${escapeHtml(base)}${escapeHtml(href)}" style="display:inline-block;background:#14110F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">See all matches</a></p>
+    <p style="color:#746A62;font-size:13px">You get this because you turned on alerts for this search. Change or stop them on <a href="${escapeHtml(base)}/saved-searches">Saved searches</a>.<br>${escapeHtml(BRAND.name)}</p>
   </div>`;
 };
 

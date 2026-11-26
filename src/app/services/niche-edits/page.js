@@ -65,7 +65,7 @@ export default async function Page() {
           <>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {listings.map((l) => (
-                <li key={l._id} className="flex flex-col rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+                <li key={l._id} className="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
                   <div className="flex items-start justify-between gap-3">
                     <Link href={`/sites/${l.domain}`} className="flex min-w-0 items-center gap-1.5 font-semibold text-ink hover:text-brand-700">
                       <span className="truncate">{l.domain}</span>

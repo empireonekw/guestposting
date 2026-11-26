@@ -32,7 +32,7 @@ const ServiceChat = ({ order, onSend, busy }) => {
   };
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+    <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
         <MessageSquare size={16} className="text-brand-600" />
         <h2 className="text-[15px] font-semibold text-ink">{order.viewer.isBuyer ? 'Ask our team' : 'Chat with the buyer'}</h2>
@@ -46,7 +46,7 @@ const ServiceChat = ({ order, onSend, busy }) => {
           const right = order.viewer.isBuyer ? !m.fromTeam : m.fromTeam;
           return (
             <div key={m._id} className={`flex ${right ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[14px] ${right ? 'bg-brand-600 text-white' : 'border border-line bg-white text-ink'}`}>
+              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[14px] ${right ? 'bg-brand-600 text-on-brand' : 'border border-line bg-surface text-ink'}`}>
                 {(!right || (!m.mine && m.name)) && <p className={`mb-0.5 text-[11px] font-semibold ${right ? 'text-white/70' : 'text-ink-faint'}`}>{m.fromTeam && order.viewer.isBuyer ? BRAND.supportName : m.name}</p>}
                 {m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>}
                 {m.file?.fileId && <FileLink file={m.file} className="mt-2" />}

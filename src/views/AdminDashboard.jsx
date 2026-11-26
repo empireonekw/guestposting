@@ -217,7 +217,7 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         {/* Tabs and search */}
         <div className="flex flex-col gap-3 border-b border-line px-4 pb-3 pt-4 sm:px-6 lg:flex-row lg:items-center">
           <div className="flex flex-wrap gap-1" role="tablist">
@@ -233,7 +233,7 @@ const AdminDashboard = () => {
                   className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${active ? 'bg-brand-50 text-brand-800' : 'text-ink-soft hover:bg-line-soft hover:text-ink'}`}
                 >
                   {tab.label}
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${active ? 'bg-white text-brand-700 shadow-sm' : 'bg-line-soft text-ink-soft'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${active ? 'bg-surface text-brand-700 shadow-sm' : 'bg-line-soft text-ink-soft'}`}>
                     {counts[tab.key] ?? 0}
                   </span>
                 </button>
@@ -248,7 +248,7 @@ const AdminDashboard = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by URL…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
             />
           </label>
         </div>

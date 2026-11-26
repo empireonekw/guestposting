@@ -10,6 +10,7 @@ import {
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
 import useBuyerLists from '@/lib/buyerLists';
+import ThemeToggle from '@/components/theme/ThemeToggle';
 
 // The sidebar for each role, grouped into sections. An item with
 // `children` opens a sub-list.
@@ -228,20 +229,20 @@ const Layout = ({ children }) => {
   const wide = !collapsed || mobileOpen; // labels shown
 
   const itemClass = (active) => `group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition-all ${
-    active ? 'bg-white font-semibold text-ink shadow-[var(--shadow-card)]' : 'font-medium text-ink-soft hover:bg-white/70 hover:text-ink'
+    active ? 'bg-surface font-semibold text-ink shadow-[var(--shadow-card)]' : 'font-medium text-ink-soft hover:bg-surface/70 hover:text-ink'
   } ${wide ? '' : 'justify-center px-0'}`;
 
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className={`flex items-center gap-2 px-4 pt-4 ${wide ? '' : 'flex-col'}`}>
-        <Link href="/" aria-label={`${BRAND.name} home`} className={`flex min-w-0 items-center rounded-2xl bg-white px-3 py-3 shadow-[var(--shadow-card)] ${wide ? 'flex-1' : ''}`}>
+        <Link href="/" aria-label={`${BRAND.name} home`} className={`flex min-w-0 items-center rounded-2xl bg-surface px-3 py-3 shadow-[var(--shadow-card)] ${wide ? 'flex-1' : ''}`}>
           <Logo size="sm" compact={!wide} />
         </Link>
         <button
           type="button"
           onClick={mobileOpen ? () => setMobileOpen(false) : toggleCollapsed}
           aria-label={mobileOpen ? 'Close menu' : collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-faint hover:bg-white hover:text-ink"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-faint hover:bg-surface hover:text-ink"
         >
           {mobileOpen ? <X size={18} /> : collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </button>
@@ -278,7 +279,7 @@ const Layout = ({ children }) => {
                             <li key={c.path}>
                               <Link
                                 href={c.path}
-                                className={`block rounded-lg px-3 py-2 text-[13.5px] ${isActive(c.path) ? 'bg-white font-semibold text-ink shadow-[var(--shadow-card)]' : 'text-ink-soft hover:bg-white/70 hover:text-ink'}`}
+                                className={`block rounded-lg px-3 py-2 text-[13.5px] ${isActive(c.path) ? 'bg-surface font-semibold text-ink shadow-[var(--shadow-card)]' : 'text-ink-soft hover:bg-surface/70 hover:text-ink'}`}
                               >
                                 {c.name}
                               </Link>
@@ -296,7 +297,7 @@ const Layout = ({ children }) => {
                       <Icon size={18} className={`shrink-0 ${active ? 'text-brand-600' : 'text-ink-faint group-hover:text-ink-soft'}`} />
                       {wide && <span className="flex-1">{item.name}</span>}
                       {item.badge === 'messages' && chatCount > 0 && (
-                        <span className={`rounded-full bg-brand-600 px-1.5 text-[11px] font-bold leading-5 text-white ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${chatCount} unread`}>
+                        <span className={`rounded-full bg-brand-600 px-1.5 text-[11px] font-bold leading-5 text-on-brand ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${chatCount} unread`}>
                           {chatCount > 99 ? '99+' : chatCount}
                         </span>
                       )}
@@ -336,7 +337,7 @@ const Layout = ({ children }) => {
               <p className="truncate text-[12px] text-ink-faint">{userInfo?.email || <span className="capitalize">{role}</span>}</p>
             </div>
           )}
-          <button type="button" onClick={handleLogout} aria-label="Sign out" title="Sign out" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-faint hover:bg-white hover:text-ink">
+          <button type="button" onClick={handleLogout} aria-label="Sign out" title="Sign out" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-faint hover:bg-surface hover:text-ink">
             <LogOut size={17} />
           </button>
         </div>
@@ -361,7 +362,7 @@ const Layout = ({ children }) => {
 
       <div className={`transition-[padding] duration-200 ${collapsed ? 'lg:pl-[84px]' : 'lg:pl-[272px]'}`}>
         <header className="sticky top-0 z-20 flex h-[72px] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-8">
-          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="flex h-10 w-10 items-center justify-center rounded-xl text-ink hover:bg-white lg:hidden">
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="flex h-10 w-10 items-center justify-center rounded-xl text-ink hover:bg-surface lg:hidden">
             <Menu size={20} />
           </button>
           <p className="truncate text-[15px] text-ink-soft">
@@ -369,19 +370,20 @@ const Layout = ({ children }) => {
           </p>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <ThemeToggle className="h-11 w-11 border border-line bg-surface shadow-[var(--shadow-card)]" />
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowNotifs((s) => !s)}
                 aria-label={`Notifications${unreadCount ? ` (${unreadCount} unread)` : ''}`}
                 aria-expanded={showNotifs}
-                className="relative flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink-soft shadow-[var(--shadow-card)] hover:text-ink"
+                className="relative flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink-soft shadow-[var(--shadow-card)] hover:text-ink"
               >
                 <Bell size={18} />
-                {unreadCount > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />}
+                {unreadCount > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-surface" />}
               </button>
               {showNotifs && (
-                <div className="absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-pop)]">
+                <div className="absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-pop)]">
                   <div className="flex items-center justify-between border-b border-line px-4 py-3">
                     <span className="text-[12px] font-semibold uppercase tracking-wider text-ink-faint">Notifications</span>
                     {unreadCount > 0 && (
@@ -414,11 +416,11 @@ const Layout = ({ children }) => {
                 </div>
               )}
             </div>
-            <Link href="/" className="hidden h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-brand-900 md:inline-flex">
+            <Link href="/" className="hidden h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark hover:bg-brand-900 md:inline-flex">
               View live site <ArrowUpRight size={16} />
             </Link>
             {canAddSite && (
-              <Link href="/add-listing" className="bg-brand-gradient inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-white shadow-lg shadow-brand-600/25 hover:brightness-110 sm:px-5">
+              <Link href="/add-listing" className="bg-brand-gradient inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-on-brand shadow-lg shadow-brand-600/25 hover:brightness-110 sm:px-5">
                 <Plus size={17} /> <span className="hidden sm:inline">Add site</span>
               </Link>
             )}
@@ -431,7 +433,7 @@ const Layout = ({ children }) => {
       </div>
 
       {liveToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex w-80 items-start gap-3 rounded-2xl bg-ink p-4 pr-12 text-white shadow-[var(--shadow-pop)]">
+        <div className="fixed bottom-6 right-6 z-50 flex w-80 items-start gap-3 rounded-2xl bg-ink p-4 pr-12 text-on-dark shadow-[var(--shadow-pop)]">
           <Info size={16} className="mt-0.5 shrink-0 text-brand-300" />
           <div>
             <p className="mb-0.5 text-[13px] font-semibold">New message</p>

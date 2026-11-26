@@ -20,7 +20,7 @@ const CountryBrowser = ({ countries, continents, counts }) => {
             aria-selected={tab === c.id}
             onClick={() => setTab(c.id)}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-              tab === c.id ? 'bg-brand-600 text-white shadow-sm' : 'border border-line bg-white text-ink-soft hover:border-brand-200 hover:text-ink'
+              tab === c.id ? 'bg-brand-600 text-on-brand shadow-sm' : 'border border-line bg-surface text-ink-soft hover:text-ink'
             }`}
           >
             {c.name}
@@ -32,7 +32,7 @@ const CountryBrowser = ({ countries, continents, counts }) => {
           <Link
             key={c.code}
             href={`/sites/country/${c.slug}`}
-            className="group flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand-200"
+            className="group flex items-center gap-3 rounded-2xl raised-card bg-surface px-4 py-3.5 "
           >
             <Flag code={c.code} name={c.name} className="!h-6 !w-8" />
             <span className="flex-1">

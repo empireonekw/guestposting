@@ -27,7 +27,7 @@ const OrderBox = ({ service, countries, initialCountry }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-pop)]">
+    <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-pop)]">
       <fieldset>
         <legend className="text-[15px] font-semibold text-ink">Choose a size</legend>
         <div className="mt-3 space-y-2">

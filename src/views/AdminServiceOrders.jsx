@@ -69,7 +69,7 @@ const AdminServiceOrders = () => {
         </div>
         <Button href="/admin/services" variant="secondary">Services &amp; packages</Button>
       </div>
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <div className="space-y-3 border-b border-line px-4 py-3 sm:px-6">
           <div className="flex flex-wrap gap-1" role="tablist">
             {TABS.map((t) => {
@@ -84,14 +84,14 @@ const AdminServiceOrders = () => {
             })}
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type" className="h-9 cursor-pointer rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink outline-none focus:border-brand-500 sm:w-48">
+            <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type" className="h-9 cursor-pointer rounded-lg border border-line bg-surface px-2.5 text-[13px] text-ink outline-none focus:border-brand-500 sm:w-48">
               <option value="">All types</option>
               {SERVICE_KINDS.map((k) => <option key={k} value={k}>{KIND_INFO[k].plural}</option>)}
             </select>
             <label className="relative flex-1 sm:max-w-sm">
               <span className="sr-only">Search orders</span>
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buyer, business, service, partner or order id…" className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buyer, business, service, partner or order id…" className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
             </label>
           </div>
         </div>

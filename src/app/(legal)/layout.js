@@ -11,7 +11,7 @@ export const revalidate = 3600;
 export default async function LegalLayout({ children }) {
   const [taxonomy, services] = await Promise.all([getTaxonomy(), getServiceMenu()]);
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-surface">
       <SiteHeader taxonomy={taxonomy} services={services} />
       <main className="flex-1">{children}</main>
       <SiteFooter taxonomy={taxonomy} />

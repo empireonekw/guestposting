@@ -31,7 +31,7 @@ const toForm = (s) => ({
 const slugify = (v) => v.toLowerCase().replace(/\+/g, ' plus').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 
 const Card = ({ title, text, children }) => (
-  <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+  <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
     <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
     {text && <p className="mt-0.5 text-[13px] text-ink-soft">{text}</p>}
     <div className="mt-4">{children}</div>
@@ -146,7 +146,7 @@ const AdminServiceEdit = () => {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">{isNew ? 'New service or package' : `Edit ${f.name}`}</h1>
         {isNew && (
           <label className="text-[13px] text-ink-soft">Start from{' '}
-            <select defaultValue="" onChange={(e) => fillFrom(e.target.value)} className="ml-1 h-9 cursor-pointer rounded-lg border border-line bg-white px-2 text-[13px] text-ink outline-none focus:border-brand-500">
+            <select defaultValue="" onChange={(e) => fillFrom(e.target.value)} className="ml-1 h-9 cursor-pointer rounded-lg border border-line bg-surface px-2 text-[13px] text-ink outline-none focus:border-brand-500">
               <option value="">a template…</option>
               {TEMPLATES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
             </select>

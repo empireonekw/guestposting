@@ -30,7 +30,7 @@ const SiteDataStatus = ({ status }) => {
     </span>
   );
   return (
-    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 text-[13px] text-slate-600">
+    <div className="mb-6 rounded-xl border border-slate-200 bg-surface p-4 text-[13px] text-slate-600">
       <p className="mb-2 font-semibold text-slate-900">Automatic site data (free)</p>
       <div className="flex flex-wrap items-center gap-2">
         {ahrefs?.enabled
@@ -106,7 +106,7 @@ const AdminMetrics = () => {
           <Info size={18} className="mt-0.5 shrink-0" />
           <span>Our team checks every site&apos;s numbers and enters them here with a date. Re-check each site at least every {data?.staleAfterDays || 30} days; older checks show under <strong>Out of date</strong>. Sites you add yourself go live straight away.</span>
         </p>
-        <Link href="/add-listing" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-blue-700"><Plus size={14} /> Add a site</Link>
+        <Link href="/add-listing" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-[13px] font-semibold text-on-brand hover:bg-blue-700"><Plus size={14} /> Add a site</Link>
       </div>
 
       <SiteDataStatus status={data?.siteData} />
@@ -121,7 +121,7 @@ const AdminMetrics = () => {
             ['Duplicate domains', s.duplicates],
             ['Out of date', s.stale],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={label} className="rounded-xl border border-slate-200 bg-surface p-4">
               <p className="text-[12px] font-medium text-slate-500">{label}</p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{(value || 0).toLocaleString()}</p>
             </div>
@@ -137,14 +137,14 @@ const AdminMetrics = () => {
             role="tab"
             aria-selected={view === v.id}
             onClick={() => { setView(v.id); setPage(1); }}
-            className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium ${view === v.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium ${view === v.id ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
           >
             {v.label}
           </button>
         ))}
       </div>
 
-      {notice && <p className="mb-4 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700">{notice}</p>}
+      {notice && <p className="mb-4 rounded-lg border border-slate-200 bg-surface px-4 py-2.5 text-sm text-slate-700">{notice}</p>}
       {error && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800">{error}</p>}
 
       {!data ? (
@@ -153,7 +153,7 @@ const AdminMetrics = () => {
         <div className="space-y-3">
           {data.duplicates.length === 0 && <p className="rounded-xl border border-dashed border-slate-200 py-12 text-center text-sm text-slate-500">No domain is listed more than once.</p>}
           {data.duplicates.map((d) => (
-            <div key={d.domain} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={d.domain} className="rounded-xl border border-slate-200 bg-surface p-4">
               <p className="mb-2 flex items-center gap-2 font-semibold text-slate-900"><Copy size={15} className="text-amber-600" /> {d.domain} <Badge tone="warning">{d.count} listings</Badge></p>
               <ul className="divide-y divide-slate-100 text-sm">
                 {d.listings.map((l) => (
@@ -174,7 +174,7 @@ const AdminMetrics = () => {
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-surface">
             <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-[12px] font-semibold text-slate-500">
                 <tr>
@@ -228,7 +228,7 @@ const AdminMetrics = () => {
                           <button
                             type="button"
                             onClick={() => setChecking(r)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[12px] font-semibold text-on-brand hover:bg-blue-700"
                           >
                             <ClipboardCheck size={13} /> {isReal ? 'Re-check' : 'Check metrics'}
                           </button>

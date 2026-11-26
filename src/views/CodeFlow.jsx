@@ -93,7 +93,7 @@ const STATUS = {
   idle: { dot: 'bg-slate-300', text: 'text-ink-faint', label: 'No traffic', ring: 'border-line' },
   warn: { dot: 'bg-amber-500', text: 'text-amber-700', label: 'Needs a look', ring: 'border-amber-300' },
   error: { dot: 'bg-red-600', text: 'text-red-700', label: 'Errors', ring: 'border-red-300' },
-  planned: { dot: 'bg-white border border-slate-300', text: 'text-ink-faint', label: 'Not built yet', ring: 'border-dashed border-slate-300' },
+  planned: { dot: 'bg-surface border border-slate-300', text: 'text-ink-faint', label: 'Not built yet', ring: 'border-dashed border-slate-300' },
 };
 
 const ago = (t) => {
@@ -251,15 +251,15 @@ const CodeFlow = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium shadow-[var(--shadow-card)] ${issueCount ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-line bg-white text-ink-soft'}`}>
+          <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium shadow-[var(--shadow-card)] ${issueCount ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-line bg-surface text-ink-soft'}`}>
             {issueCount ? <AlertTriangle size={14} /> : <CheckCircle2 size={14} className="text-success" />}
             {issueCount ? `${issueCount} ${issueCount === 1 ? 'box needs' : 'boxes need'} a look` : 'All systems working'}
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] text-ink-soft shadow-[var(--shadow-card)]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-[13px] text-ink-soft shadow-[var(--shadow-card)]">
             <span className={`h-2 w-2 rounded-full ${paused ? 'bg-ink-faint' : 'animate-pulse bg-success'}`} />
             {paused ? 'Paused' : 'Live'}{data && ` · ${ago(data.generatedAt)}`}
           </span>
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Resume' : 'Pause'} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-soft shadow-[var(--shadow-card)] hover:text-ink">
+          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Resume' : 'Pause'} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink-soft shadow-[var(--shadow-card)] hover:text-ink">
             {paused ? <Play size={16} /> : <Pause size={16} />}
           </button>
         </div>
@@ -267,7 +267,7 @@ const CodeFlow = () => {
 
       {error && <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
 
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <div
           ref={wrapRef}
           className="relative h-[calc(100vh-230px)] min-h-[560px] cursor-grab touch-none select-none overflow-hidden active:cursor-grabbing"
@@ -294,7 +294,7 @@ const CodeFlow = () => {
                   <g key={id} opacity={dim ? 0.15 : 1}>
                     <path id={id} d={pathFor(l)} fill="none" stroke={color} strokeWidth={strong ? 3 : 2} strokeDasharray={state === 'idle' || state === 'planned' ? '5 5' : undefined} />
                     {!reduced && !paused && (state === 'live' || state === 'error') && (
-                      <circle r="4.5" fill={state === 'error' ? '#dc2626' : 'var(--color-brand-600)'} stroke="#fff" strokeWidth="1.5">
+                      <circle r="4.5" fill={state === 'error' ? '#dc2626' : 'var(--color-brand-600)'} stroke="var(--color-surface)" strokeWidth="1.5">
                         <animateMotion dur={state === 'error' ? '1.6s' : '2.6s'} repeatCount="indefinite">
                           <mpath href={`#${id}`} />
                         </animateMotion>
@@ -330,7 +330,7 @@ const CodeFlow = () => {
                   onClick={() => setSelected(id)}
                   aria-label={`${label}: ${st.label}. ${n?.line || ''}`}
                   style={{ left: p.x, top: p.y, width: W, height: H, opacity: dim ? 0.35 : 1 }}
-                  className={`absolute flex items-center gap-3 rounded-2xl border bg-white px-3 text-left shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 ${selected === id ? 'border-brand-500 ring-4 ring-brand-500/15' : st.ring}`}
+                  className={`absolute flex items-center gap-3 rounded-2xl border bg-surface px-3 text-left shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 ${selected === id ? 'border-brand-500 ring-4 ring-brand-500/15' : st.ring}`}
                 >
                   <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${n?.status === 'error' ? 'bg-red-50 text-red-600' : n?.status === 'warn' ? 'bg-amber-50 text-amber-700' : n?.status === 'idle' || n?.status === 'planned' || !n ? 'bg-line-soft text-ink-faint' : 'bg-brand-50 text-brand-600'}`}>
                     <Icon size={18} />
@@ -346,7 +346,7 @@ const CodeFlow = () => {
           </div>
 
           {/* Controls */}
-          <div data-panel className="absolute bottom-4 left-4 flex items-center overflow-hidden rounded-xl border border-line bg-white text-ink-soft shadow-[var(--shadow-card)]">
+          <div data-panel className="absolute bottom-4 left-4 flex items-center overflow-hidden rounded-xl border border-line bg-surface text-ink-soft shadow-[var(--shadow-card)]">
             <button type="button" onClick={() => zoomButton(0.85)} aria-label="Zoom out" className="flex h-9 w-9 items-center justify-center hover:bg-canvas"><ZoomOut size={16} /></button>
             <button type="button" onClick={() => setView((v) => ({ ...v, k: 1 }))} className="h-9 border-x border-line px-2.5 text-[13px] font-medium tabular-nums hover:bg-canvas" aria-label="Reset zoom to 100%">{Math.round(view.k * 100)}%</button>
             <button type="button" onClick={() => zoomButton(1.15)} aria-label="Zoom in" className="flex h-9 w-9 items-center justify-center hover:bg-canvas"><ZoomIn size={16} /></button>
@@ -357,7 +357,7 @@ const CodeFlow = () => {
 
           {/* Details panel */}
           {sel && (
-            <aside data-panel className="absolute inset-y-3 right-3 flex w-[360px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-pop)]">
+            <aside data-panel className="absolute inset-y-3 right-3 flex w-[360px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-pop)]">
               <div className="flex items-start justify-between gap-3 border-b border-line p-4">
                 <div className="min-w-0">
                   <p className="truncate text-[16px] font-semibold text-ink">{sel.label}</p>

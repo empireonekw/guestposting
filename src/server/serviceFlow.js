@@ -526,9 +526,9 @@ export const runServiceAction = async (order, user, viewer, body) => {
           <p>Hi ${escapeHtml(partner.contactName || partner.name)},</p>
           <p>New work from ${escapeHtml(BRAND.name)}: <strong>${escapeHtml(order.name)}, ${escapeHtml(order.option.name)}</strong> (${escapeHtml(unitText(order.kind, order.option.quantity))})${order.dueAt ? `, due <strong>${escapeHtml(new Date(order.dueAt).toDateString())}</strong>` : ''}.</p>
           ${note ? `<p style="white-space:pre-wrap">${escapeHtml(note)}</p>` : ''}
-          <table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 10px;border:1px solid #e5e2ee;color:#858099;vertical-align:top;white-space:nowrap">${escapeHtml(k)}</td><td style="padding:6px 10px;border:1px solid #e5e2ee;white-space:pre-wrap">${escapeHtml(v)}</td></tr>`).join('')}</table>
+          <table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 10px;border:1px solid #ebe3d9;color:#746a62;vertical-align:top;white-space:nowrap">${escapeHtml(k)}</td><td style="padding:6px 10px;border:1px solid #ebe3d9;white-space:pre-wrap">${escapeHtml(v)}</td></tr>`).join('')}</table>
           <p>Please reply with the live URLs when it is done, and mention ${escapeHtml(refOf(order))}.</p>
-          <p style="color:#858099;font-size:13px">${escapeHtml(BRAND.name)} · ${escapeHtml(BRAND.supportEmail)}</p>
+          <p style="color:#746a62;font-size:13px">${escapeHtml(BRAND.name)} · ${escapeHtml(BRAND.supportEmail)}</p>
         </div>`,
       }).catch(() => { throw new ValidationError('The email could not be sent. Check the email settings and try again.', 'id'); });
       order.partnerEmailedAt = now;

@@ -1,7 +1,7 @@
 // Form controls with one shared look. `Field` adds the label, hint and error.
 
 const control =
-  'w-full rounded-[var(--radius-control)] border bg-white px-3 text-sm text-ink placeholder:text-ink-faint transition-colors focus:outline-none focus:ring-4';
+  'w-full rounded-[var(--radius-control)] border bg-surface px-3 text-sm text-ink placeholder:text-ink-faint transition-colors focus:outline-none focus:ring-4';
 const tone = (error) =>
   error ? 'border-red-300 focus:border-danger focus:ring-red-500/10' : 'border-line focus:border-brand-500 focus:ring-brand-500/10';
 

@@ -15,8 +15,9 @@ const BRAND = {
     favicon: '/brand/favicon.png', // browser tab icon (192 x 192)
     markRatio: 600 / 366,
   },
-  // Logo colours, for the wordmark.
-  colors: { navy: '#0f2350', blue: '#1f5fbf', blueLight: '#7fb0ff' },
+  // Wordmark colours (from the site palette): first word, second word, and
+  // the second word on dark backgrounds.
+  colors: { navy: '#14110f', blue: '#b93a0b', blueLight: '#ff7a45' },
 };
 
 export default BRAND;

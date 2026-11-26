@@ -77,7 +77,7 @@ const ReviewBox = ({ orderId, onDone }) => {
     }
   };
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <h2 className="text-[15px] font-semibold text-ink">Rate this publisher</h2>
       <form onSubmit={submit} className="mt-3 space-y-3">
         <div className="flex gap-1" role="radiogroup" aria-label="Rating">
@@ -172,7 +172,7 @@ const OrderDetails = () => {
       </Link>
 
       {/* Header */}
-      <header className="mb-5 rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <header className="mb-5 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -213,7 +213,7 @@ const OrderDetails = () => {
           <LinkCard order={order} onAct={act} busy={busy} />
 
           {/* What was ordered and delivered */}
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <h2 className="mb-1 text-[15px] font-semibold text-ink">Order details</h2>
             <dl className="divide-y divide-line">
               <Row label="Website"><ExtLink href={order.site?.url || `https://${domain}`} /></Row>
@@ -263,12 +263,12 @@ const OrderDetails = () => {
           )}
 
           {/* Timeline */}
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <h2 className="mb-3 text-[15px] font-semibold text-ink">History</h2>
             <ol className="relative space-y-3 border-l border-line pl-5">
               {[...(order.events || [])].reverse().map((ev, i) => (
                 <li key={i} className="relative">
-                  <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-500" aria-hidden="true" />
+                  <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand-500" aria-hidden="true" />
                   <p className="text-[14px] text-ink">{EVENT_TEXT[ev.type] || ev.type}</p>
                   <p className="text-[12px] text-ink-faint">{WHO[ev.role] || ev.role} · {when(ev.at)}</p>
                   {ev.note && <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] text-ink-soft">{ev.note}</p>}

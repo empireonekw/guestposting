@@ -51,7 +51,7 @@ export const FileLink = ({ file, className = '' }) => {
       type="button"
       onClick={download}
       disabled={busy}
-      className={`inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5 text-left text-[13px] text-ink hover:border-brand-300 hover:bg-brand-50 ${className}`}
+      className={`inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-left text-[13px] text-ink hover:border-brand-300 hover:bg-brand-50 ${className}`}
     >
       {busy ? <Loader2 size={14} className="shrink-0 animate-spin text-brand-600" /> : <FileText size={14} className="shrink-0 text-brand-600" />}
       <span className="truncate">{file.name}</span>

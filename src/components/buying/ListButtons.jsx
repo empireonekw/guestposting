@@ -35,7 +35,7 @@ const useFlash = () => {
 };
 
 const Note = ({ text }) => (text ? (
-  <span role="status" className="absolute right-0 top-full z-20 mt-1 w-56 rounded-lg bg-ink px-2.5 py-1.5 text-left text-[12px] font-normal leading-snug text-white shadow-[var(--shadow-pop)]">
+  <span role="status" className="absolute right-0 top-full z-20 mt-1 w-56 rounded-lg bg-ink px-2.5 py-1.5 text-left text-[12px] font-normal leading-snug text-on-dark shadow-[var(--shadow-pop)]">
     {text}
   </span>
 ) : null);
@@ -60,7 +60,7 @@ export const SaveButton = ({ listing, withLabel = false, className = '' }) => {
           aria-pressed={saved}
           aria-label={`${saved ? 'Remove' : 'Save'} ${listing.domain}${saved ? ' from saved sites' : ''}`}
           title={saved ? 'Saved — click to remove' : 'Save for later'}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white hover:border-rose-200 hover:bg-rose-50 ${className}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface hover:border-rose-200 hover:bg-rose-50 ${className}`}
         >
           <Heart size={15} className={saved ? 'fill-rose-500 text-rose-500' : 'text-ink-faint'} />
         </button>
@@ -107,7 +107,7 @@ export const CartButton = ({ listing, size = 'sm', withLabel = false, className 
           disabled={busy}
           aria-label={inCart ? `${listing.domain} is in your cart. Open cart` : `Add ${listing.domain} to cart`}
           title={inCart ? 'In your cart' : 'Add to cart'}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg border ${inCart ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink-faint hover:border-brand-200 hover:text-brand-700'} ${className}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-lg border ${inCart ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink-faint hover:border-brand-200 hover:text-brand-700'} ${className}`}
         >
           {inCart ? <Check size={15} /> : <ShoppingCart size={15} />}
         </button>

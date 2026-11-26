@@ -63,7 +63,7 @@ const VerifyDomainDialog = ({ listingId, open, onClose, onVerified }) => {
       role="tab"
       aria-selected={method === id}
       onClick={() => setMethod(id)}
-      className={`flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium ${method === id ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
+      className={`flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium ${method === id ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
     >
       {label}
     </button>

@@ -1,114 +1,190 @@
 @import "tailwindcss";
 
-/* Guest Posting design tokens, built from the brand palette:
-     #0E0B1D  night      (darkest background, main text)
-     #2A1E4D  deep       (dark surfaces)
-     #5A3B8C  royal      (primary buttons and links)
-     #8B7CC7  lavender   (accents, highlights)
-     #C9C2E3  mist       (soft borders and tints)
-     #3A3A52  slate      (secondary text)
+/* dark: classes follow the site theme switch, not only the device. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Guest Posting design tokens: ink and tangerine, a bold graphic look with
+   solid colour blocks, thick edges and hard "3D" shadows (no gradients).
+     #14110F  ink        (text, dark sections, 3D edges and shadows)
+     #FFF9F2  paper      (the page)
+     #FF5B24  tangerine  (primary buttons and highlights, brand-600;
+                          ink text on it; for orange text use brand-700)
+     #FFC53D  sun        (second highlight, accent-400; ink text on it)
+   No other hues except the status colours (success, warning, danger).
    New components use the semantic names (bg-brand-600, text-ink,
-   border-line …). The older screens use Tailwind's blue / indigo / slate /
-   gray classes, so those scales are remapped to the same palette below and
-   every page shares one look. */
+   border-line, accent-*). The older screens use Tailwind's blue / indigo /
+   slate / gray classes, so those scales are remapped to the same palette
+   below and every page shares one look. */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Purple brand scale */
-  --color-brand-50: #f6f4fb;
-  --color-brand-100: #ece8f6;
-  --color-brand-200: #c9c2e3;
-  --color-brand-300: #ab9fd6;
-  --color-brand-400: #8b7cc7;
-  --color-brand-500: #7058ad;
-  --color-brand-600: #5a3b8c;
-  --color-brand-700: #4a2f76;
-  --color-brand-800: #3a2560;
-  --color-brand-900: #2a1e4d;
-  --color-brand-950: #0e0b1d;
+  /* Tangerine */
+  --color-brand-50: #fff3ec;
+  --color-brand-100: #ffe3d4;
+  --color-brand-200: #ffc4a6;
+  --color-brand-300: #ff9b6e;
+  --color-brand-400: #ff7a45;
+  --color-brand-500: #ff6a33;
+  --color-brand-600: #ff5b24;
+  --color-brand-700: #b93a0b;
+  --color-brand-800: #8f2d0a;
+  --color-brand-900: #5e1f0a;
+  --color-brand-950: #2e1006;
 
-  /* Purple-tinted neutrals */
-  --color-slate-50: #f8f7fb;
-  --color-slate-100: #f1eff7;
-  --color-slate-200: #e4e1ee;
-  --color-slate-300: #cdc9dc;
-  --color-slate-400: #9c97b3;
-  --color-slate-500: #6e6987;
-  --color-slate-600: #4e4a66;
-  --color-slate-700: #3a3a52;
-  --color-slate-800: #241f3a;
-  --color-slate-900: #16122a;
-  --color-slate-950: #0e0b1d;
+  /* Sun yellow */
+  --color-accent-50: #fff8e6;
+  --color-accent-100: #ffefc2;
+  --color-accent-200: #ffe08a;
+  --color-accent-300: #ffd25c;
+  --color-accent-400: #ffc53d;
+  --color-accent-500: #f5b014;
+  --color-accent-600: #9a6a00;
+  --color-accent-700: #7a5300;
+  --color-accent-800: #5e4000;
+  --color-accent-900: #3f2b00;
 
-  --color-gray-50: #f8f7fb;
-  --color-gray-100: #f1eff7;
-  --color-gray-200: #e4e1ee;
-  --color-gray-300: #cdc9dc;
-  --color-gray-400: #9c97b3;
-  --color-gray-500: #6e6987;
-  --color-gray-600: #4e4a66;
-  --color-gray-700: #3a3a52;
-  --color-gray-800: #241f3a;
-  --color-gray-900: #16122a;
-  --color-gray-950: #0e0b1d;
+  /* Warm stone neutrals */
+  --color-slate-50: #fbf8f4;
+  --color-slate-100: #f5efe8;
+  --color-slate-200: #ebe3d9;
+  --color-slate-300: #d9cfc3;
+  --color-slate-400: #b0a59a;
+  --color-slate-500: #8a7f76;
+  --color-slate-600: #625951;
+  --color-slate-700: #4a423b;
+  --color-slate-800: #2e2824;
+  --color-slate-900: #1c1815;
+  --color-slate-950: #14110f;
 
-  /* Older screens' blue and indigo accents become the brand purple. */
-  --color-blue-50: #f6f4fb;
-  --color-blue-100: #ece8f6;
-  --color-blue-200: #c9c2e3;
-  --color-blue-300: #ab9fd6;
-  --color-blue-400: #8b7cc7;
-  --color-blue-500: #7058ad;
-  --color-blue-600: #5a3b8c;
-  --color-blue-700: #4a2f76;
-  --color-blue-800: #3a2560;
-  --color-blue-900: #2a1e4d;
-  --color-blue-950: #0e0b1d;
+  --color-gray-50: #fbf8f4;
+  --color-gray-100: #f5efe8;
+  --color-gray-200: #ebe3d9;
+  --color-gray-300: #d9cfc3;
+  --color-gray-400: #b0a59a;
+  --color-gray-500: #8a7f76;
+  --color-gray-600: #625951;
+  --color-gray-700: #4a423b;
+  --color-gray-800: #2e2824;
+  --color-gray-900: #1c1815;
+  --color-gray-950: #14110f;
 
-  --color-indigo-50: #f6f4fb;
-  --color-indigo-100: #ece8f6;
-  --color-indigo-200: #c9c2e3;
-  --color-indigo-300: #ab9fd6;
-  --color-indigo-400: #8b7cc7;
-  --color-indigo-500: #7058ad;
-  --color-indigo-600: #5a3b8c;
-  --color-indigo-700: #4a2f76;
-  --color-indigo-800: #3a2560;
-  --color-indigo-900: #2a1e4d;
-  --color-indigo-950: #0e0b1d;
+  /* Older screens' blue and indigo classes follow the brand scale. */
+  --color-blue-50: #fff3ec;
+  --color-blue-100: #ffe3d4;
+  --color-blue-200: #ffc4a6;
+  --color-blue-300: #ff9b6e;
+  --color-blue-400: #ff7a45;
+  --color-blue-500: #ff6a33;
+  --color-blue-600: #ff5b24;
+  --color-blue-700: #b93a0b;
+  --color-blue-800: #8f2d0a;
+  --color-blue-900: #5e1f0a;
+  --color-blue-950: #2e1006;
+
+  --color-indigo-50: #fff3ec;
+  --color-indigo-100: #ffe3d4;
+  --color-indigo-200: #ffc4a6;
+  --color-indigo-300: #ff9b6e;
+  --color-indigo-400: #ff7a45;
+  --color-indigo-500: #ff6a33;
+  --color-indigo-600: #ff5b24;
+  --color-indigo-700: #b93a0b;
+  --color-indigo-800: #8f2d0a;
+  --color-indigo-900: #5e1f0a;
+  --color-indigo-950: #2e1006;
 
   /* Text, lines and surfaces */
-  --color-ink: #0e0b1d;
-  --color-ink-soft: #4e4a66;
-  --color-ink-faint: #858099;
-  --color-line: #e4e1ee;
-  --color-line-soft: #f1eff7;
+  --color-ink: #14110f;
+  --color-ink-soft: #57504a;
+  --color-ink-faint: #746a62;
+  --color-line: #ebe3d9;
+  --color-line-soft: #f5efe8;
   --color-surface: #ffffff;
-  --color-canvas: #f8f7fb;
+  --color-canvas: #fbf3e8;
+  --color-page: #fff9f2;
+  /* Text on tangerine and sun (ink in both themes). */
+  --color-on-brand: #14110f;
+  /* Text on dark solid colours (bg-ink, brand-800…): paper, and ink in dark
+     mode, where those colours turn light. */
+  --color-on-dark: #fff9f2;
 
   /* Dark sections (hero, footer) */
-  --color-night: #0e0b1d;
-  --color-deep: #2a1e4d;
-  --color-mist: #c9c2e3;
-  --color-lavender: #8b7cc7;
+  --color-night: #14110f;
+  --color-deep: #1f1a17;
+  --color-mist: #fff1e6; /* paper, on dark sections */
+  --color-lavender: #ffc53d; /* sun, for highlights on dark sections */
 
-  --color-success: #059669;
+  --color-success: #2f7d45;
   --color-warning: #d97706;
   --color-danger: #dc2626;
 
+  --grad-from: #ff5b24;
+  --grad-via: #ff5b24;
+  --grad-to: #ff5b24;
+
+  /* The 3D look: a solid edge and a hard offset shadow. */
+  --edge: #14110f;
+  --edge-shadow: #14110f;
+
   --radius-control: 0.75rem;
-  --shadow-pop: 0 16px 48px -12px rgb(42 30 77 / 0.28), 0 2px 8px rgb(14 11 29 / 0.06);
-  --shadow-card: 0 1px 2px rgb(14 11 29 / 0.04), 0 8px 24px -12px rgb(42 30 77 / 0.12);
+  --shadow-pop: 0 22px 50px -18px rgb(20 17 15 / 0.30), 0 2px 8px rgb(20 17 15 / 0.06);
+  --shadow-card: 0 1px 2px rgb(20 17 15 / 0.05), 0 12px 30px -18px rgb(20 17 15 / 0.22);
+  --shadow-glow: 4px 4px 0 0 var(--edge-shadow);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-shine: shine 2.8s ease-in-out infinite;
+  --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-gradient: gradient-pan 8s ease infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes shine {
+    0% { background-position: -120% 0; }
+    60%, 100% { background-position: 220% 0; }
+  }
+  @keyframes ping-slow {
+    0% { transform: scale(1); opacity: 0.55; }
+    80%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes spin-in {
+    from { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(6%, -8%) scale(1.08); }
+    66% { transform: translate(-6%, 6%) scale(0.94); }
+  }
 }
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
   body {
-    background: var(--color-surface);
+    background: var(--color-page);
     color: var(--color-ink);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   ::selection {
     background: var(--color-brand-200);
@@ -121,23 +197,361 @@
 }
 
 @layer utilities {
-  /* The glowing night background from the brand artwork. */
+  /* Dark sections (hero, footer, call to action): flat ink with a faint
+     dot grid. No glowing gradients. */
   .bg-aurora {
     background-color: var(--color-night);
-    background-image:
-      radial-gradient(60% 50% at 0% 20%, rgb(139 124 199 / 0.45), transparent 70%),
-      radial-gradient(55% 45% at 100% 15%, rgb(139 124 199 / 0.40), transparent 70%),
-      radial-gradient(70% 60% at 50% 110%, rgb(90 59 140 / 0.55), transparent 70%),
-      linear-gradient(180deg, #2a1e4d 0%, #0e0b1d 75%);
+    background-image: radial-gradient(rgb(255 249 242 / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
   .bg-brand-gradient {
-    background-image: linear-gradient(135deg, #5a3b8c 0%, #8b7cc7 100%);
+    background-image: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-via) 60%, var(--grad-to) 100%);
   }
-  .text-gradient {
-    background-image: linear-gradient(90deg, #c9c2e3 0%, #8b7cc7 55%, #c9c2e3 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .bg-accent-gradient {
+    background-image: linear-gradient(135deg, var(--grad-via) 0%, var(--grad-to) 100%);
+  }
+  /* Highlighted words: solid tangerine (on dark sections). */
+  .text-gradient { color: #ff7a45; }
+  .text-gradient-dark { color: var(--color-brand-700); }
+  /* A sun-yellow highlighter stroke behind a word. */
+  .marker {
+    background-image: linear-gradient(transparent 58%, var(--color-accent-400) 58%, var(--color-accent-400) 92%, transparent 92%);
+    padding: 0 0.12em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  [data-theme="dark"] .marker { background-image: linear-gradient(transparent 58%, rgb(255 197 61 / 0.35) 58%, rgb(255 197 61 / 0.35) 92%, transparent 92%); }
+
+  /* The 3D look for buttons, keys and cards: a solid edge and a hard shadow
+     that lifts on hover and presses in on click. */
+  .raised {
+    border: 2px solid var(--edge);
+    box-shadow: 3px 3px 0 0 var(--edge-shadow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .raised:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--edge-shadow); }
+  .raised:active { transform: translate(3px, 3px); box-shadow: 0 0 0 0 var(--edge-shadow); }
+  /* Landing page cards: the same 3D edge, lifting further on hover. */
+  .raised-card {
+    border: 2px solid var(--edge);
+    box-shadow: 5px 5px 0 0 var(--edge-shadow);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+  a.raised-card:hover, .raised-card.lift:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 0 var(--edge-shadow); }
+  a.raised-card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 0 var(--edge-shadow); }
+  .raised-lg {
+    border: 2px solid var(--edge);
+    box-shadow: 6px 6px 0 0 var(--edge-shadow);
+  }
+  /* A faint grid, for dark sections. */
+  .bg-grid {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  /* A light that sweeps across a button. */
+  .shine {
+    background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    animation: var(--animate-shine);
+  }
+  /* Fades the ends of a sliding row. */
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+}
+
+
+/* ---------- Dark mode ----------
+   <html data-theme="dark"> (set before the page paints, see ThemeScript).
+   The same palette, flipped: paper text on deep ink, tangerine buttons. Scales are mirrored,
+   so a light tint (brand-50) becomes a dark tint and dark text (brand-700)
+   becomes light text, and every screen follows without its own dark rules.
+   Dark sections (bg-aurora, bg-night) look the same in both themes. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand-50: #2a1810;
+  --color-brand-100: #3a1f12;
+  --color-brand-200: #5a2c15;
+  --color-brand-300: #8f3d17;
+  --color-brand-400: #d6541f;
+  --color-brand-500: #ff6a33;
+  --color-brand-600: #ff7a45;
+  --color-brand-700: #ff9b6e;
+  --color-brand-800: #ffc4a6;
+  --color-brand-900: #ffe3d4;
+  --color-brand-950: #fff3ec;
+  --color-blue-50: #2a1810;
+  --color-blue-100: #3a1f12;
+  --color-blue-200: #5a2c15;
+  --color-blue-300: #8f3d17;
+  --color-blue-400: #d6541f;
+  --color-blue-500: #ff6a33;
+  --color-blue-600: #ff7a45;
+  --color-blue-700: #ff9b6e;
+  --color-blue-800: #ffc4a6;
+  --color-blue-900: #ffe3d4;
+  --color-blue-950: #fff3ec;
+  --color-indigo-50: #2a1810;
+  --color-indigo-100: #3a1f12;
+  --color-indigo-200: #5a2c15;
+  --color-indigo-300: #8f3d17;
+  --color-indigo-400: #d6541f;
+  --color-indigo-500: #ff6a33;
+  --color-indigo-600: #ff7a45;
+  --color-indigo-700: #ff9b6e;
+  --color-indigo-800: #ffc4a6;
+  --color-indigo-900: #ffe3d4;
+  --color-indigo-950: #fff3ec;
+  --color-slate-50: #1a1613;
+  --color-slate-100: #211c18;
+  --color-slate-200: #2e2824;
+  --color-slate-300: #3d3631;
+  --color-slate-400: #5c544d;
+  --color-slate-500: #8a7f76;
+  --color-slate-600: #a89d93;
+  --color-slate-700: #cfc4b8;
+  --color-slate-800: #e6ddd2;
+  --color-slate-900: #f5efe8;
+  --color-slate-950: #fffaf5;
+  --color-gray-50: #1a1613;
+  --color-gray-100: #211c18;
+  --color-gray-200: #2e2824;
+  --color-gray-300: #3d3631;
+  --color-gray-400: #5c544d;
+  --color-gray-500: #8a7f76;
+  --color-gray-600: #a89d93;
+  --color-gray-700: #cfc4b8;
+  --color-gray-800: #e6ddd2;
+  --color-gray-900: #f5efe8;
+  --color-gray-950: #fffaf5;
+  --color-accent-50: #2a2208;
+  --color-accent-100: #3a2f0c;
+  --color-accent-200: #5a4712;
+  --color-accent-300: #8a6a18;
+  --color-accent-400: #ffc53d;
+  --color-accent-500: #ffd25c;
+  --color-accent-600: #ffd970;
+  --color-accent-700: #ffe08a;
+  --color-accent-800: #ffefc2;
+  --color-accent-900: #fff8e6;
+  --color-red-50: #2a1416;
+  --color-red-100: #3a1a1d;
+  --color-red-200: #5a2328;
+  --color-red-300: #7f2f35;
+  --color-red-400: #c9555c;
+  --color-red-500: #e06c72;
+  --color-red-600: #ef8a8f;
+  --color-red-700: #f5a7ab;
+  --color-red-800: #f9c4c6;
+  --color-red-900: #fde0e1;
+  --color-red-950: #fff1f1;
+  --color-rose-50: #2a1416;
+  --color-rose-100: #3a1a1d;
+  --color-rose-200: #5a2328;
+  --color-rose-300: #7f2f35;
+  --color-rose-400: #c9555c;
+  --color-rose-500: #e06c72;
+  --color-rose-600: #ef8a8f;
+  --color-rose-700: #f5a7ab;
+  --color-rose-800: #f9c4c6;
+  --color-rose-900: #fde0e1;
+  --color-rose-950: #fff1f1;
+  --color-emerald-50: #0d2419;
+  --color-emerald-100: #12301f;
+  --color-emerald-200: #1a4a30;
+  --color-emerald-300: #236644;
+  --color-emerald-400: #3fa26f;
+  --color-emerald-500: #4cc085;
+  --color-emerald-600: #6dd39d;
+  --color-emerald-700: #8fe0b4;
+  --color-emerald-800: #b3ecce;
+  --color-emerald-900: #d6f6e5;
+  --color-emerald-950: #eefcf4;
+  --color-green-50: #0d2419;
+  --color-green-100: #12301f;
+  --color-green-200: #1a4a30;
+  --color-green-300: #236644;
+  --color-green-400: #3fa26f;
+  --color-green-500: #4cc085;
+  --color-green-600: #6dd39d;
+  --color-green-700: #8fe0b4;
+  --color-green-800: #b3ecce;
+  --color-green-900: #d6f6e5;
+  --color-green-950: #eefcf4;
+  --color-amber-50: #2a1f0b;
+  --color-amber-100: #3a2a0e;
+  --color-amber-200: #5a4114;
+  --color-amber-300: #80591a;
+  --color-amber-400: #d39a32;
+  --color-amber-500: #e8b04a;
+  --color-amber-600: #f0c060;
+  --color-amber-700: #f5cf7f;
+  --color-amber-800: #f8dc9f;
+  --color-amber-900: #fbeac3;
+  --color-amber-950: #fdf5e1;
+  --color-yellow-50: #2a1f0b;
+  --color-yellow-100: #3a2a0e;
+  --color-yellow-200: #5a4114;
+  --color-yellow-300: #80591a;
+  --color-yellow-400: #d39a32;
+  --color-yellow-500: #e8b04a;
+  --color-yellow-600: #f0c060;
+  --color-yellow-700: #f5cf7f;
+  --color-yellow-800: #f8dc9f;
+  --color-yellow-900: #fbeac3;
+  --color-yellow-950: #fdf5e1;
+
+  --color-ink: #fff9f2;
+  --color-ink-soft: #cfc4b8;
+  --color-ink-faint: #9c9087;
+  --color-line: #2f2925;
+  --color-line-soft: #241f1b;
+  --color-surface: #1c1815;
+  --color-canvas: #171310;
+  --color-page: #110e0c;
+  --color-on-brand: #14110f;
+  --color-on-dark: #14110f;
+  --edge: #4a423b;
+  --edge-shadow: #000000;
+  --color-success: #7fcf95;
+  --color-warning: #f0c060;
+  --color-danger: #ef6b72;
+  --grad-from: #ff7a45;
+  --grad-via: #ff7a45;
+  --grad-to: #ff7a45;
+
+  --shadow-pop: 0 22px 54px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 249 242 / 0.06);
+  /* A faint light line on top of each card. */
+  --shadow-card: inset 0 1px 0 rgb(255 249 242 / 0.05), 0 0 0 1px rgb(255 249 242 / 0.05), 0 14px 34px -18px rgb(0 0 0 / 0.7);
+  --shadow-glow: 4px 4px 0 0 var(--edge-shadow);
+}
+
+/* In dark mode the dark sections sit a step lighter than the page. */
+[data-theme="dark"] .bg-aurora { background-color: #1a1613; }
+
+/* Fine grain over the dark sections, for a richer, printed feel. */
+.grain { position: relative; isolation: isolate; }
+.grain::after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Eye-catching extras (landing page) ---------- */
+
+/* A light that travels around an element's border. */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+.border-beam { position: relative; isolation: isolate; }
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 240deg, rgb(255 91 36 / 0.95) 300deg, #ffc53d 330deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin 5s linear infinite;
+}
+
+/* Cards that light up under the cursor (positions set by GlowCursor). */
+.glow-card { position: relative; }
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--color-brand-400) 14%, transparent), transparent 65%);
+}
+.glow-card:hover::after { opacity: 1; }
+
+/* Rings that slowly turn behind the hero picture. */
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { animation: orbit 40s linear infinite; }
+.orbit-reverse { animation: orbit 60s linear infinite reverse; }
+
+/* The page's scroll progress, as a thin bar under the header. */
+@keyframes progress-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    transform-origin: left;
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Menus and pop-ups drop in. */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.menu-in { animation: menu-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: top center; }
+
+/* People who ask their device for less motion get a still page. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Load-in for the hero: plain CSS, so it runs before any JavaScript. */
+.fade-up { animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Sections slide in as they scroll into view. Browsers without scroll
+   timelines simply show them. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  .grow-on-scroll {
+    transform-origin: left;
+    animation: grow-x linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .grow-on-scroll, .fade-up, .orbit, .orbit-reverse, .scroll-progress, .menu-in { animation: none !important; }
+  .raised:hover, .raised:active, .raised-card:hover, .raised-card:active { transform: none; }
+  .border-beam::before { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -145,7 +559,7 @@
    border so white flags stay visible on white. */
 .fi {
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(14 11 29 / 0.10);
+  box-shadow: 0 0 0 1px rgb(20 17 15 / 0.12);
   flex-shrink: 0;
 }
 

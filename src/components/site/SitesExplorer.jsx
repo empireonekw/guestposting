@@ -414,7 +414,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
             value={String(limit)}
             onChange={(e) => update({ limit: e.target.value === '25' ? '' : e.target.value })}
             aria-label="Results per page"
-            className="h-10 rounded-[var(--radius-control)] border border-line bg-white px-2.5 text-sm text-ink outline-none focus:border-brand-500"
+            className="h-10 rounded-[var(--radius-control)] border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-brand-500"
           >
             {PAGE_SIZES.map((n) => <option key={n} value={n}>{n} per page</option>)}
           </select>
@@ -422,7 +422,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
             value={params.sort || ''}
             onChange={(e) => update({ sort: e.target.value })}
             aria-label="Sort by"
-            className="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] border border-line bg-white px-2.5 text-sm text-ink outline-none focus:border-brand-500 lg:flex-none"
+            className="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-brand-500 lg:flex-none"
           >
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>

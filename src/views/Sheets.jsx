@@ -95,14 +95,14 @@ const Sheets = () => {
       {!data && !error && <div className="p-16 text-center"><Loader2 size={24} className="mx-auto animate-spin text-brand-500" /></div>}
 
       {data && (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-[13px] text-ink-soft">{data.total.toLocaleString()} live sites in {data.categories.length} categories</p>
             <label className="relative sm:w-64">
               <span className="sr-only">Search categories</span>
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories"
-                className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
+                className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" />
             </label>
           </div>
           {shown.length === 0 ? (

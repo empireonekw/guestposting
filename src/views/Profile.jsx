@@ -52,10 +52,10 @@ const Profile = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Skeleton Sidebar */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden sticky top-8">
+          <div className="bg-surface rounded-2xl border border-slate-200 shadow-sm overflow-hidden sticky top-8">
             <div className="h-20 bg-slate-100"></div>
             <div className="px-6 pb-8 -mt-10 flex flex-col items-center">
-              <div className="w-20 h-20 bg-slate-200 rounded-2xl border-4 border-white mb-4"></div>
+              <div className="w-20 h-20 bg-slate-200 rounded-2xl border-4 border-surface mb-4"></div>
               <div className="h-6 bg-slate-200 rounded w-32 mb-2"></div>
               <div className="h-4 bg-slate-100 rounded w-20 mb-8"></div>
               <div className="w-full space-y-4 pt-6 border-t border-slate-50">
@@ -69,10 +69,10 @@ const Profile = () => {
         {/* Skeleton Main Content */}
         <div className="lg:col-span-8 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="h-32 bg-white rounded-2xl border border-slate-200"></div>
-            <div className="h-32 bg-white rounded-2xl border border-slate-200"></div>
+            <div className="h-32 bg-surface rounded-2xl border border-slate-200"></div>
+            <div className="h-32 bg-surface rounded-2xl border border-slate-200"></div>
           </div>
-          <div className="h-64 bg-white rounded-2xl border border-slate-200"></div>
+          <div className="h-64 bg-surface rounded-2xl border border-slate-200"></div>
         </div>
       </div>
     </div>
@@ -95,7 +95,7 @@ const Profile = () => {
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Account Overview</h1>
           <p className="text-[14px] text-slate-500 font-medium mt-1">Review your performance and account settings.</p>
         </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-surface border border-slate-200 rounded-lg shadow-sm">
           <Calendar size={14} className="text-slate-400" />
           <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
             Since {new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
@@ -107,13 +107,11 @@ const Profile = () => {
         
         {/* Left Column: Profile Identity Card */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden sticky top-8">
-            <div className="h-20 bg-slate-900 relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-transparent"></div>
-            </div>
+          <div className="bg-surface rounded-2xl border border-slate-200 shadow-sm overflow-hidden sticky top-8">
+            <div className="bg-aurora relative h-20 border-b-2 border-brand-600" />
             <div className="px-6 pb-8 -mt-10 text-center relative z-10">
-              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-md">
-                <div className="w-full h-full bg-blue-600 rounded-xl flex items-center justify-center text-2xl font-bold text-white">
+              <div className="w-20 h-20 bg-surface rounded-2xl flex items-center justify-center mx-auto mb-4 border-4 border-surface shadow-md">
+                <div className="w-full h-full bg-blue-600 rounded-xl flex items-center justify-center text-2xl font-bold text-on-brand">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -155,7 +153,7 @@ const Profile = () => {
           
           {/* Stats Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-blue-200 transition-all">
+            <div className="bg-surface p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-blue-200 transition-all">
               <div className="relative z-10 flex items-center gap-5">
                 <div className="w-12 h-12 bg-blue-50 rounded-xl text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <Wallet size={24} />
@@ -169,7 +167,7 @@ const Profile = () => {
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-emerald-200 transition-all">
+            <div className="bg-surface p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-emerald-200 transition-all">
               <div className="relative z-10 flex items-center gap-5">
                 <div className="w-12 h-12 bg-emerald-50 rounded-xl text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <CheckCircle2 size={24} />
@@ -194,7 +192,7 @@ const Profile = () => {
           )}
 
           {/* Activity Placeholder / Summary Section */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-surface rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <h3 className="text-[13px] font-semibold text-slate-900 flex items-center gap-2">
                 <TrendingUp size={16} className="text-blue-500" /> Platform Activity
@@ -212,7 +210,7 @@ const Profile = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between p-4 bg-slate-50/80 rounded-xl border border-slate-100 group">
                     <div className="flex items-center gap-4">
-                       <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm text-slate-400 group-hover:text-blue-600 transition-colors">
+                       <div className="w-10 h-10 bg-surface rounded-lg flex items-center justify-center shadow-sm text-slate-400 group-hover:text-blue-600 transition-colors">
                           <Package size={20} />
                        </div>
                        <div>
@@ -232,7 +230,7 @@ const Profile = () => {
                   
                   <button 
                     onClick={() => router.push('/orders')}
-                    className="w-full mt-4 flex items-center justify-center gap-2 py-3 bg-slate-900 text-white rounded-xl text-[13px] font-semibold hover:bg-slate-800 transition-all shadow-md shadow-slate-200 active:scale-[0.98]"
+                    className="w-full mt-4 flex items-center justify-center gap-2 py-3 bg-slate-900 text-on-dark rounded-xl text-[13px] font-semibold hover:bg-slate-800 transition-all shadow-md shadow-slate-200 active:scale-[0.98]"
                   >
                     Manage Work Orders <ArrowRight size={16} />
                   </button>

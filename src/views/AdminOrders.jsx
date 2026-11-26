@@ -62,7 +62,7 @@ const AdminOrders = () => {
         <p className="mt-1 text-[14px] text-ink-soft">Every order on the marketplace. Open one to extend its deadline, cancel it, or decide a dispute.</p>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-6 lg:flex-row lg:items-center">
           <div className="flex flex-wrap gap-1" role="tablist">
             {TABS.map((t) => {
@@ -92,7 +92,7 @@ const AdminOrders = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Website, buyer, seller or order id…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
             />
           </label>
         </div>

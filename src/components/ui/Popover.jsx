@@ -34,7 +34,7 @@ const Popover = ({ label, active = false, disabled = false, align = 'left', widt
         className={`inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border px-3 text-[13px] font-medium transition-colors disabled:opacity-50 ${
           active
             ? 'border-brand-300 bg-brand-50 text-brand-800'
-            : 'border-line bg-white text-ink-soft hover:border-slate-300 hover:text-ink'
+            : 'border-line bg-surface text-ink-soft hover:border-slate-300 hover:text-ink'
         }`}
       >
         {label}
@@ -44,7 +44,7 @@ const Popover = ({ label, active = false, disabled = false, align = 'left', widt
         // On phones the panel is a sheet at the bottom of the screen so it
         // never runs off the side.
         <div
-          className={`z-40 rounded-xl border border-line bg-white p-3 shadow-[var(--shadow-pop)] max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 max-sm:max-h-[70vh] max-sm:overflow-y-auto sm:absolute sm:top-[calc(100%+6px)] ${align === 'right' ? 'sm:right-0' : 'sm:left-0'} ${width}`}
+          className={`z-40 rounded-xl border border-line bg-surface p-3 shadow-[var(--shadow-pop)] max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 max-sm:max-h-[70vh] max-sm:overflow-y-auto sm:absolute sm:top-[calc(100%+6px)] ${align === 'right' ? 'sm:right-0' : 'sm:left-0'} ${width}`}
         >
           {typeof children === 'function' ? children(close) : children}
         </div>

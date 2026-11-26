@@ -7,8 +7,9 @@ import { compact } from '@/lib/format';
 // Colours were checked for colour-blind separation; each line is also named
 // in the legend and labelled at its end, so colour is never the only cue.
 const SERIES = [
-  { key: 'ahrefs', label: 'Ahrefs', color: '#7058AD' },
-  { key: 'semrush', label: 'Semrush', color: '#12927F' },
+  { key: 'ahrefs', label: 'Ahrefs', color: 'var(--color-brand-600)' },
+  // Dashed, so the two lines differ by more than shade (the palette is grey).
+  { key: 'semrush', label: 'Semrush', color: 'var(--color-slate-500)', dash: '5 4' },
 ];
 
 const W = 720;
@@ -71,7 +72,7 @@ const TrafficChart = ({ history = [] }) => {
         <ul className="flex items-center gap-4 text-[13px] text-ink-soft" aria-label="Legend">
           {series.map((s) => (
             <li key={s.key} className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 rounded-full" style={{ background: s.color }} aria-hidden="true" />
+              <span className="h-0 w-4 border-t-2" style={{ borderColor: s.color, borderStyle: s.dash ? 'dashed' : 'solid' }} aria-hidden="true" />
               {s.label} organic traffic
             </li>
           ))}
@@ -125,19 +126,19 @@ const TrafficChart = ({ history = [] }) => {
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + innerH} stroke="var(--color-slate-300)" strokeWidth="1" />}
             {series.map((s) => (
               <g key={s.key}>
-                <path d={path(s.key)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                <path d={path(s.key)} fill="none" stroke={s.color} strokeDasharray={s.dash} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
                 {Number.isFinite(points[last][s.key]) && (
                   <text x={x(last) + 8} y={y(points[last][s.key]) + 4} fontSize="11" fontWeight="600" fill="var(--color-ink-soft)">{s.label}</text>
                 )}
                 {hover !== null && Number.isFinite(hp[s.key]) && (
-                  <circle cx={x(hover)} cy={y(hp[s.key])} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2" />
+                  <circle cx={x(hover)} cy={y(hp[s.key])} r="4.5" fill={s.color} stroke="var(--color-surface)" strokeWidth="2" />
                 )}
               </g>
             ))}
           </svg>
           {hp && (
             <div
-              className="pointer-events-none absolute top-2 z-10 min-w-36 rounded-lg border border-line bg-white px-3 py-2 text-[12px] shadow-[var(--shadow-pop)]"
+              className="pointer-events-none absolute top-2 z-10 min-w-36 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] shadow-[var(--shadow-pop)]"
               style={{ left: `${(x(hover) / W) * 100}%`, transform: hover > points.length / 2 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }}
             >
               <p className="mb-1 font-semibold text-ink">{monthLabel(hp.month)}</p>

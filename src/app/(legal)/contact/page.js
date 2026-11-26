@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 const Card = ({ icon: Icon, title, children }) => (
-  <div className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+  <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
     <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Icon size={20} /></div>
     <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
     <div className="mt-1 text-[14px] leading-relaxed text-ink-soft">{children}</div>

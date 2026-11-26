@@ -54,7 +54,7 @@ export const ServiceCard = ({ service, taxonomy, href }) => {
   const span = sizes[0] === sizes[sizes.length - 1] ? unitText(service.kind, sizes[0]) : `${sizes[0]}–${unitText(service.kind, sizes[sizes.length - 1])}`;
   const points = service.kind === 'link_package' ? criteriaText(service.criteria, taxonomy) : service.features.slice(0, 4);
   return (
-    <Link href={href || `/packages/${service.slug}`} className={`group flex flex-col rounded-2xl border bg-white p-6 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand-200 ${service.featured ? 'border-brand-300' : 'border-line'}`}>
+    <Link href={href || `/packages/${service.slug}`} className={`group flex flex-col rounded-2xl border bg-surface p-6 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand-200 ${service.featured ? 'border-brand-300' : 'border-line'}`}>
       <span className="flex items-start justify-between gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon size={18} /></span>
         {service.featured && <Badge tone="brand"><Star size={11} /> Popular</Badge>}
@@ -78,8 +78,8 @@ export const ServiceCard = ({ service, taxonomy, href }) => {
 export const Steps = ({ steps }) => (
   <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {steps.map(([title, text], i) => (
-      <li key={title} className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-[13px] font-bold text-white">{i + 1}</span>
+      <li key={title} className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-[13px] font-bold text-on-brand">{i + 1}</span>
         <h3 className="mt-3 font-semibold text-ink">{title}</h3>
         <p className="mt-1 text-sm leading-relaxed text-ink-soft">{text}</p>
       </li>
@@ -105,7 +105,7 @@ export const CountryLinks = ({ codes, taxonomy, base }) => {
     <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
       {list.map((c) => (
         <li key={c.code}>
-          <Link href={`${base}/${c.slug}`} className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-medium text-ink hover:border-brand-200 hover:text-brand-700">
+          <Link href={`${base}/${c.slug}`} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink hover:border-brand-200 hover:text-brand-700">
             <Flag code={c.code} name={c.name} /> {c.name}
           </Link>
         </li>

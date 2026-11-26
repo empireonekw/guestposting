@@ -84,17 +84,17 @@ const Orders = () => {
       </div>
 
       {canSell && (
-        <div className="mb-4 inline-flex rounded-xl border border-line bg-white p-1 shadow-[var(--shadow-card)]" role="tablist" aria-label="Sales or purchases">
+        <div className="mb-4 inline-flex rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-card)]" role="tablist" aria-label="Sales or purchases">
           {[['sales', 'My sales'], ['purchases', 'My purchases']].map(([v, label]) => (
             <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => switchView(v)}
-              className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold ${view === v ? 'bg-brand-600 text-white' : 'text-ink-soft hover:text-ink'}`}>
+              className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold ${view === v ? 'bg-brand-600 text-on-brand' : 'text-ink-soft hover:text-ink'}`}>
               {label}
             </button>
           ))}
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap gap-1 border-b border-line px-4 py-3 sm:px-6" role="tablist">
           {FILTERS.map((f) => (
             <button
@@ -106,7 +106,7 @@ const Orders = () => {
               className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium ${filter === f.key ? 'bg-brand-50 text-brand-800' : 'text-ink-soft hover:bg-line-soft hover:text-ink'}`}
             >
               {f.label}
-              {f.key === 'action' && data?.actionCount > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold text-white">{data.actionCount}</span>}
+              {f.key === 'action' && data?.actionCount > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold text-on-brand">{data.actionCount}</span>}
             </button>
           ))}
         </div>

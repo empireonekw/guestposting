@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { Mail, Lock, ArrowLeft, ShieldCheck, TrendingUp, Loader2, AlertCircle } from 'lucide-react';
 import BRAND from '@/data/brand';
+import ThemeToggle from '@/components/theme/ThemeToggle';
 import Logo from '@/components/ui/Logo';
 
 const Login = () => {
@@ -35,10 +36,10 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex w-full bg-white font-sans selection:bg-blue-100">
+    <div className="min-h-screen flex w-full bg-surface font-sans selection:bg-blue-100">
       
       {/* Left Panel - Brand Identity */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#0F172A] text-white flex-col justify-between p-20 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-aurora text-white flex-col justify-between p-20 relative overflow-hidden">
         {/* Subtle Ambient Glows */}
         <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px]"></div>
         <div className="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] bg-emerald-500/10 rounded-full blur-[100px]"></div>
@@ -79,6 +80,7 @@ const Login = () => {
         >
           <ArrowLeft size={16} /> Back to Home
         </Link>
+        <ThemeToggle className="absolute right-6 top-6 lg:right-12 lg:top-10" />
 
         <div className="max-w-[400px] w-full mx-auto">
           <div className="mb-10 text-center lg:text-left">
@@ -103,7 +105,7 @@ const Login = () => {
                   placeholder="name@company.com"
                   required
                   onChange={handleChange}
-                  className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
+                  className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -123,7 +125,7 @@ const Login = () => {
                   placeholder="••••••••"
                   required
                   onChange={handleChange}
-                  className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
+                  className="w-full pl-11 pr-4 py-3 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-900 placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -131,7 +133,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-slate-900 text-white font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-70 flex justify-center items-center gap-2"
+              className="w-full bg-slate-900 text-on-dark font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-70 flex justify-center items-center gap-2"
             >
               {loading ? (
                 <>

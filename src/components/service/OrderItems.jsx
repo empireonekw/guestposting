@@ -101,7 +101,7 @@ const OrderItems = ({ order, onAct, busy }) => {
   const remove = (i) => { if (window.confirm(`Remove ${i.label || i.url}?`)) onAct('remove_item', { itemId: i._id }); };
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-ink">{info.units[0].toUpperCase() + info.units.slice(1)}</h2>
         <p className="text-[13px] tabular-nums text-ink-soft"><span className="font-semibold text-ink">{order.live}</span> of {unitText(order.kind, total)} live</p>

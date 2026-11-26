@@ -68,7 +68,7 @@ const Tracker = ({ order }) => {
         return (
           <li key={label} className="relative flex flex-1 flex-col items-center text-center" aria-current={active ? 'step' : undefined}>
             {i > 0 && <span aria-hidden="true" className={`absolute right-1/2 top-3.5 h-0.5 w-full -translate-y-1/2 ${done ? 'bg-brand-500' : 'bg-line'}`} />}
-            <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-semibold ${done ? 'border-brand-600 bg-brand-600 text-white' : active ? 'border-brand-600 bg-white text-brand-700' : 'border-line bg-white text-ink-faint'}`}>
+            <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-semibold ${done ? 'border-brand-600 bg-brand-600 text-on-brand' : active ? 'border-brand-600 bg-surface text-brand-700' : 'border-line bg-surface text-ink-faint'}`}>
               {done ? <Check size={14} strokeWidth={3} /> : i + 1}
             </span>
             <span className={`mt-2 text-[12px] font-medium ${done || active ? 'text-ink' : 'text-ink-faint'}`}>{label}</span>
@@ -162,7 +162,7 @@ const NextStep = ({ order, onAct, busy }) => {
   const has = (a) => order.actions.includes(a);
   const noteAct = (action) => async ({ text }) => (await onAct(action, { reason: text || undefined, note: text || undefined }))?.message;
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <h2 className="text-[15px] font-semibold text-ink">Next step</h2>
       <p className={`mt-1 whitespace-pre-wrap text-[14px] ${order.late || order.status === 'needs_info' ? 'font-medium text-amber-700' : 'text-ink-soft'}`}>{statusLine(order)}</p>
       {order.deliveryNote && ['delivered', 'completed'].includes(order.status) && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-canvas p-3.5 text-[14px] text-ink">{order.deliveryNote}</p>}
@@ -257,7 +257,7 @@ const ServiceOrderDetails = () => {
         <ArrowLeft size={16} /> {team && !order.viewer.isBuyer ? 'All package & service orders' : 'Packages & services'}
       </Link>
 
-      <header className="mb-5 rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <header className="mb-5 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -285,7 +285,7 @@ const ServiceOrderDetails = () => {
           <NextStep order={order} onAct={act} busy={busy} />
           <OrderItems order={order} onAct={act} busy={busy} />
 
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <h2 className="mb-1 text-[15px] font-semibold text-ink">Order details</h2>
             <dl className="divide-y divide-line">
               {order.criteria && <Row label="What the package promises">{criteriaText(order.criteria, taxonomy).join(' · ')}</Row>}
@@ -300,12 +300,12 @@ const ServiceOrderDetails = () => {
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <h2 className="mb-3 text-[15px] font-semibold text-ink">History</h2>
             <ol className="relative space-y-3 border-l border-line pl-5">
               {[...order.events].reverse().map((ev, i) => (
                 <li key={i} className="relative">
-                  <span className={`absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white ${ev.internal ? 'bg-amber-400' : 'bg-brand-500'}`} aria-hidden="true" />
+                  <span className={`absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface ${ev.internal ? 'bg-amber-400' : 'bg-brand-500'}`} aria-hidden="true" />
                   <p className="text-[14px] text-ink">{EVENT_TEXT[ev.type] || ev.type}{ev.internal && <span className="ml-1.5 text-[11px] text-amber-700">team only</span>}</p>
                   <p className="text-[12px] text-ink-faint">{WHO[ev.role] || ev.role} · {when(ev.at)}</p>
                   {ev.note && <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] text-ink-soft">{ev.note}</p>}

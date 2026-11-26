@@ -17,7 +17,7 @@ import SellerBadges, { AwayNotice } from '@/components/seller/SellerBadges';
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null);
 
 const Metric = ({ label, source, value, date, note }) => (
-  <div className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+  <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
     <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{source}</p>
     <p className="text-[13px] font-medium text-ink-soft">{label}</p>
     <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{value}</p>
@@ -127,7 +127,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
           </section>
 
           {/* Trend */}
-          <section aria-labelledby="trend-h" className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+          <section aria-labelledby="trend-h" className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
             <h2 id="trend-h" className="mb-4 text-lg font-semibold text-ink">Traffic trend</h2>
             <TrafficChart history={(listing.trafficHistory || []).map((p) => ({ month: p.month, ahrefs: p.ahrefs, semrush: p.semrush }))} />
           </section>
@@ -181,7 +181,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
 
         {/* Order box */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-pop)]">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-pop)]">
             <p className="text-[13px] font-medium text-ink-soft">Guest post</p>
             <p className="text-3xl font-bold tabular-nums text-ink">{money(listing.price)}</p>
             <AwayNotice vacation={listing.seller?.vacation} className="mt-4" />

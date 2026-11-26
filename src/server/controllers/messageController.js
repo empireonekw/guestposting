@@ -65,12 +65,12 @@ export const sendMessage = async (request, params, user) => {
       subject: `New message on ${BRAND.name}: ${order.listing.url}`,
       html: `
         <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-          <h2 style="color: #2563eb;">New Message Received</h2>
+          <h2 style="color: #FF5B24;">New Message Received</h2>
           <p>Hi <strong>${escapeHtml(recipient.name)}</strong>,</p>
           <p>You have received a new message from <strong>${escapeHtml(senderName)}</strong> regarding your guest post order on <strong>${escapeHtml(order.listing.url)}</strong>.</p>
-          <blockquote style="background: #f9f9f9; padding: 15px; border-left: 5px solid #2563eb; white-space: pre-wrap;">${escapeHtml(preview)}</blockquote>
+          <blockquote style="background: #f9f9f9; padding: 15px; border-left: 5px solid #FF5B24; white-space: pre-wrap;">${escapeHtml(preview)}</blockquote>
           <a href="${escapeHtml(process.env.FRONTEND_URL)}/orders/${orderId}"
-             style="display: inline-block; background: #2563eb; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-top: 20px;">
+             style="display: inline-block; background: #14110F; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-top: 20px;">
              Reply on ${BRAND.name}
           </a>
         </div>

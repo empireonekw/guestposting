@@ -61,7 +61,7 @@ const ReviewCard = ({ review, role, onChange, showOrder = false, plain = false }
   const canReport = !hidden && !review.report && (role === 'seller' || review.reply);
 
   return (
-    <article className={plain ? '' : 'rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5'}>
+    <article className={plain ? '' : 'rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2">
           <Stars rating={review.rating} />

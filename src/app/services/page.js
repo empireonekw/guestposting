@@ -34,7 +34,7 @@ export default async function Page() {
         {cards.map(({ icon: Icon, title, text, href, kind }) => {
           const price = kind ? from(kind) : null;
           return (
-            <Link key={title} href={href} className="group flex flex-col rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand-200">
+            <Link key={title} href={href} className="group flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand-200">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon size={18} /></span>
               <span className="mt-4 text-lg font-semibold text-ink group-hover:text-brand-700">{title}</span>
               <span className="mt-1 text-sm leading-relaxed text-ink-soft">{text}</span>

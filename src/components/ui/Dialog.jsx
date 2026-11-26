@@ -32,7 +32,7 @@ const Dialog = ({ open, onClose, title, children, footer, size = 'md' }) => {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`relative w-full ${width} rounded-t-2xl sm:rounded-2xl bg-white shadow-[var(--shadow-pop)] outline-none`}
+        className={`relative w-full ${width} rounded-t-2xl sm:rounded-2xl bg-surface shadow-[var(--shadow-pop)] outline-none`}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-base font-semibold text-ink">{title}</h2>

@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 
+// "raised" (globals.css) gives the 3D look: a solid edge and a hard shadow
+// that lifts on hover and presses in on click.
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20',
-  dark: 'bg-ink text-white hover:bg-slate-800',
-  secondary: 'bg-white text-ink border border-line hover:bg-canvas hover:border-slate-300',
+  primary: 'raised bg-brand-600 text-on-brand hover:bg-brand-500',
+  dark: 'raised bg-ink text-on-dark',
+  secondary: 'raised bg-surface text-ink hover:bg-canvas',
   ghost: 'text-ink-soft hover:bg-line-soft hover:text-ink',
-  danger: 'bg-danger text-white hover:bg-red-700',
+  danger: 'raised bg-danger text-white',
 };
 
 const SIZES = {
@@ -16,7 +18,7 @@ const SIZES = {
 };
 
 export const buttonClass = ({ variant = 'primary', size = 'md', className = '' } = {}) =>
-  `inline-flex items-center justify-center rounded-[var(--radius-control)] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  `inline-flex items-center justify-center rounded-[var(--radius-control)] font-bold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 
 // One button for the whole site. Pass `href` to render a link that looks
 // like a button.

@@ -30,7 +30,7 @@ const LegalPage = ({ path, title, intro, sections }) => (
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
-          <nav aria-label="On this page" className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+          <nav aria-label="On this page" className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
             <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-faint">On this page</p>
             <ol className="space-y-1.5 text-[13px]">
               {sections.map((s, i) => (
@@ -42,7 +42,7 @@ const LegalPage = ({ path, title, intro, sections }) => (
               ))}
             </ol>
           </nav>
-          <nav aria-label="Other policies" className="mt-4 hidden rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] lg:block">
+          <nav aria-label="Other policies" className="mt-4 hidden rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)] lg:block">
             <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-faint">Policies</p>
             <ul className="space-y-1.5 text-[13px]">
               {POLICIES.map((p) => (
@@ -56,7 +56,7 @@ const LegalPage = ({ path, title, intro, sections }) => (
           </nav>
         </aside>
 
-        <article className="min-w-0 rounded-2xl border border-line bg-white px-5 py-6 text-[15px] text-ink-soft shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
+        <article className="min-w-0 rounded-2xl border border-line bg-surface px-5 py-6 text-[15px] text-ink-soft shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} className="scroll-mt-24 [&:not(:first-child)]:mt-10">
               <h2 className="mb-3 text-xl font-semibold text-ink">{i + 1}. {s.title}</h2>

@@ -64,7 +64,7 @@ const AdminLinks = () => {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_260px]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-6">
             <div className="flex flex-wrap gap-1" role="tablist">
               {TABS.map((t) => {
@@ -94,7 +94,7 @@ const AdminLinks = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Website, live URL, buyer or seller…"
-                className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+                className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
               />
             </label>
           </div>
@@ -148,7 +148,7 @@ const AdminLinks = () => {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
             <h2 className="flex items-center gap-2 text-[14px] font-semibold text-ink"><AlertTriangle size={15} className="text-amber-600" /> Most lost links</h2>
             {!data?.worstSellers?.length ? (
               <p className="mt-2 text-[13px] text-ink-faint">No seller has lost a link yet.</p>
@@ -163,7 +163,7 @@ const AdminLinks = () => {
               </ol>
             )}
           </section>
-          <section className="rounded-2xl border border-line bg-white p-5 text-[13px] text-ink-soft shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl border border-line bg-surface p-5 text-[13px] text-ink-soft shadow-[var(--shadow-card)]">
             <p className="font-semibold text-ink">How checks work</p>
             <ul className="mt-2 list-disc space-y-1 pl-4">
               <li>On delivery, a missing link, a gone page or a nofollow link (when dofollow was sold) is refused.</li>

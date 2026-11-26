@@ -89,7 +89,7 @@ const DomainChecker = () => {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={check} className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <form onSubmit={check} className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
         <label htmlFor="domains" className="block text-[13px] font-medium text-ink">Domains or URLs, one per line</label>
         <textarea
           id="domains"
@@ -110,7 +110,7 @@ const DomainChecker = () => {
       </form>
 
       {data && (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]" aria-live="polite">
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]" aria-live="polite">
           <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap gap-1" role="tablist">
               {VIEWS.map((v) => {
