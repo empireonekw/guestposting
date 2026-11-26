@@ -60,7 +60,7 @@ for await (const l of cursor) {
     if (APPLY) await listings.updateOne({ _id: l._id }, { $set: set });
   }
 }
-
+// checking commit
 console.log(`${APPLY ? 'Updated' : 'Would update'} ${changed} listing(s).`);
 if (unknown.size) {
   console.log('Categories with no matching niche (set to General):');
