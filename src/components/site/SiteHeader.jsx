@@ -111,7 +111,7 @@ const MenuLink = ({ item, onNavigate }) => {
   const Icon = item.icon || ChevronRight;
   const body = (
     <>
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${item.href ? 'bg-accent-50 text-accent-700 group-hover:bg-brand-600 group-hover:text-on-brand' : 'bg-line-soft text-ink-faint'}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${item.href ? 'bg-brand-50 text-brand-700 group-hover:bg-brand-600 group-hover:text-on-brand' : 'bg-line-soft text-ink-faint'}`}>
         <Icon size={16} />
       </span>
       <span className="min-w-0">
@@ -131,7 +131,7 @@ const LinkColumns = ({ groups, onNavigate }) => (
   <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
     {groups.map((g) => (
       <div key={g.title}>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-600">{g.title}</p>
+        <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-accent-600">{g.title}</p>
         <div className="space-y-0.5">
           {g.items.map((item) => <MenuLink key={item.label} item={item} onNavigate={onNavigate} />)}
         </div>
@@ -144,12 +144,12 @@ const FeatureCard = ({ id, onNavigate }) => {
   const f = FEATURE[id];
   if (!f) return null;
   return (
-    <Link href={f.href} onClick={onNavigate} className="raised group relative isolate hidden overflow-hidden rounded-2xl bg-lavender p-5 text-night lg:flex lg:flex-col">
-      <span aria-hidden="true" className="absolute -bottom-8 -right-8 -z-10 h-24 w-24 rotate-12 rounded-3xl bg-brand-600" />
-      <span className="w-fit rounded-full border-2 border-night bg-white px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">{f.eyebrow}</span>
-      <span className="mt-3 text-lg font-extrabold">{f.title}</span>
-      <span className="mt-1 text-[13px] leading-relaxed text-night/75">{f.text}</span>
-      <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-bold">{f.cta} <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
+    <Link href={f.href} onClick={onNavigate} className="bg-aurora grain group relative isolate hidden overflow-hidden rounded-xl p-6 text-white lg:flex lg:flex-col">
+      <span aria-hidden="true" className="absolute -bottom-16 -right-16 -z-10 h-44 w-44 rounded-full border border-white/10" />
+      <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-accent-300">{f.eyebrow}</span>
+      <span className="mt-3 font-display text-2xl leading-tight">{f.title}</span>
+      <span className="mt-2 text-[13px] leading-relaxed text-mist/75">{f.text}</span>
+      <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-mist underline-offset-4 group-hover:underline">{f.cta} <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
     </Link>
   );
 };
@@ -161,7 +161,7 @@ const SitesPanel = ({ onNavigate }) => (
         const Icon = LIST_ICONS[l.icon] || Star;
         return (
           <Link key={l.slug} href={`/sites/${l.slug}`} onClick={onNavigate} className="group flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-line-soft">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-50 text-accent-700 transition group-hover:bg-brand-600 group-hover:text-on-brand"><Icon size={16} /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-on-brand"><Icon size={16} /></span>
             <span className="text-sm font-medium text-ink">{l.menuTitle}</span>
           </Link>
         );
@@ -273,12 +273,12 @@ const PromoBar = () => {
     try { localStorage.setItem(PROMO_KEY, '1'); } catch { /* storage blocked */ }
   };
   return (
-    <div className="bg-aurora relative z-[51] text-[13px] text-mist">
+    <div className="bg-aurora relative z-[51] text-[13px] text-mist/90">
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-2 px-10 sm:px-6">
-        <Sparkles size={14} className="shrink-0 text-lavender" aria-hidden="true" />
+        <Sparkles size={14} className="shrink-0 text-accent-300" aria-hidden="true" />
         <Link href="/packages" className="group truncate">
           <span className="font-semibold text-white">New:</span> link packages and niche edits.{' '}
-          <span className="hidden font-semibold text-lavender underline-offset-4 group-hover:underline sm:inline">Let our team pick the sites</span>
+          <span className="hidden font-semibold text-accent-300 underline-offset-4 group-hover:underline sm:inline">Let our team pick the sites</span>
           <ArrowRight size={13} className="ml-1 inline transition group-hover:translate-x-0.5" />
         </Link>
         <button type="button" onClick={close} aria-label="Hide this message" className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-full text-mist/70 hover:bg-white/10 hover:text-white sm:right-4">
@@ -418,14 +418,14 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
   return (
     <>
       <PromoBar />
-      {/* A floating bar with a solid edge and a hard shadow (the 3D look).
-          No backdrop-filter: it would trap the fixed phone menu inside. */}
-      <header className="sticky top-0 z-50 bg-page px-2 pb-2 pt-2 sm:px-4 sm:pb-3 sm:pt-3" onMouseLeave={hoverClose}>
-        <div className={`mx-auto flex max-w-7xl items-center gap-3 rounded-2xl border-2 border-[var(--edge)] bg-surface px-3 transition-[height,box-shadow] duration-300 sm:gap-5 sm:px-5 ${scrolled ? 'h-14 shadow-[5px_5px_0_0_var(--edge-shadow)]' : 'h-16 shadow-[3px_3px_0_0_var(--edge-shadow)]'}`}>
+      {/* No backdrop-filter: it would trap the fixed phone menu inside. */}
+      <header className={`sticky top-0 z-50 border-b border-line bg-page transition-shadow duration-300 ${scrolled ? 'shadow-[var(--shadow-card)]' : ''}`} onMouseLeave={hoverClose}>
+        <div className={`mx-auto flex max-w-7xl items-center gap-3 px-4 transition-[height] duration-300 sm:gap-6 sm:px-6 ${scrolled ? 'h-16' : 'h-[72px]'}`}>
           <Link href="/" className="flex shrink-0 items-center transition hover:-rotate-1" aria-label={`${BRAND.name} home`}>
             <span className="sm:hidden"><Logo size="sm" /></span>
             <span className="hidden sm:inline-flex"><Logo size="md" /></span>
           </Link>
+          <span aria-hidden="true" className="hidden h-6 w-px bg-line lg:block" />
 
           <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
             {MENUS.map((m) => {
@@ -438,15 +438,12 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
                   aria-expanded={isOpen}
                   onMouseEnter={() => hoverOpen(m.id)}
                   onClick={() => clickMenu(m.id)}
-                  className={`relative inline-flex h-10 items-center gap-1 rounded-xl border-2 px-3 text-sm font-semibold transition-all duration-150 ${
-                    isOpen
-                      ? '-translate-y-0.5 border-[var(--edge)] bg-lavender text-night shadow-[3px_3px_0_0_var(--edge-shadow)]'
-                      : 'border-transparent text-ink-soft hover:-translate-y-0.5 hover:border-[var(--edge)] hover:bg-canvas hover:text-ink hover:shadow-[3px_3px_0_0_var(--edge-shadow)]'
-                  }`}
+                  className={`group relative inline-flex h-10 items-center gap-1 px-3 text-[14px] font-medium transition-colors ${isOpen || here ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
                 >
                   {m.label}
-                  <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-                  {here && !isOpen && <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand-600" />}
+                  <ChevronDown size={14} className={`text-ink-faint transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                  {/* A thin green line slides in under the open or current menu */}
+                  <span aria-hidden="true" className={`absolute inset-x-3 bottom-0.5 h-px origin-left bg-brand-600 transition-transform duration-300 ${isOpen || here ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
                 </button>
               );
             })}
@@ -459,7 +456,7 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
               <Link href="/cart" aria-label={`Cart${cartCount ? ` (${cartCount})` : ''}`} title="Cart" className="relative flex h-9 w-9 items-center justify-center rounded-full text-ink-soft transition hover:bg-line-soft hover:text-ink">
                 <ShoppingCart size={19} />
                 {cartCount > 0 && (
-                  <span className="absolute -right-1 -top-1 min-w-[19px] rounded-full border-2 border-[var(--edge)] bg-brand-600 px-1 text-center text-[10px] font-extrabold leading-[15px] text-on-brand">{cartCount > 99 ? '99+' : cartCount}</span>
+                  <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-brand-600 px-1 text-center text-[10px] font-semibold leading-[18px] text-on-brand ring-2 ring-page">{cartCount > 99 ? '99+' : cartCount}</span>
                 )}
               </Link>
             )}
@@ -469,16 +466,16 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
                   type="button"
                   onClick={() => setAccountOpen((o) => !o)}
                   aria-expanded={accountOpen}
-                  className="raised flex items-center gap-2 rounded-full bg-surface py-0.5 pl-0.5 pr-2.5 text-sm font-semibold text-ink"
+                  className="flex items-center gap-2 rounded-full border border-line bg-surface py-0.5 pl-0.5 pr-2.5 text-sm font-medium text-ink transition hover:border-brand-300"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lavender text-[12px] font-extrabold text-night">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 font-display text-[13px] text-on-brand">
                     {user.name?.charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden max-w-28 truncate sm:inline">{user.name}</span>
                   <ChevronDown size={14} />
                 </button>
                 {accountOpen && (
-                  <div className="menu-in raised-lg absolute right-0 top-[calc(100%+12px)] w-60 rounded-2xl bg-surface p-1.5">
+                  <div className="menu-in absolute right-0 top-[calc(100%+10px)] w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-pop)]">
                     {accountLinks(user).map(({ label, href, icon: Icon }) => (
                       <Link key={href} href={href} className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-ink-soft hover:bg-line-soft hover:text-ink">
                         <Icon size={16} /> {label}
@@ -492,7 +489,7 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
               </div>
             ) : (
               <>
-                <Link href="/login" className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-ink-soft transition hover:bg-line-soft hover:text-ink sm:inline">Sign in</Link>
+                <Link href="/login" className="hidden px-2 py-2 text-sm font-medium text-ink-soft transition hover:text-ink sm:inline">Sign in</Link>
                 <Link href="/register" className={buttonClass({ size: 'sm', className: 'group h-9' })}>
                   Get started <ArrowRight size={14} className="hidden transition group-hover:translate-x-0.5 sm:inline" />
                 </Link>
@@ -510,8 +507,8 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
         </div>
 
         {open && (
-          <div className="absolute left-1/2 top-full hidden w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 pt-2.5 lg:block" onMouseEnter={() => hoverOpen(open)}>
-            <div className="menu-in raised-lg max-h-[calc(100vh-7rem)] overflow-y-auto rounded-3xl bg-surface p-6">
+          <div className="absolute left-1/2 top-full hidden w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 pt-2 lg:block" onMouseEnter={() => hoverOpen(open)}>
+            <div className="menu-in max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-7 shadow-[var(--shadow-pop)]">
               <div className="grid gap-6 lg:grid-cols-[1fr_270px]">
                 <div>{panel(open)}</div>
                 <FeatureCard id={open} onNavigate={done} />
@@ -523,15 +520,15 @@ const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
         {/* Phone and tablet menu */}
         {mobileOpen && (
           <div className="fixed inset-0 z-[60] flex flex-col bg-surface lg:hidden">
-            <div className="flex h-16 items-center justify-between border-b-2 border-[var(--edge)] px-4">
-              <span className="font-display text-lg font-extrabold text-ink">Menu</span>
+            <div className="flex h-16 items-center justify-between border-b border-line px-4">
+              <span className="font-display text-xl text-ink">Menu</span>
               <ThemeToggle className="ml-auto mr-1" />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-line-soft">
                 <X size={20} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-3">
-              <form action="/sites" method="get" role="search" className="mb-2 flex items-center gap-2 rounded-xl border-2 border-[var(--edge)] bg-canvas px-3">
+              <form action="/sites" method="get" role="search" className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-canvas px-3">
                 <Search size={16} className="text-ink-faint" />
                 <label className="sr-only" htmlFor="m-search">Search by website or niche</label>
                 <input id="m-search" name="q" placeholder="Search websites or niches…" className="h-11 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint" />

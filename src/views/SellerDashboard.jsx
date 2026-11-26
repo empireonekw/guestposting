@@ -103,7 +103,7 @@ const SellerDashboard = () => {
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Dashboard</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Dashboard</h1>
           <p className="mt-1 text-[14px] text-ink-soft">What needs you, how sales are going, and what buyers see about you.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -128,7 +128,7 @@ const SellerDashboard = () => {
           <section className={card}>
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-ink">Orders for your sites</h2>
+                <h2 className="text-lg font-medium text-ink">Orders for your sites</h2>
                 <p className="text-[13px] text-ink-soft">By value, on the day they were placed. Online payments aren{'’'}t live yet, so this isn{'’'}t money received.</p>
               </div>
               <div className="inline-flex rounded-xl border border-line p-1" role="group" aria-label="Period">
@@ -154,7 +154,7 @@ const SellerDashboard = () => {
 
           <section className={card}>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-ink">To do next</h2>
+              <h2 className="text-lg font-medium text-ink">To do next</h2>
               <Link href="/orders?view=sales" className="text-[13px] font-semibold text-brand-700 hover:underline">All sales</Link>
             </div>
             {data.todo.length === 0 ? (
@@ -187,7 +187,7 @@ const SellerDashboard = () => {
           </section>
 
           <section className={card}>
-            <h2 className="text-lg font-semibold text-ink">Your record</h2>
+            <h2 className="text-lg font-medium text-ink">Your record</h2>
             <p className="mb-4 text-[13px] text-ink-soft">Buyers see these numbers once there are at least {data.minSample} to go by. Delivery, declined orders and replies cover the last {data.windowDays} days.</p>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               <Stat label="Rating" value={stats.reviews ? `${stats.rating.toFixed(1)} of 5` : null} note={`${stats.reviews} review${stats.reviews === 1 ? '' : 's'}`} />
@@ -201,7 +201,7 @@ const SellerDashboard = () => {
 
           {data.badges.length > 0 && (
             <section className={card}>
-              <h2 className="text-lg font-semibold text-ink">Badges</h2>
+              <h2 className="text-lg font-medium text-ink">Badges</h2>
               <p className="mb-4 text-[13px] text-ink-soft">Shown on your sites, in the publisher list and on your public page. They come and go with your numbers.</p>
               <div className="grid gap-3 md:grid-cols-2">{data.badges.map((b) => <BadgeProgress key={b.key} badge={b} />)}</div>
             </section>
@@ -212,7 +212,7 @@ const SellerDashboard = () => {
           <VacationCard vacation={data.vacation} openOrders={counts.toPublish + counts.waitingForBrief} onChange={(v) => setData((d) => ({ ...d, vacation: v }))} />
 
           <section className={card}>
-            <h2 className="mb-3 text-lg font-semibold text-ink">Your websites</h2>
+            <h2 className="mb-3 text-lg font-medium text-ink">Your websites</h2>
             <dl className="space-y-2 text-[14px]">
               {[['Live', sites.live], ['Waiting for review', sites.pending], ['Changes requested', sites.changes], ['Rejected', sites.rejected]].map(([label, n]) => (
                 <div key={label} className="flex justify-between"><dt className="text-ink-soft">{label}</dt><dd className="font-semibold tabular-nums text-ink">{n}</dd></div>
@@ -223,7 +223,7 @@ const SellerDashboard = () => {
 
           <section className={card}>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-ink"><Star size={17} className="text-amber-500" /> Latest reviews</h2>
+              <h2 className="flex items-center gap-2 text-lg font-medium text-ink"><Star size={17} className="text-amber-500" /> Latest reviews</h2>
               <Link href="/reviews" className="text-[13px] font-semibold text-brand-700 hover:underline">All</Link>
             </div>
             {data.unanswered > 0 && <p className="mb-3 flex items-center gap-1.5 text-[13px] text-ink-soft"><MessageSquareReply size={14} /> {data.unanswered} review{data.unanswered === 1 ? '' : 's'} without a reply</p>}

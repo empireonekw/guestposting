@@ -97,7 +97,7 @@ const AdminMetrics = () => {
   return (
     <div className="mx-auto max-w-7xl pb-16">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Metrics report</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-slate-900">Metrics report</h1>
         <p className="mt-1 text-sm text-slate-500">Real metrics against what sellers entered, with listings that need a look.</p>
       </div>
 

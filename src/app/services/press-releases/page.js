@@ -23,7 +23,7 @@ export default async function Page() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map((s) => <ServiceCard key={s._id} service={s} taxonomy={taxonomy} />)}</div>
       ) : <NothingYet what="press release packages" />}
       <section aria-labelledby="how-h">
-        <h2 id="how-h" className="mb-4 text-xl font-semibold text-ink">How it works</h2>
+        <h2 id="how-h" className="mb-4 text-xl font-medium text-ink">How it works</h2>
         <Steps steps={STEPS.press_release} />
       </section>
     </div>

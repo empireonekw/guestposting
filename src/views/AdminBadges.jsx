@@ -119,7 +119,7 @@ const AdminBadges = () => {
     <div className="mx-auto max-w-5xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Seller badges</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Seller badges</h1>
           <p className="mt-1 max-w-2xl text-[14px] text-ink-soft">
             Sellers get and lose badges automatically from their real numbers, updated every 6 hours and after each order or review.
             {data ? ` Percentages and averages need at least ${data.minSample} to go by; delivery and replies cover ${data.windowDays} days.` : ''}

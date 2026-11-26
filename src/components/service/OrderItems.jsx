@@ -103,7 +103,7 @@ const OrderItems = ({ order, onAct, busy }) => {
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-ink">{info.units[0].toUpperCase() + info.units.slice(1)}</h2>
+        <h2 className="text-[15px] font-medium text-ink">{info.units[0].toUpperCase() + info.units.slice(1)}</h2>
         <p className="text-[13px] tabular-nums text-ink-soft"><span className="font-semibold text-ink">{order.live}</span> of {unitText(order.kind, total)} live</p>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-line-soft" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Delivered so far">

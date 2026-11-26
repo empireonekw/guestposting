@@ -202,7 +202,7 @@ const AdminDashboard = () => {
   return (
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Listings</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">Listings</h1>
         <p className="mt-1 text-[14px] text-ink-soft">Review new websites: approve them, ask the seller for changes, or reject them with a reason. Select several to review them together.</p>
       </div>
 

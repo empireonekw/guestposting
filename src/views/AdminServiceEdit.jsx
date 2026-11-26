@@ -32,7 +32,7 @@ const slugify = (v) => v.toLowerCase().replace(/\+/g, ' plus').replace(/[^a-z0-9
 
 const Card = ({ title, text, children }) => (
   <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-    <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+    <h2 className="text-[15px] font-medium text-ink">{title}</h2>
     {text && <p className="mt-0.5 text-[13px] text-ink-soft">{text}</p>}
     <div className="mt-4">{children}</div>
   </section>
@@ -143,7 +143,7 @@ const AdminServiceEdit = () => {
     <form onSubmit={save} noValidate className="mx-auto max-w-4xl space-y-5 pb-24">
       <Link href="/admin/services" className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-soft hover:text-ink"><ArrowLeft size={16} /> Services &amp; packages</Link>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{isNew ? 'New service or package' : `Edit ${f.name}`}</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">{isNew ? 'New service or package' : `Edit ${f.name}`}</h1>
         {isNew && (
           <label className="text-[13px] text-ink-soft">Start from{' '}
             <select defaultValue="" onChange={(e) => fillFrom(e.target.value)} className="ml-1 h-9 cursor-pointer rounded-lg border border-line bg-surface px-2 text-[13px] text-ink outline-none focus:border-brand-500">

@@ -37,7 +37,7 @@ const TeamPanel = ({ order, onAct, busy }) => {
 
   return (
     <section className="rounded-2xl border border-brand-200 bg-surface p-5 shadow-[var(--shadow-card)]">
-      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><UserCheck size={16} className="text-brand-600" /> Team only</h2>
+      <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink"><UserCheck size={16} className="text-brand-600" /> Team only</h2>
       <p className="text-[12px] text-ink-faint">Buyer: {order.buyer?.name} ({order.buyer?.email})</p>
 
       <Field label="Who does it" htmlFor="tp-who" className="mt-4">

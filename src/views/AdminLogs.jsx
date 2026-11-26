@@ -51,7 +51,7 @@ const AdminLogs = () => {
           <div className="p-2 bg-slate-900 text-on-dark rounded-lg shadow-sm">
             <Activity size={20} />
           </div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">System Audit Trail</h1>
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">System Audit Trail</h1>
         </div>
         <p className="text-[14px] text-slate-500 mt-2">A chronological record of administrative actions and system events.</p>
       </div>

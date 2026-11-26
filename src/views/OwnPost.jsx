@@ -67,7 +67,7 @@ const OwnPost = () => {
   return (
     <div className="mx-auto max-w-3xl pb-20">
       <Link href="/orders" className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-ink-soft hover:text-ink"><ArrowLeft size={16} /> My sales</Link>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Log a post on my site</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink">Log a post on my site</h1>
       <p className="mt-1 text-[14px] text-ink-soft">
         Published a guest post for an outside client on one of your own websites? Log it here to keep a record and have us check the link every month. No fee is charged.
       </p>

@@ -49,7 +49,7 @@ const Register = () => {
         </Link>
 
         <div className="max-w-md relative z-10">
-          <h2 className="text-4xl font-semibold tracking-tight leading-tight mb-6">
+          <h2 className="text-4xl font-medium tracking-tight leading-tight mb-6">
             Build your high-authority backlink profile.
           </h2>
           <p className="text-slate-400 text-lg leading-relaxed mb-10">
@@ -84,7 +84,7 @@ const Register = () => {
 
         <div className="max-w-[400px] w-full mx-auto mt-12 lg:mt-0">
           <div className="mb-10 text-center lg:text-left">
-            <h1 className="text-3xl font-semibold text-slate-900 tracking-tight mb-3">Create Account</h1>
+            <h1 className="text-3xl font-medium text-slate-900 tracking-tight mb-3">Create Account</h1>
             <p className="text-slate-500">Join the premium guest post workspace.</p>
           </div>
 

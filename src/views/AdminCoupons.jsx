@@ -268,7 +268,7 @@ const AdminCoupons = () => {
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Coupons</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Coupons</h1>
           <p className="mt-1 max-w-3xl text-[14px] text-ink-soft">
             Discount codes buyers enter in the cart. A discount comes off the buyer&rsquo;s total; the publisher still earns the full price, so the platform covers it.
           </p>

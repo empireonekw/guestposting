@@ -49,7 +49,7 @@ const SitesPage = async ({ searchParams, fixed = {}, title, intro, basePath, cru
           </span>
         ))}
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">{title}</h1>
       {intro && <p className="mt-2 max-w-3xl text-[15px] text-ink-soft">{intro}</p>}
       {children}
       <div className="mt-6">

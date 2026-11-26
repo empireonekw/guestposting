@@ -150,7 +150,7 @@ const AdminUsers = () => {
 
       {/* Header */}
       <div className="mb-8 border-b border-slate-200 pb-5">
-        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">User Management</h1>
+        <h1 className="text-2xl font-medium text-slate-900 tracking-tight">User Management</h1>
         <p className="text-[14px] text-slate-500 mt-1">Monitor account activity, assign roles, and enforce platform policies.</p>
       </div>
 
@@ -159,7 +159,7 @@ const AdminUsers = () => {
       {waiting.length > 0 && (
         <section aria-labelledby="waiting-h" className="mb-6 overflow-hidden rounded-2xl border border-amber-200 bg-surface shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-3.5">
-            <h2 id="waiting-h" className="flex items-center gap-2 text-[15px] font-semibold text-amber-900">
+            <h2 id="waiting-h" className="flex items-center gap-2 text-[15px] font-medium text-amber-900">
               <Store size={16} /> Sellers waiting for approval
               <span className="rounded-full bg-amber-600 px-2 text-[12px] font-bold leading-5 text-white">{waiting.length}</span>
             </h2>

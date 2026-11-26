@@ -245,7 +245,7 @@ const CodeFlow = () => {
     <div className="pb-4">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink"><Code2 className="text-brand-600" /> Code flow</h1>
+          <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight text-ink"><Code2 className="text-brand-600" /> Code flow</h1>
           <p className="mt-1 text-[15px] text-ink-soft">
             Every request, live: from visitors through Cloudflare and the server to each API and the services behind it. Last {data?.windowMinutes || 15} minutes.
           </p>

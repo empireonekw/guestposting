@@ -78,7 +78,7 @@ const ReviewBox = ({ orderId, onDone }) => {
   };
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-      <h2 className="text-[15px] font-semibold text-ink">Rate this publisher</h2>
+      <h2 className="text-[15px] font-medium text-ink">Rate this publisher</h2>
       <form onSubmit={submit} className="mt-3 space-y-3">
         <div className="flex gap-1" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -176,7 +176,7 @@ const OrderDetails = () => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-ink sm:text-2xl">{domain}</h1>
+              <h1 className="truncate text-xl font-medium tracking-tight text-ink sm:text-2xl">{domain}</h1>
               {order.product === 'link_insertion' && <Badge>Link insertion</Badge>}
               {own ? <Badge tone="brand">Your own site</Badge> : <Badge tone={STATUS_TONE[order.status]}>{STATUS_LABEL[order.status] || order.status}</Badge>}
               {order.late && <Badge tone="warning"><Clock size={11} /> Late</Badge>}
@@ -214,7 +214,7 @@ const OrderDetails = () => {
 
           {/* What was ordered and delivered */}
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <h2 className="mb-1 text-[15px] font-semibold text-ink">Order details</h2>
+            <h2 className="mb-1 text-[15px] font-medium text-ink">Order details</h2>
             <dl className="divide-y divide-line">
               <Row label="Website"><ExtLink href={order.site?.url || `https://${domain}`} /></Row>
               {order.dueAt && !closed && <Row label="Deadline">{when(order.dueAt)}{order.late ? ' (passed)' : ''}</Row>}
@@ -257,14 +257,14 @@ const OrderDetails = () => {
           )}
           {order.review && role !== 'admin' && (
             <section>
-              <h2 className="mb-2 text-[15px] font-semibold text-ink">Review</h2>
+              <h2 className="mb-2 text-[15px] font-medium text-ink">Review</h2>
               <ReviewCard review={order.review} role={role} onChange={(review) => setOrder((o) => ({ ...o, review }))} />
             </section>
           )}
 
           {/* Timeline */}
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <h2 className="mb-3 text-[15px] font-semibold text-ink">History</h2>
+            <h2 className="mb-3 text-[15px] font-medium text-ink">History</h2>
             <ol className="relative space-y-3 border-l border-line pl-5">
               {[...(order.events || [])].reverse().map((ev, i) => (
                 <li key={i} className="relative">

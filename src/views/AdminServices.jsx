@@ -95,7 +95,7 @@ const AdminServices = () => {
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Services &amp; packages</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Services &amp; packages</h1>
           <p className="mt-1 max-w-3xl text-[14px] text-ink-soft">What our team sells and delivers itself or through partners. Guest posts and link insertions on single websites are sold from the listings.</p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -126,7 +126,7 @@ const AdminServices = () => {
           <div className="space-y-5">
             {groups.filter(([, list]) => list.length).map(([kind, list]) => (
               <section key={kind} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
-                <h2 className="border-b border-line px-4 py-3 text-[14px] font-semibold text-ink sm:px-6">{KIND_INFO[kind].plural}</h2>
+                <h2 className="border-b border-line px-4 py-3 text-[14px] font-medium text-ink sm:px-6">{KIND_INFO[kind].plural}</h2>
                 <ul className="divide-y divide-line">
                   {list.map((s) => {
                     const biggest = Math.max(...s.options.map((o) => o.quantity));

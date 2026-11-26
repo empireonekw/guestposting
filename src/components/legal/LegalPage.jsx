@@ -23,7 +23,7 @@ const LegalPage = ({ path, title, intro, sections }) => (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="mb-8 max-w-3xl">
         <p className="text-[13px] font-semibold uppercase tracking-wider text-brand-700">Legal</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
+        <h1 className="mt-2 text-3xl font-medium tracking-tight text-ink sm:text-4xl">{title}</h1>
         <p className="mt-3 text-[14px] text-ink-soft">Last updated {updatedText()}</p>
         {intro && <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{intro}</p>}
       </header>
@@ -59,7 +59,7 @@ const LegalPage = ({ path, title, intro, sections }) => (
         <article className="min-w-0 rounded-2xl border border-line bg-surface px-5 py-6 text-[15px] text-ink-soft shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} className="scroll-mt-24 [&:not(:first-child)]:mt-10">
-              <h2 className="mb-3 text-xl font-semibold text-ink">{i + 1}. {s.title}</h2>
+              <h2 className="mb-3 text-xl font-medium text-ink">{i + 1}. {s.title}</h2>
               {s.body}
             </section>
           ))}

@@ -18,7 +18,7 @@ export default function Page() {
         <ChevronRight size={12} />
         <span className="text-ink-soft">Bulk domain checker</span>
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Bulk domain checker</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">Bulk domain checker</h1>
       <p className="mt-2 max-w-3xl text-[15px] text-ink-soft">
         Paste a list of websites, for example a competitor&rsquo;s backlinks or your wish list, and see which ones you can buy a guest post on here, from what price.
       </p>

@@ -41,7 +41,7 @@ const SellerProfile = ({ data, pathId }) => {
           {seller.name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h1 className="break-words text-2xl font-bold tracking-tight text-ink sm:text-3xl">{seller.name}</h1>
+          <h1 className="break-words text-2xl font-medium tracking-tight text-ink sm:text-3xl">{seller.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-soft">
             <span className="inline-flex items-center gap-1.5">
               <Star size={15} className="fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -57,7 +57,7 @@ const SellerProfile = ({ data, pathId }) => {
       <AwayNotice vacation={seller.vacation} className="mt-6" />
 
       <section aria-labelledby="record-h" className="mt-8">
-        <h2 id="record-h" className="mb-3 text-lg font-semibold text-ink">Track record</h2>
+        <h2 id="record-h" className="mb-3 text-lg font-medium text-ink">Track record</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Tile label="Completed orders" value={stats.completed.toLocaleString()} note="All time" />
           <Tile label="Delivered on time" value={stats.onTimePct === null ? null : `${stats.onTimePct}%`} note={stats.onTimePct === null ? null : `Of ${stats.deliveries} in ${STATS_WINDOW_DAYS} days`} />
@@ -72,7 +72,7 @@ const SellerProfile = ({ data, pathId }) => {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
         <section aria-labelledby="sites-h" className="min-w-0">
-          <h2 id="sites-h" className="mb-3 text-lg font-semibold text-ink">Sites</h2>
+          <h2 id="sites-h" className="mb-3 text-lg font-medium text-ink">Sites</h2>
           {listings.length === 0 ? (
             <p className="rounded-2xl border border-line p-8 text-center text-[14px] text-ink-faint">No live sites right now.</p>
           ) : (
@@ -97,7 +97,7 @@ const SellerProfile = ({ data, pathId }) => {
         </section>
 
         <section id="reviews" aria-labelledby="reviews-h" className="min-w-0 scroll-mt-24">
-          <h2 id="reviews-h" className="mb-3 text-lg font-semibold text-ink">Reviews</h2>
+          <h2 id="reviews-h" className="mb-3 text-lg font-medium text-ink">Reviews</h2>
           {total === 0 ? (
             <p className="rounded-2xl border border-line p-8 text-center text-[14px] text-ink-faint">No reviews yet. Buyers can leave one after a completed order.</p>
           ) : (

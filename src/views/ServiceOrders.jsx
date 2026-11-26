@@ -45,7 +45,7 @@ const ServiceOrders = () => {
     <div className="mx-auto max-w-6xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Packages &amp; services</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Packages &amp; services</h1>
           <p className="mt-1 text-[14px] text-ink-soft">Link packages, press releases and citations you ordered. Our team delivers these.</p>
         </div>
         <Button href="/services" variant="secondary">See all services</Button>

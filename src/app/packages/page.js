@@ -36,13 +36,13 @@ export default async function Page() {
       {groups.length === 0 && <NothingYet what="link packages" />}
       {groups.map(([title, text, list]) => (
         <section key={title} aria-label={title}>
-          <h2 className="text-xl font-semibold text-ink">{title}</h2>
+          <h2 className="text-xl font-medium text-ink">{title}</h2>
           <p className="mb-4 mt-0.5 text-sm text-ink-soft">{text}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((s) => <ServiceCard key={s._id} service={s} taxonomy={taxonomy} />)}</div>
         </section>
       ))}
       <section aria-labelledby="how-h">
-        <h2 id="how-h" className="mb-4 text-xl font-semibold text-ink">How it works</h2>
+        <h2 id="how-h" className="mb-4 text-xl font-medium text-ink">How it works</h2>
         <Steps steps={STEPS.link_package} />
       </section>
     </div>

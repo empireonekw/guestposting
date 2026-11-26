@@ -76,7 +76,7 @@ const AdminReviews = () => {
   return (
     <div className="mx-auto max-w-5xl pb-20">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Reviews</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">Reviews</h1>
         <p className="mt-1 text-[14px] text-ink-soft">Check what was reported and hide what is abusive, fake or off-topic. An honest bad review should stay.</p>
       </div>
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">

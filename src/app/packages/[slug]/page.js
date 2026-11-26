@@ -46,7 +46,7 @@ export default async function Page({ params, searchParams }) {
         <div className="min-w-0 space-y-8">
           <div>
             <Badge tone="brand">{info.label}</Badge>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{service.name}</h1>
+            <h1 className="mt-2 text-2xl font-medium tracking-tight text-ink sm:text-3xl">{service.name}</h1>
             <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{service.summary}</p>
             {isPackage && (
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -62,7 +62,7 @@ export default async function Page({ params, searchParams }) {
 
           {service.features.length > 0 && (
             <section aria-labelledby="inc-h">
-              <h2 id="inc-h" className="mb-3 text-lg font-semibold text-ink">What&rsquo;s included</h2>
+              <h2 id="inc-h" className="mb-3 text-lg font-medium text-ink">What&rsquo;s included</h2>
               <ul className="grid gap-2.5 sm:grid-cols-2">
                 {service.features.map((f) => <li key={f} className="flex items-start gap-2 text-[14px] text-ink-soft"><Check size={16} className="mt-0.5 shrink-0 text-brand-600" /> {f}</li>)}
               </ul>
@@ -71,13 +71,13 @@ export default async function Page({ params, searchParams }) {
 
           {service.description && (
             <section aria-labelledby="about-h">
-              <h2 id="about-h" className="mb-2 text-lg font-semibold text-ink">About this {isPackage ? 'package' : 'service'}</h2>
+              <h2 id="about-h" className="mb-2 text-lg font-medium text-ink">About this {isPackage ? 'package' : 'service'}</h2>
               <p className="max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{service.description}</p>
             </section>
           )}
 
           <section aria-labelledby="how-h">
-            <h2 id="how-h" className="mb-4 text-lg font-semibold text-ink">How it works</h2>
+            <h2 id="how-h" className="mb-4 text-lg font-medium text-ink">How it works</h2>
             <div className="[&>ol]:lg:grid-cols-2"><Steps steps={STEPS[service.kind]} /></div>
           </section>
 

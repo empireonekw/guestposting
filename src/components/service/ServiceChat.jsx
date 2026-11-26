@@ -35,7 +35,7 @@ const ServiceChat = ({ order, onSend, busy }) => {
     <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
         <MessageSquare size={16} className="text-brand-600" />
-        <h2 className="text-[15px] font-semibold text-ink">{order.viewer.isBuyer ? 'Ask our team' : 'Chat with the buyer'}</h2>
+        <h2 className="text-[15px] font-medium text-ink">{order.viewer.isBuyer ? 'Ask our team' : 'Chat with the buyer'}</h2>
         {!order.viewer.isBuyer && <span className="ml-auto text-right text-[12px] text-ink-faint">as {BRAND.supportName}</span>}
       </div>
       <div ref={box} className="max-h-[380px] min-h-32 space-y-3 overflow-y-auto bg-canvas/50 px-4 py-4">

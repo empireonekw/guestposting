@@ -163,7 +163,7 @@ const NextStep = ({ order, onAct, busy }) => {
   const noteAct = (action) => async ({ text }) => (await onAct(action, { reason: text || undefined, note: text || undefined }))?.message;
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-      <h2 className="text-[15px] font-semibold text-ink">Next step</h2>
+      <h2 className="text-[15px] font-medium text-ink">Next step</h2>
       <p className={`mt-1 whitespace-pre-wrap text-[14px] ${order.late || order.status === 'needs_info' ? 'font-medium text-amber-700' : 'text-ink-soft'}`}>{statusLine(order)}</p>
       {order.deliveryNote && ['delivered', 'completed'].includes(order.status) && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-canvas p-3.5 text-[14px] text-ink">{order.deliveryNote}</p>}
       {order.report?.fileId && <FileLink file={order.report} className="mt-3" />}
@@ -261,7 +261,7 @@ const ServiceOrderDetails = () => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{order.name}</h1>
+              <h1 className="text-xl font-medium tracking-tight text-ink sm:text-2xl">{order.name}</h1>
               <Badge tone={SO_TONE[order.status]}>{label[order.status]}</Badge>
               {order.late && <Badge tone="warning"><Clock size={11} /> Late</Badge>}
             </div>
@@ -286,7 +286,7 @@ const ServiceOrderDetails = () => {
           <OrderItems order={order} onAct={act} busy={busy} />
 
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <h2 className="mb-1 text-[15px] font-semibold text-ink">Order details</h2>
+            <h2 className="mb-1 text-[15px] font-medium text-ink">Order details</h2>
             <dl className="divide-y divide-line">
               {order.criteria && <Row label="What the package promises">{criteriaText(order.criteria, taxonomy).join(' · ')}</Row>}
               {order.targets.map((t, i) => <Row key={i} label={`Link ${i + 1}`}><span className="block">{t.anchor}</span><a href={t.url} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-[13px] text-brand-700 hover:underline">{t.url}</a></Row>)}
@@ -301,7 +301,7 @@ const ServiceOrderDetails = () => {
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <h2 className="mb-3 text-[15px] font-semibold text-ink">History</h2>
+            <h2 className="mb-3 text-[15px] font-medium text-ink">History</h2>
             <ol className="relative space-y-3 border-l border-line pl-5">
               {[...order.events].reverse().map((ev, i) => (
                 <li key={i} className="relative">

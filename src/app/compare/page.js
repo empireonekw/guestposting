@@ -54,7 +54,7 @@ export default async function Page({ searchParams }) {
         <ChevronRight size={12} />
         <span className="text-ink-soft">Compare</span>
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Compare publishers</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">Compare publishers</h1>
       <p className="mt-2 max-w-3xl text-[15px] text-ink-soft">
         Up to {MAX_COMPARE} sites side by side. The best value in each row is highlighted.
       </p>

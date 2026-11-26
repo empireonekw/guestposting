@@ -92,7 +92,7 @@ const Profile = () => {
       {/* Header Section */}
       <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Account Overview</h1>
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">Account Overview</h1>
           <p className="text-[14px] text-slate-500 font-medium mt-1">Review your performance and account settings.</p>
         </div>
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-surface border border-slate-200 rounded-lg shadow-sm">
@@ -116,7 +116,7 @@ const Profile = () => {
                 </div>
               </div>
               
-              <h2 className="text-xl font-semibold text-slate-900 tracking-tight">{user.name}</h2>
+              <h2 className="text-xl font-medium text-slate-900 tracking-tight">{user.name}</h2>
               <div className={`inline-flex mt-2 px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider ${
                 user.role === 'seller' ? 'bg-amber-50 text-amber-700 border-amber-100' : 'bg-blue-50 text-blue-700 border-blue-100'
               }`}>

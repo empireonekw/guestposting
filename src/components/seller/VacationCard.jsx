@@ -36,7 +36,7 @@ const VacationCard = ({ vacation, openOrders = 0, onChange }) => {
 
   return (
     <section className={`rounded-3xl border p-6 shadow-[var(--shadow-card)] ${vacation.active ? 'border-amber-200 bg-amber-50' : 'border-line bg-surface'}`}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink"><Palmtree size={18} className={vacation.active ? 'text-amber-700' : 'text-ink-faint'} /> Vacation mode</h2>
+      <h2 className="flex items-center gap-2 text-lg font-medium text-ink"><Palmtree size={18} className={vacation.active ? 'text-amber-700' : 'text-ink-faint'} /> Vacation mode</h2>
       {vacation.active ? (
         <p className="mt-1 text-[14px] text-amber-900">
           On{vacation.until ? <> until <strong>{nice(vacation.until)}</strong></> : ', until you turn it off'}. Your sites stay visible but can{'’'}t be ordered.

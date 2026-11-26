@@ -73,7 +73,7 @@ const Sheets = () => {
     <div className="mx-auto max-w-5xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Site sheets</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Site sheets</h1>
           <p className="mt-1 text-[14px] text-ink-soft">
             Every live website on the marketplace, by category, as Excel sheets: price, DR, DA, traffic, country, link type and an order link for each.
             {user?.role === 'admin' ? ' As an admin your sheets also include the seller.' : ''} Share them with your clients, then order the sites they pick.

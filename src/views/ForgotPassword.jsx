@@ -101,7 +101,7 @@ const ForgotPassword = () => {
         </Link>
 
         <div className="max-w-md relative z-10">
-          <h2 className="text-4xl font-semibold tracking-tight leading-tight mb-6">Restoring access to your inventory.</h2>
+          <h2 className="text-4xl font-medium tracking-tight leading-tight mb-6">Restoring access to your inventory.</h2>
           <p className="text-slate-400 text-lg leading-relaxed mb-10">
             We prioritize the security of your marketplace assets. Use the secure code sent to your email to verify your identity and reset your password.
           </p>
@@ -123,7 +123,7 @@ const ForgotPassword = () => {
 
         <div className="max-w-[400px] w-full mx-auto">
           <div className="mb-10 text-center lg:text-left">
-            <h1 className="text-3xl font-semibold text-slate-900 tracking-tight mb-3">
+            <h1 className="text-3xl font-medium text-slate-900 tracking-tight mb-3">
               {step === 1 ? 'Recovery' : step === 4 ? 'Secure Again' : 'Verification'}
             </h1>
             <p className="text-slate-500">

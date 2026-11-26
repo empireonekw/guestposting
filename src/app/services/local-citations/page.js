@@ -23,17 +23,17 @@ export default async function Page() {
       {services.length ? (
         <>
           <section aria-labelledby="c-h">
-            <h2 id="c-h" className="mb-4 text-xl font-semibold text-ink">Choose your country</h2>
+            <h2 id="c-h" className="mb-4 text-xl font-medium text-ink">Choose your country</h2>
             <CountryLinks codes={codes} taxonomy={taxonomy} base="/services/local-citations" />
           </section>
           <section aria-labelledby="p-h">
-            <h2 id="p-h" className="mb-4 text-xl font-semibold text-ink">All citation packages</h2>
+            <h2 id="p-h" className="mb-4 text-xl font-medium text-ink">All citation packages</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map((s) => <ServiceCard key={s._id} service={s} taxonomy={taxonomy} />)}</div>
           </section>
         </>
       ) : <NothingYet what="citation packages" />}
       <section aria-labelledby="how-h">
-        <h2 id="how-h" className="mb-4 text-xl font-semibold text-ink">How it works</h2>
+        <h2 id="how-h" className="mb-4 text-xl font-medium text-ink">How it works</h2>
         <Steps steps={STEPS.citations} />
       </section>
     </div>

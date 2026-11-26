@@ -17,7 +17,7 @@ const BRAND = {
   },
   // Wordmark colours (from the site palette): first word, second word, and
   // the second word on dark backgrounds.
-  colors: { navy: '#14110f', blue: '#b93a0b', blueLight: '#ff7a45' },
+  colors: { navy: '#111111', blue: '#1f4d3a', blueLight: '#8cc2a2' },
 };
 
 export default BRAND;

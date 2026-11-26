@@ -30,7 +30,7 @@ const Contact = () => {
         {/* Left Column */}
         <div className="space-y-8">
           <div>
-            <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-white mb-6">
+            <h2 className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-6">
               Let’s scale your <br /> 
               <span className="text-gradient">search authority.</span>
             </h2>

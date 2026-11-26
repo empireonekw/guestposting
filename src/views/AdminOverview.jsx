@@ -91,7 +91,7 @@ const AdminOverview = () => {
     <div className="pb-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Overview</h1>
+          <h1 className="text-3xl font-medium tracking-tight text-ink sm:text-4xl">Overview</h1>
           <p className="mt-2 text-[15px] text-ink-soft">Orders, sign-ups and listings on {BRAND.name}, compared with the previous {days} days.</p>
         </div>
         <label className="relative inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-[14px] font-medium text-ink shadow-[var(--shadow-card)]">
@@ -146,13 +146,13 @@ const AdminOverview = () => {
           <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_380px]">
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-lg font-semibold text-ink">Order value over time</h2>
+                <h2 className="text-lg font-medium text-ink">Order value over time</h2>
               </div>
               <p className="mb-2 text-[15px] text-ink-soft"><span className="font-bold text-ink">{money(c.orderValue.current)}</span> in total <Delta current={c.orderValue.current} previous={c.orderValue.previous} /></p>
               <OrderValueChart series={data.series} />
             </section>
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
-              <h2 className="text-lg font-semibold text-ink">Listings by status</h2>
+              <h2 className="text-lg font-medium text-ink">Listings by status</h2>
               <p className="mb-5 text-[14px] text-ink-soft">Every website sellers and our team added</p>
               <StatusDonut
                 total={(t.liveSites + t.pendingSites + t.rejectedSites + (t.changesSites || 0)).toLocaleString()}
@@ -170,7 +170,7 @@ const AdminOverview = () => {
           {/* Lists */}
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             <section className="rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-              <h2 className="px-3 pb-2 pt-2 text-lg font-semibold text-ink">Needs attention</h2>
+              <h2 className="px-3 pb-2 pt-2 text-lg font-medium text-ink">Needs attention</h2>
               {a.newServices > 0 && <AttentionRow icon={PackageCheck} label="New package and service orders" count={a.newServices} href="/admin/service-orders?status=new" tone="bg-amber-50 text-amber-700" />}
               {a.lateServices > 0 && <AttentionRow icon={PackageCheck} label="Late package and service orders" count={a.lateServices} href="/admin/service-orders?status=late" tone="bg-red-50 text-red-700" />}
               <AttentionRow icon={Clock} label="Sites waiting for review" count={a.pending} href="/admin/listings" tone="bg-amber-50 text-amber-700" />
@@ -181,7 +181,7 @@ const AdminOverview = () => {
 
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-ink">Recent orders</h2>
+                <h2 className="text-lg font-medium text-ink">Recent orders</h2>
                 <Link href="/admin/orders" className="text-[13px] font-semibold text-brand-700 hover:underline">All orders</Link>
               </div>
               {data.recentOrders.length === 0 ? (
@@ -203,7 +203,7 @@ const AdminOverview = () => {
 
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-ink">Waiting for review</h2>
+                <h2 className="text-lg font-medium text-ink">Waiting for review</h2>
                 <Link href="/admin/listings" className="text-[13px] font-semibold text-brand-700 hover:underline">Review</Link>
               </div>
               {data.recentPending.length === 0 ? (

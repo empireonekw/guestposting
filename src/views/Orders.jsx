@@ -70,7 +70,7 @@ const Orders = () => {
     <div className="mx-auto max-w-6xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">{role === 'seller' ? 'My sales' : canSell ? 'My purchases' : 'My orders'}</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">{role === 'seller' ? 'My sales' : canSell ? 'My purchases' : 'My orders'}</h1>
           <p className="mt-1 text-[14px] text-ink-soft">
             {role === 'seller'
               ? 'Orders for your websites: publish the article and paste the live link. Posts you logged on your own sites for outside clients are here too.'

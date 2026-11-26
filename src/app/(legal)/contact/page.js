@@ -13,7 +13,7 @@ export const metadata = {
 const Card = ({ icon: Icon, title, children }) => (
   <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
     <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Icon size={20} /></div>
-    <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+    <h2 className="text-[15px] font-medium text-ink">{title}</h2>
     <div className="mt-1 text-[14px] leading-relaxed text-ink-soft">{children}</div>
   </div>
 );
@@ -24,7 +24,7 @@ export default function Page() {
       <div className="bg-canvas">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <p className="text-[13px] font-semibold uppercase tracking-wider text-brand-700">Contact</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Talk to the {BRAND.name} team</h1>
+          <h1 className="mt-2 text-3xl font-medium tracking-tight text-ink sm:text-4xl">Talk to the {BRAND.name} team</h1>
           <p className="mt-3 max-w-2xl text-[15px] text-ink-soft">
             Questions about an order, a refund, selling on your sites or payouts? We read every message.
           </p>

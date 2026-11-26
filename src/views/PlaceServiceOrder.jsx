@@ -101,7 +101,7 @@ const PlaceServiceOrder = () => {
       <Link href={`/packages/${service.slug}`} className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-ink-soft hover:text-ink">
         <ArrowLeft size={16} /> Back to {service.name}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Order: {service.name}</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink">Order: {service.name}</h1>
       <p className="mt-1 text-[14px] text-ink-soft">Fill in this one form. Our team checks it and starts the work.</p>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
@@ -114,7 +114,7 @@ const PlaceServiceOrder = () => {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
-            <h2 className="text-[15px] font-semibold text-ink">Your order</h2>
+            <h2 className="text-[15px] font-medium text-ink">Your order</h2>
             <Field label="Size" htmlFor="so-size" className="mt-3">
               <Select id="so-size" value={option._id} onChange={(e) => changeOption(e.target.value)}>
                 {service.options.map((o) => <option key={o._id} value={o._id}>{o.name} · {money(o.price)}</option>)}

@@ -40,7 +40,7 @@ export default async function Page({ params }) {
         {services.map((s) => <ServiceCard key={s._id} service={s} taxonomy={taxonomy} href={`/packages/${s.slug}?country=${country.code}`} />)}
       </div>
       <section aria-labelledby="how-h">
-        <h2 id="how-h" className="mb-4 text-xl font-semibold text-ink">How it works</h2>
+        <h2 id="how-h" className="mb-4 text-xl font-medium text-ink">How it works</h2>
         <Steps steps={STEPS.citations} />
       </section>
     </div>

@@ -25,7 +25,7 @@ const Done = ({ result }) => (
   <div className="mx-auto max-w-3xl pb-20">
     <div className="rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
       <CheckCircle2 size={32} className="text-success" />
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
+      <h1 className="mt-3 text-2xl font-medium tracking-tight text-ink">
         {result.orders.length} order{result.orders.length === 1 ? '' : 's'} placed
       </h1>
       <p className="mt-1 text-[14px] text-ink-soft">
@@ -167,7 +167,7 @@ const Cart = () => {
     <div className="mx-auto max-w-6xl pb-24">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Cart</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Cart</h1>
           <p className="mt-1 text-[14px] text-ink-soft">Order several guest posts and link insertions at once. Each site becomes its own order with its own publisher.</p>
         </div>
         <Button href="/sites" variant="secondary">Find more sites</Button>
@@ -269,7 +269,7 @@ const Cart = () => {
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
-              <h2 className="text-[15px] font-semibold text-ink">Summary</h2>
+              <h2 className="text-[15px] font-medium text-ink">Summary</h2>
               <dl className="mt-3 space-y-1.5 text-[14px]">
                 <div className="flex justify-between"><dt className="text-ink-soft">{chosen.length} site{chosen.length === 1 ? '' : 's'}</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
                 {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Coupon</dt><dd className="tabular-nums">−{money(discount)}</dd></div>}

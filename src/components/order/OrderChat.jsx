@@ -95,7 +95,7 @@ const OrderChat = ({ orderId, me, closed }) => {
     <section className="flex h-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
         <MessageSquare size={16} className="text-brand-600" />
-        <h2 className="text-[15px] font-semibold text-ink">Order chat</h2>
+        <h2 className="text-[15px] font-medium text-ink">Order chat</h2>
         {me.role === 'admin' && <span className="ml-auto text-[12px] text-ink-faint">You write as {BRAND.supportName}</span>}
       </div>
 

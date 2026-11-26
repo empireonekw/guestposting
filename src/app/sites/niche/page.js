@@ -34,7 +34,7 @@ export default async function Page() {
         <ChevronRight size={12} />
         <span className="text-ink-soft">Niches</span>
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Guest posting sites by niche</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">Guest posting sites by niche</h1>
       <p className="mt-2 max-w-3xl text-[15px] text-ink-soft">Pick a niche to see its publishers. A site can belong to several niches.</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

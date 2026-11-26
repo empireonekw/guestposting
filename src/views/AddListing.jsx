@@ -72,7 +72,7 @@ const AddListing = () => {
   return (
     <div className="mx-auto max-w-3xl pb-16">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Add a website</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">Add a website</h1>
         <p className="mt-1 text-sm text-ink-soft">Our team reviews every website before buyers can see it.</p>
       </div>
 
@@ -108,7 +108,7 @@ const AddListing = () => {
 
           <div className="rounded-lg border border-line bg-canvas p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[13px] font-semibold text-ink">Columns</h2>
+              <h2 className="text-[13px] font-medium text-ink">Columns</h2>
               <a href="/listing-template.csv" download className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-700 hover:underline">
                 <Download size={14} /> Download the template
               </a>

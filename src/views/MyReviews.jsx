@@ -39,7 +39,7 @@ const MyReviews = () => {
     <div className="mx-auto max-w-3xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Reviews</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Reviews</h1>
           <p className="mt-1 text-[14px] text-ink-soft">What buyers said after their orders. Your replies are public.</p>
         </div>
         {user && <Button href={`/seller/${user._id}`} variant="secondary">My public page</Button>}

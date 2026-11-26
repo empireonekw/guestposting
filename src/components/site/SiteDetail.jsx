@@ -58,7 +58,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
           {/* Title */}
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="break-all text-2xl font-bold tracking-tight text-ink sm:text-3xl">{listing.domain}</h1>
+              <h1 className="break-all text-2xl font-medium tracking-tight text-ink sm:text-3xl">{listing.domain}</h1>
               {listing.isVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-semibold text-brand-700" title={`Ownership verified ${fmtDate(listing.verification?.verifiedAt) || ''}`}>
                   <BadgeCheck size={14} /> Verified owner
@@ -83,7 +83,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
           {/* Metrics */}
           <section aria-labelledby="metrics-h">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="metrics-h" className="text-lg font-semibold text-ink">Metrics</h2>
+              <h2 id="metrics-h" className="text-lg font-medium text-ink">Metrics</h2>
               {real ? (
                 <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-brand-700"><BadgeCheck size={13} /> Checked by {BRAND.name} on {checkedOn}</p>
               ) : (
@@ -128,14 +128,14 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
 
           {/* Trend */}
           <section aria-labelledby="trend-h" className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
-            <h2 id="trend-h" className="mb-4 text-lg font-semibold text-ink">Traffic trend</h2>
+            <h2 id="trend-h" className="mb-4 text-lg font-medium text-ink">Traffic trend</h2>
             <TrafficChart history={(listing.trafficHistory || []).map((p) => ({ month: p.month, ahrefs: p.ahrefs, semrush: p.semrush }))} />
           </section>
 
           {/* Countries */}
           {listing.topCountries?.length > 0 && (
             <section aria-labelledby="countries-h">
-              <h2 id="countries-h" className="mb-3 text-lg font-semibold text-ink">Top traffic countries</h2>
+              <h2 id="countries-h" className="mb-3 text-lg font-medium text-ink">Top traffic countries</h2>
               <ul className="space-y-2.5">
                 {listing.topCountries.map((c) => (
                   <li key={c.code} className="grid grid-cols-[150px_1fr_52px] items-center gap-3 text-sm">
@@ -151,7 +151,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
           {/* Rules */}
           <section aria-labelledby="rules-h" className="grid gap-6 md:grid-cols-2">
             <div>
-              <h2 id="rules-h" className="mb-2 text-lg font-semibold text-ink">Topics accepted</h2>
+              <h2 id="rules-h" className="mb-2 text-lg font-medium text-ink">Topics accepted</h2>
               <ul className="space-y-1.5">
                 {RESTRICTED_TOPICS.map((t) => (
                   <li key={t.key} className="flex items-center gap-2 text-sm">
@@ -163,7 +163,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
               </ul>
             </div>
             <div>
-              <h2 className="mb-2 text-lg font-semibold text-ink">Content rules</h2>
+              <h2 className="mb-2 text-lg font-medium text-ink">Content rules</h2>
               <p className="whitespace-pre-line text-sm leading-relaxed text-ink-soft">{listing.contentRules || 'No special rules. The publisher may edit the article to fit the site.'}</p>
               {listing.sampleUrls?.length > 0 && (
                 <>

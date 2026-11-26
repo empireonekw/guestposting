@@ -50,13 +50,13 @@ export default async function Page() {
       </div>
 
       <section aria-labelledby="how-h">
-        <h2 id="how-h" className="mb-4 text-xl font-semibold text-ink">How it works</h2>
+        <h2 id="how-h" className="mb-4 text-xl font-medium text-ink">How it works</h2>
         <Steps steps={STEPS} />
       </section>
 
       <section aria-labelledby="sites-h">
         <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 id="sites-h" className="text-xl font-semibold text-ink">Sites that sell link insertions</h2>
+          <h2 id="sites-h" className="text-xl font-medium text-ink">Sites that sell link insertions</h2>
           {total > listings.length && <Link href="/sites/link-insertion" className="text-sm font-semibold text-brand-700 hover:underline">See all {total}</Link>}
         </div>
         {listings.length === 0 ? (
@@ -85,7 +85,7 @@ export default async function Page() {
 
       {edits.length > 0 && (
         <section aria-labelledby="pk-h">
-          <h2 id="pk-h" className="mb-4 text-xl font-semibold text-ink">Or let us pick the sites</h2>
+          <h2 id="pk-h" className="mb-4 text-xl font-medium text-ink">Or let us pick the sites</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{edits.map((s) => <ServiceCard key={s._id} service={s} taxonomy={taxonomy} />)}</div>
         </section>
       )}

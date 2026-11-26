@@ -34,7 +34,7 @@ export default async function Page() {
         <ChevronRight size={12} />
         <span className="text-ink-soft">Countries</span>
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Guest posting sites by country</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">Guest posting sites by country</h1>
       <p className="mt-2 max-w-3xl text-[15px] text-ink-soft">
         A site appears under a country when it is based there or that country is one of its top three traffic sources.
       </p>
@@ -45,7 +45,7 @@ export default async function Page() {
           if (!list.length) return null;
           return (
             <section key={continent.id} aria-labelledby={`c-${continent.id}`}>
-              <h2 id={`c-${continent.id}`} className="mb-3 text-lg font-semibold text-ink">{continent.name}</h2>
+              <h2 id={`c-${continent.id}`} className="mb-3 text-lg font-medium text-ink">{continent.name}</h2>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {list.map((c) => (
                   <Link key={c.code} href={`/sites/country/${c.slug}`} className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 hover:border-brand-300 hover:bg-brand-50/40">

@@ -47,7 +47,7 @@ const Toast = ({ icon: Icon, tone, title, text, className, delay }) => (
     initial={{ opacity: 0, y: 16, scale: 0.96 }}
     animate={{ opacity: 1, y: 0, scale: 1 }}
     transition={{ duration: 0.6, ease, delay }}
-    className={`absolute flex w-64 items-start gap-3 rounded-2xl border-2 border-night bg-surface p-3.5 shadow-[4px_4px_0_0_#ffc53d] ${className}`}
+    className={`absolute flex w-64 items-start gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-[var(--shadow-pop)] ${className}`}
   >
     <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone}`}>
       <Icon size={18} />
@@ -65,16 +65,16 @@ const HeroVisual = () => {
     <div aria-hidden="true" className="relative mx-auto h-[480px] w-full max-w-[480px] select-none">
       {/* The publisher card */}
       <motion.div
-        initial={{ opacity: 0, y: 30, rotate: -2 }}
-        animate={{ opacity: 1, y: 0, rotate: -2 }}
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease, delay: 0.2 }}
         className="absolute left-4 right-4 top-2 sm:left-10 sm:right-6"
       >
         <div className={reduce ? '' : 'animate-float-slow'}>
-          <div className="rounded-3xl border-2 border-night bg-surface p-5 shadow-[8px_8px_0_0_#ff5b24]">
+          <div className="rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-pop)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-sm font-bold text-on-brand">TD</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 font-display text-base text-on-brand">TD</span>
                 <div>
                   <p className="flex items-center gap-1 text-[15px] font-bold text-ink">techdaily-example.com <BadgeCheck size={15} className="text-brand-600" /></p>
                   <p className="text-[12px] text-ink-faint">Technology · United States</p>
@@ -112,7 +112,7 @@ const HeroVisual = () => {
                 <span className="rounded-md bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-700">Guest post</span>
                 <span className="flex items-center gap-1 rounded-md bg-line-soft px-2 py-1 text-[11px] font-semibold text-ink-soft"><Newspaper size={11} /> Google News</span>
               </span>
-              <span className="text-xl font-extrabold text-ink">$149</span>
+              <span className="text-xl font-semibold text-ink">$149</span>
             </div>
           </div>
         </div>
@@ -125,11 +125,11 @@ const HeroVisual = () => {
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 2.8, type: 'spring', stiffness: 260, damping: 18 }}
-        className="absolute bottom-6 left-0 flex items-center gap-2 rounded-full border-2 border-night bg-lavender px-3.5 py-2 text-[12px] font-bold text-night shadow-[3px_3px_0_0_#14110f]"
+        className="absolute bottom-6 left-0 flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-2 text-[12px] font-semibold text-on-brand shadow-[var(--shadow-glow)]"
       >
         <span className="relative flex h-2.5 w-2.5">
-          {!reduce && <span className="absolute inline-flex h-full w-full rounded-full bg-surface animate-ping-slow" />}
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-surface" />
+          {!reduce && <span className="absolute inline-flex h-full w-full rounded-full bg-accent-300 animate-ping-slow" />}
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent-300" />
         </span>
         <CheckCircle2 size={14} /> Checked again every month
       </motion.div>

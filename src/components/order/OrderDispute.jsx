@@ -93,7 +93,7 @@ const OrderDispute = ({ order, onAct, busy }) => {
   return (
     <section className="rounded-2xl border border-red-200 bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Scale size={17} className="text-danger" /> Dispute</h2>
+        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink"><Scale size={17} className="text-danger" /> Dispute</h2>
         {resolution
           ? <Badge tone="success">Decided</Badge>
           : new Date(d.respondBy) < new Date()

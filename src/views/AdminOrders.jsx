@@ -58,7 +58,7 @@ const AdminOrders = () => {
   return (
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Orders</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">Orders</h1>
         <p className="mt-1 text-[14px] text-ink-soft">Every order on the marketplace. Open one to extend its deadline, cancel it, or decide a dispute.</p>
       </div>
 

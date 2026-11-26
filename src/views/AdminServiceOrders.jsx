@@ -64,7 +64,7 @@ const AdminServiceOrders = () => {
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Package &amp; service orders</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Package &amp; service orders</h1>
           <p className="mt-1 text-[14px] text-ink-soft">Link packages, press releases and citations our team or partners deliver.</p>
         </div>
         <Button href="/admin/services" variant="secondary">Services &amp; packages</Button>

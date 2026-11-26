@@ -37,11 +37,11 @@ const SectionHead = ({ eyebrow, title, text, action, center = false }) => (
   <div className={`reveal mb-10 flex flex-col gap-4 ${center ? 'items-center text-center' : 'sm:flex-row sm:items-end sm:justify-between'}`}>
     <div className="max-w-2xl">
       {eyebrow && (
-        <p className={`mb-3 inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.14em] text-brand-700 ${center ? 'justify-center' : ''}`}>
-          <span className="h-0.5 w-6 bg-brand-600" aria-hidden="true" /> {eyebrow}
+        <p className={`mb-3 inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.18em] text-accent-600 ${center ? 'justify-center' : ''}`}>
+          <span className="h-px w-8 bg-accent-400" aria-hidden="true" /> {eyebrow}
         </p>
       )}
-      <h2 className="text-3xl font-extrabold leading-tight text-ink sm:text-4xl">{title}</h2>
+      <h2 className="text-3xl font-medium leading-tight text-ink sm:text-[44px]">{title}</h2>
       {text && <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{text}</p>}
     </div>
     {action}
@@ -56,7 +56,7 @@ const Features = () => (
       <div className="reveal glow-card group relative overflow-hidden rounded-3xl raised-card bg-surface p-7 md:col-span-4">
         <div className="relative grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[var(--edge)] bg-brand-600 text-on-brand"><ClipboardCheck size={20} /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-brand-600 text-on-brand"><ClipboardCheck size={20} /></span>
             <h3 className="mt-5 text-xl font-bold text-ink">Numbers checked by our team</h3>
             <p className="mt-2 max-w-md text-[15px] leading-relaxed text-ink-soft">DR, DA, traffic and spam score are checked and dated, so sellers can&rsquo;t simply type in what they like. Every site is reviewed before it goes live.</p>
           </div>
@@ -71,14 +71,14 @@ const Features = () => (
         </div>
       </div>
       <div className="reveal raised-card relative overflow-hidden rounded-3xl bg-aurora p-7 text-white md:col-span-2">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-night"><Activity size={20} /></span>
-        <h3 className="mt-5 text-xl font-bold">Every link, every month</h3>
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-accent-300"><Activity size={20} /></span>
+        <h3 className="mt-5 font-display text-2xl font-medium">Every link, every month</h3>
         <p className="mt-2 text-[15px] leading-relaxed text-mist/80">We open the page when it goes live and again every month: link there, dofollow, right anchor.</p>
         <div className="mt-6 flex items-center gap-2" aria-hidden="true">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <span key={i} className="relative flex h-7 w-7 items-center justify-center rounded-full bg-lavender/15">
-              <span className="animate-ping-slow absolute inset-0 rounded-full bg-lavender/40" style={{ animationDelay: `${i * 0.35}s` }} />
-              <CheckCircle2 size={15} className="relative text-lavender" />
+            <span key={i} className="relative flex h-7 w-7 items-center justify-center rounded-full bg-white/10">
+              <span className="animate-ping-slow absolute inset-0 rounded-full bg-accent-300/40" style={{ animationDelay: `${i * 0.35}s` }} />
+              <CheckCircle2 size={15} className="relative text-accent-300" />
             </span>
           ))}
         </div>
@@ -89,7 +89,7 @@ const Features = () => (
         { icon: Boxes, title: 'Or let us do it', text: 'Choose a link package and our team picks the sites that match it.' },
       ].map(({ icon: Icon, title, text }, i) => (
         <div key={title} className="reveal glow-card group lift rounded-3xl raised-card bg-surface p-7  md:col-span-2" style={{ animationRangeStart: `entry ${i * 8}%` }}>
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[var(--edge)] bg-lavender text-night transition group-hover:bg-brand-600"><Icon size={20} /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-on-brand"><Icon size={20} /></span>
           <h3 className="mt-5 text-lg font-bold text-ink">{title}</h3>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{text}</p>
         </div>
@@ -111,9 +111,9 @@ const HowItWorks = () => (
         <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="reveal flex flex-col items-center text-center" style={{ animationRangeStart: `entry ${i * 10}%` }}>
-              <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[var(--edge)] bg-brand-600 text-on-brand shadow-[4px_4px_0_0_var(--edge-shadow)]">
+              <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-brand-600 text-on-brand shadow-[var(--shadow-card)]">
                 <Icon size={22} />
-                <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-night bg-lavender text-[12px] font-extrabold text-night">{i + 1}</span>
+                <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent-100 text-[12px] font-semibold text-accent-800 ring-2 ring-canvas">{i + 1}</span>
               </span>
               <h3 className="mt-5 text-lg font-bold text-ink">{title}</h3>
               <p className="mt-1.5 max-w-60 text-[15px] leading-relaxed text-ink-soft">{text}</p>
@@ -154,7 +154,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
           {LISTS.map(({ slug, icon: Icon, title, text }) => (
             <Link key={slug} href={`/sites/${slug}`} className="reveal glow-card group relative overflow-hidden rounded-2xl raised-card bg-surface p-5  sm:p-6">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand-gradient transition-transform duration-500 group-hover:scale-x-100" />
-              <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[var(--edge)] bg-lavender text-night transition group-hover:bg-brand-600">
+              <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-on-brand">
                 <Icon size={19} />
               </span>
               <span className="flex items-center justify-between gap-2 text-[16px] font-bold text-ink">{title} <ArrowRight size={16} className="text-brand-600 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" /></span>
@@ -209,7 +209,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
             ].map(({ icon: Icon, title, text, href, soon }) => {
               const body = (
                 <>
-                  <span className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${soon ? 'bg-line-soft text-ink-faint' : 'border-2 border-[var(--edge)] bg-lavender text-night transition group-hover:bg-brand-600'}`}><Icon size={19} /></span>
+                  <span className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${soon ? 'bg-line-soft text-ink-faint' : 'bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-on-brand'}`}><Icon size={19} /></span>
                   <span className="flex items-center gap-2 font-bold text-ink">{title} {soon && <Badge>Soon</Badge>}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{text}</span>
                 </>
@@ -227,21 +227,21 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
       {/* Two calls to action: buyers and sellers */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="reveal raised-card bg-aurora grain relative isolate overflow-hidden rounded-[28px] px-7 py-10 sm:px-10 sm:py-12">
-            <div aria-hidden="true" className="absolute -right-10 -top-10 -z-10 h-40 w-40 rounded-full bg-brand-600" />
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white"><ShieldCheck size={20} /></span>
-            <h2 className="mt-5 text-2xl font-extrabold text-white sm:text-3xl">Ready to build real authority?</h2>
-            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-mist/80">Find a site in your niche and order with one form. You only approve once your link is live.</p>
-            <Link href="/sites" className="group relative mt-7 inline-flex h-12 items-center gap-2 overflow-hidden rounded-xl border-2 border-night bg-lavender px-6 font-bold text-night shadow-[4px_4px_0_0_#ff5b24] transition hover:-translate-x-px hover:-translate-y-px active:translate-x-1 active:translate-y-1 active:shadow-none">
-              <span aria-hidden="true" className="shine absolute inset-0" /> <span className="relative">Find sites</span> <ArrowRight size={16} className="relative transition group-hover:translate-x-1" />
+          <div className="reveal bg-aurora grain relative isolate overflow-hidden rounded-3xl px-7 py-11 sm:px-11 sm:py-14">
+            <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full border border-white/10" />
+            <div aria-hidden="true" className="absolute -right-12 -top-12 -z-10 h-48 w-48 rounded-full border border-white/10" />
+            <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-accent-300">For buyers</p>
+            <h2 className="mt-3 text-3xl font-medium text-white sm:text-4xl">Ready to build <span className="italic text-accent-300">real</span> authority?</h2>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-mist/80">Find a site in your niche and order with one form. You only approve once your link is live.</p>
+            <Link href="/sites" className="group mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-[#f3efe4] px-6 font-semibold text-[#12271e] transition hover:bg-white">
+              Find sites <ArrowRight size={16} className="transition group-hover:translate-x-1" />
             </Link>
           </div>
-          <div className="reveal raised-lg relative isolate overflow-hidden rounded-[28px] bg-lavender px-7 py-10 sm:px-10 sm:py-12">
-            <div aria-hidden="true" className="absolute -bottom-12 -right-12 -z-10 h-44 w-44 rotate-12 rounded-[2.5rem] bg-brand-600" />
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-night bg-white text-night"><Store size={20} /></span>
-            <h2 className="mt-5 text-2xl font-extrabold text-night sm:text-3xl">Own a website? Sell guest posts on it.</h2>
-            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-night/75">List your sites for free, set your own prices and get orders from SEO teams and agencies.</p>
-            <Link href="/register" className="group mt-7 inline-flex h-12 items-center gap-2 rounded-xl border-2 border-night bg-night px-6 font-bold text-mist shadow-[4px_4px_0_0_#ffffff] transition hover:-translate-x-px hover:-translate-y-px active:translate-x-1 active:translate-y-1 active:shadow-none">
+          <div className="reveal raised-card relative overflow-hidden rounded-3xl bg-surface px-7 py-11 sm:px-11 sm:py-14">
+            <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-accent-600">For publishers</p>
+            <h2 className="mt-3 text-3xl font-medium text-ink sm:text-4xl">Own a website? <span className="marker">Sell</span> guest posts on it.</h2>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-soft">List your sites for free, set your own prices and get orders from SEO teams and agencies.</p>
+            <Link href="/register" className={buttonClass({ size: 'lg', className: 'group mt-8' })}>
               Add your website <ArrowRight size={16} className="transition group-hover:translate-x-1" />
             </Link>
           </div>

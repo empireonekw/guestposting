@@ -57,7 +57,7 @@ const AdminLinks = () => {
   return (
     <div className="mx-auto max-w-7xl pb-20">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Link monitor</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">Link monitor</h1>
         <p className="mt-1 text-[14px] text-ink-soft">
           Every sold link is checked when it is delivered and then every month until its guarantee ends. Problems seen twice open a case; the publisher gets 7 days to fix it before it comes to you.
         </p>
@@ -149,7 +149,7 @@ const AdminLinks = () => {
 
         <aside className="space-y-4">
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
-            <h2 className="flex items-center gap-2 text-[14px] font-semibold text-ink"><AlertTriangle size={15} className="text-amber-600" /> Most lost links</h2>
+            <h2 className="flex items-center gap-2 text-[14px] font-medium text-ink"><AlertTriangle size={15} className="text-amber-600" /> Most lost links</h2>
             {!data?.worstSellers?.length ? (
               <p className="mt-2 text-[13px] text-ink-faint">No seller has lost a link yet.</p>
             ) : (

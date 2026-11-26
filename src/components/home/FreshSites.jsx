@@ -13,7 +13,7 @@ const Card = ({ l, copy }) => (
     className="glow-card group flex w-72 shrink-0 flex-col rounded-2xl raised-card bg-surface p-5 "
   >
     <span className="flex items-center gap-2">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--edge)] bg-brand-600 text-[13px] font-extrabold uppercase text-on-brand">{l.domain.slice(0, 2)}</span>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 font-display text-[15px] uppercase text-brand-700">{l.domain.slice(0, 2)}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 truncate text-[15px] font-bold text-ink">
           <span className="truncate">{l.domain}</span>
@@ -32,7 +32,7 @@ const Card = ({ l, copy }) => (
     </span>
     <span className="mt-4 flex items-center justify-between">
       <span className="flex items-center gap-1 text-[12px] font-medium text-ink-soft"><TrendingUp size={13} /> Guest post</span>
-      <span className="text-lg font-extrabold tabular-nums text-ink">{money(l.price)}</span>
+      <span className="text-lg font-semibold tabular-nums text-ink">{money(l.price)}</span>
     </span>
   </Link>
 );
@@ -43,8 +43,8 @@ const FreshSites = ({ listings }) => {
     <section aria-labelledby="fresh-h" className="overflow-hidden py-20 sm:py-28">
       <div className="reveal mx-auto mb-10 flex max-w-7xl flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
         <div>
-          <p className="mb-3 inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.14em] text-brand-700"><span className="h-0.5 w-6 bg-brand-600" aria-hidden="true" /> On the marketplace</p>
-          <h2 id="fresh-h" className="text-3xl font-extrabold leading-tight text-ink sm:text-4xl">Publishers you can order from today</h2>
+          <p className="mb-3 inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.18em] text-accent-600"><span className="h-px w-8 bg-accent-400" aria-hidden="true" /> On the marketplace</p>
+          <h2 id="fresh-h" className="text-3xl font-medium leading-tight text-ink sm:text-[44px]">Publishers you can order from today</h2>
         </div>
         <Link href="/sites?sort=dr_desc" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">See them all <ArrowRight size={16} className="transition group-hover:translate-x-1" /></Link>
       </div>

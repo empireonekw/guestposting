@@ -105,7 +105,7 @@ const MyListings = () => {
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">My Inventory</h1>
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">My Inventory</h1>
           <p className="text-[14px] text-slate-500 mt-1 font-medium">Manage your domains and track performance metrics.</p>
           <p className="text-[12px] text-slate-400 mt-1">Selling rules, the link guarantee and payouts: <a href="/seller-terms" className="font-semibold text-blue-600 hover:underline">Seller &amp; Payout Terms</a></p>
         </div>

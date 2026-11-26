@@ -126,7 +126,7 @@ const LinkCard = ({ order, onAct, busy }) => {
   return (
     <section className={`rounded-2xl border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6 ${open ? 'border-red-200' : 'border-line'}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><ShieldCheck size={17} className="text-brand-600" /> Link check</h2>
+        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink"><ShieldCheck size={17} className="text-brand-600" /> Link check</h2>
         {status && <Badge tone={LINK_STATUS_TONE[status]}>{LINK_STATUS_LABEL[status] || status}</Badge>}
       </div>
 

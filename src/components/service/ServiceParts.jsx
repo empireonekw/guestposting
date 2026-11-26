@@ -27,7 +27,7 @@ export const Crumbs = ({ items }) => (
 export const PageHead = ({ title, text, action }) => (
   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">{title}</h1>
       {text && <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{text}</p>}
     </div>
     {action}

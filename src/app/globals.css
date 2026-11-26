@@ -3,13 +3,15 @@
 /* dark: classes follow the site theme switch, not only the device. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Guest Posting design tokens: ink and tangerine, a bold graphic look with
-   solid colour blocks, thick edges and hard "3D" shadows (no gradients).
-     #14110F  ink        (text, dark sections, 3D edges and shadows)
-     #FFF9F2  paper      (the page)
-     #FF5B24  tangerine  (primary buttons and highlights, brand-600;
-                          ink text on it; for orange text use brand-700)
-     #FFC53D  sun        (second highlight, accent-400; ink text on it)
+/* Guest Posting design tokens: an editorial look. Ivory paper, near-black
+   ink, deep forest green and a soft brass accent, serif headlines (Fraunces),
+   hairline borders and soft shadows.
+     #111111  ink     (text)
+     #F7F5F0  ivory   (the page)
+     #1F4D3A  forest  (primary buttons and links, brand-600; white text on it)
+     #C9B98B  brass   (small highlights, accent-300/400; for brass text use
+                       accent-600)
+     #12271E  deep forest (dark sections: footer, call to action)
    No other hues except the status colours (success, warning, danger).
    New components use the semantic names (bg-brand-600, text-ink,
    border-line, accent-*). The older screens use Tailwind's blue / indigo /
@@ -17,120 +19,120 @@
    below and every page shares one look. */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 
-  /* Tangerine */
-  --color-brand-50: #fff3ec;
-  --color-brand-100: #ffe3d4;
-  --color-brand-200: #ffc4a6;
-  --color-brand-300: #ff9b6e;
-  --color-brand-400: #ff7a45;
-  --color-brand-500: #ff6a33;
-  --color-brand-600: #ff5b24;
-  --color-brand-700: #b93a0b;
-  --color-brand-800: #8f2d0a;
-  --color-brand-900: #5e1f0a;
-  --color-brand-950: #2e1006;
+  /* Forest green */
+  --color-brand-50: #eef4f0;
+  --color-brand-100: #d8e6dd;
+  --color-brand-200: #b3cdbc;
+  --color-brand-300: #84ac93;
+  --color-brand-400: #4f8467;
+  --color-brand-500: #2e6a4e;
+  --color-brand-600: #1f4d3a;
+  --color-brand-700: #183d2e;
+  --color-brand-800: #122f24;
+  --color-brand-900: #0c2019;
+  --color-brand-950: #07140f;
 
-  /* Sun yellow */
-  --color-accent-50: #fff8e6;
-  --color-accent-100: #ffefc2;
-  --color-accent-200: #ffe08a;
-  --color-accent-300: #ffd25c;
-  --color-accent-400: #ffc53d;
-  --color-accent-500: #f5b014;
-  --color-accent-600: #9a6a00;
-  --color-accent-700: #7a5300;
-  --color-accent-800: #5e4000;
-  --color-accent-900: #3f2b00;
+  /* Brass */
+  --color-accent-50: #faf6ec;
+  --color-accent-100: #f2e9d2;
+  --color-accent-200: #e5d5ae;
+  --color-accent-300: #d6c08a;
+  --color-accent-400: #c2a867;
+  --color-accent-500: #a88d4b;
+  --color-accent-600: #7d6633;
+  --color-accent-700: #62502a;
+  --color-accent-800: #4a3d20;
+  --color-accent-900: #332a16;
 
-  /* Warm stone neutrals */
-  --color-slate-50: #fbf8f4;
-  --color-slate-100: #f5efe8;
-  --color-slate-200: #ebe3d9;
-  --color-slate-300: #d9cfc3;
-  --color-slate-400: #b0a59a;
-  --color-slate-500: #8a7f76;
-  --color-slate-600: #625951;
-  --color-slate-700: #4a423b;
-  --color-slate-800: #2e2824;
-  --color-slate-900: #1c1815;
-  --color-slate-950: #14110f;
+  /* Warm grey neutrals */
+  --color-slate-50: #faf9f6;
+  --color-slate-100: #f3f1ec;
+  --color-slate-200: #e6e2d8;
+  --color-slate-300: #d2ccbf;
+  --color-slate-400: #a9a396;
+  --color-slate-500: #7d776c;
+  --color-slate-600: #5a554c;
+  --color-slate-700: #423e37;
+  --color-slate-800: #2a2723;
+  --color-slate-900: #1a1816;
+  --color-slate-950: #111111;
 
-  --color-gray-50: #fbf8f4;
-  --color-gray-100: #f5efe8;
-  --color-gray-200: #ebe3d9;
-  --color-gray-300: #d9cfc3;
-  --color-gray-400: #b0a59a;
-  --color-gray-500: #8a7f76;
-  --color-gray-600: #625951;
-  --color-gray-700: #4a423b;
-  --color-gray-800: #2e2824;
-  --color-gray-900: #1c1815;
-  --color-gray-950: #14110f;
+  --color-gray-50: #faf9f6;
+  --color-gray-100: #f3f1ec;
+  --color-gray-200: #e6e2d8;
+  --color-gray-300: #d2ccbf;
+  --color-gray-400: #a9a396;
+  --color-gray-500: #7d776c;
+  --color-gray-600: #5a554c;
+  --color-gray-700: #423e37;
+  --color-gray-800: #2a2723;
+  --color-gray-900: #1a1816;
+  --color-gray-950: #111111;
 
   /* Older screens' blue and indigo classes follow the brand scale. */
-  --color-blue-50: #fff3ec;
-  --color-blue-100: #ffe3d4;
-  --color-blue-200: #ffc4a6;
-  --color-blue-300: #ff9b6e;
-  --color-blue-400: #ff7a45;
-  --color-blue-500: #ff6a33;
-  --color-blue-600: #ff5b24;
-  --color-blue-700: #b93a0b;
-  --color-blue-800: #8f2d0a;
-  --color-blue-900: #5e1f0a;
-  --color-blue-950: #2e1006;
+  --color-blue-50: #eef4f0;
+  --color-blue-100: #d8e6dd;
+  --color-blue-200: #b3cdbc;
+  --color-blue-300: #84ac93;
+  --color-blue-400: #4f8467;
+  --color-blue-500: #2e6a4e;
+  --color-blue-600: #1f4d3a;
+  --color-blue-700: #183d2e;
+  --color-blue-800: #122f24;
+  --color-blue-900: #0c2019;
+  --color-blue-950: #07140f;
 
-  --color-indigo-50: #fff3ec;
-  --color-indigo-100: #ffe3d4;
-  --color-indigo-200: #ffc4a6;
-  --color-indigo-300: #ff9b6e;
-  --color-indigo-400: #ff7a45;
-  --color-indigo-500: #ff6a33;
-  --color-indigo-600: #ff5b24;
-  --color-indigo-700: #b93a0b;
-  --color-indigo-800: #8f2d0a;
-  --color-indigo-900: #5e1f0a;
-  --color-indigo-950: #2e1006;
+  --color-indigo-50: #eef4f0;
+  --color-indigo-100: #d8e6dd;
+  --color-indigo-200: #b3cdbc;
+  --color-indigo-300: #84ac93;
+  --color-indigo-400: #4f8467;
+  --color-indigo-500: #2e6a4e;
+  --color-indigo-600: #1f4d3a;
+  --color-indigo-700: #183d2e;
+  --color-indigo-800: #122f24;
+  --color-indigo-900: #0c2019;
+  --color-indigo-950: #07140f;
 
   /* Text, lines and surfaces */
-  --color-ink: #14110f;
-  --color-ink-soft: #57504a;
-  --color-ink-faint: #746a62;
-  --color-line: #ebe3d9;
-  --color-line-soft: #f5efe8;
+  --color-ink: #111111;
+  --color-ink-soft: #4f4b45;
+  --color-ink-faint: #6f6a61;
+  --color-line: #e4e0d6;
+  --color-line-soft: #efece4;
   --color-surface: #ffffff;
-  --color-canvas: #fbf3e8;
-  --color-page: #fff9f2;
-  /* Text on tangerine and sun (ink in both themes). */
-  --color-on-brand: #14110f;
-  /* Text on dark solid colours (bg-ink, brand-800…): paper, and ink in dark
+  --color-canvas: #f1eee6;
+  --color-page: #f7f5f0;
+  /* Text on the solid brand green (white; near-black in dark mode). */
+  --color-on-brand: #ffffff;
+  /* Text on dark solid colours (bg-ink, brand-800…): ivory, and ink in dark
      mode, where those colours turn light. */
-  --color-on-dark: #fff9f2;
+  --color-on-dark: #f7f5f0;
 
   /* Dark sections (hero, footer) */
-  --color-night: #14110f;
-  --color-deep: #1f1a17;
-  --color-mist: #fff1e6; /* paper, on dark sections */
-  --color-lavender: #ffc53d; /* sun, for highlights on dark sections */
+  --color-night: #12271e;
+  --color-deep: #1f4d3a;
+  --color-mist: #f3efe4; /* ivory, on dark sections */
+  --color-lavender: #d6c08a; /* brass, for highlights on dark sections */
 
-  --color-success: #2f7d45;
+  --color-success: #2f7a4f;
   --color-warning: #d97706;
   --color-danger: #dc2626;
 
-  --grad-from: #ff5b24;
-  --grad-via: #ff5b24;
-  --grad-to: #ff5b24;
+  --grad-from: #1f4d3a;
+  --grad-via: #1f4d3a;
+  --grad-to: #1f4d3a;
 
-  /* The 3D look: a solid edge and a hard offset shadow. */
-  --edge: #14110f;
-  --edge-shadow: #14110f;
+  /* Card edges (a hairline) and the colour behind soft shadows. */
+  --edge: #e4e0d6;
+  --edge-shadow: #111111;
 
   --radius-control: 0.75rem;
-  --shadow-pop: 0 22px 50px -18px rgb(20 17 15 / 0.30), 0 2px 8px rgb(20 17 15 / 0.06);
-  --shadow-card: 0 1px 2px rgb(20 17 15 / 0.05), 0 12px 30px -18px rgb(20 17 15 / 0.22);
-  --shadow-glow: 4px 4px 0 0 var(--edge-shadow);
+  --shadow-pop: 0 24px 60px -24px rgb(17 17 17 / 0.22), 0 2px 6px rgb(17 17 17 / 0.05);
+  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px -16px rgb(17 17 17 / 0.14);
+  --shadow-glow: 0 10px 28px -12px rgb(31 77 58 / 0.45);
 
   --animate-float: float 7s ease-in-out infinite;
   --animate-float-slow: float 11s ease-in-out infinite;
@@ -184,7 +186,8 @@
   }
   h1, h2, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
   ::selection {
     background: var(--color-brand-200);
@@ -197,12 +200,9 @@
 }
 
 @layer utilities {
-  /* Dark sections (hero, footer, call to action): flat ink with a faint
-     dot grid. No glowing gradients. */
+  /* Dark sections (footer, call to action): flat deep forest green. */
   .bg-aurora {
     background-color: var(--color-night);
-    background-image: radial-gradient(rgb(255 249 242 / 0.07) 1px, transparent 1px);
-    background-size: 22px 22px;
   }
   .bg-brand-gradient {
     background-image: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-via) 60%, var(--grad-to) 100%);
@@ -210,38 +210,34 @@
   .bg-accent-gradient {
     background-image: linear-gradient(135deg, var(--grad-via) 0%, var(--grad-to) 100%);
   }
-  /* Highlighted words: solid tangerine (on dark sections). */
-  .text-gradient { color: #ff7a45; }
+  /* Highlighted words: brass on dark sections. */
+  .text-gradient { color: var(--color-lavender); }
   .text-gradient-dark { color: var(--color-brand-700); }
-  /* A sun-yellow highlighter stroke behind a word. */
+  /* An accent word in a headline: serif italic in the brand green. */
   .marker {
-    background-image: linear-gradient(transparent 58%, var(--color-accent-400) 58%, var(--color-accent-400) 92%, transparent 92%);
-    padding: 0 0.12em;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
+    font-style: italic;
+    color: var(--color-brand-600);
   }
-  [data-theme="dark"] .marker { background-image: linear-gradient(transparent 58%, rgb(255 197 61 / 0.35) 58%, rgb(255 197 61 / 0.35) 92%, transparent 92%); }
 
-  /* The 3D look for buttons, keys and cards: a solid edge and a hard shadow
-     that lifts on hover and presses in on click. */
+  /* Buttons and cards: a hairline edge and a soft shadow that deepens a
+     little on hover. */
   .raised {
-    border: 2px solid var(--edge);
-    box-shadow: 3px 3px 0 0 var(--edge-shadow);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    border: 1px solid var(--edge);
+    box-shadow: 0 1px 2px rgb(17 17 17 / 0.06);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
   }
-  .raised:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--edge-shadow); }
-  .raised:active { transform: translate(3px, 3px); box-shadow: 0 0 0 0 var(--edge-shadow); }
-  /* Landing page cards: the same 3D edge, lifting further on hover. */
+  .raised:hover { box-shadow: 0 6px 18px -8px rgb(17 17 17 / 0.25); }
+  .raised:active { transform: translateY(1px); }
+  .bg-brand-600.raised, .bg-ink.raised { border-color: transparent; }
   .raised-card {
-    border: 2px solid var(--edge);
-    box-shadow: 5px 5px 0 0 var(--edge-shadow);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    border: 1px solid var(--edge);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
-  a.raised-card:hover, .raised-card.lift:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 0 var(--edge-shadow); }
-  a.raised-card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 0 var(--edge-shadow); }
+  a.raised-card:hover, .raised-card.lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); border-color: var(--color-line); }
   .raised-lg {
-    border: 2px solid var(--edge);
-    box-shadow: 6px 6px 0 0 var(--edge-shadow);
+    border: 1px solid var(--edge);
+    box-shadow: var(--shadow-pop);
   }
   /* A faint grid, for dark sections. */
   .bg-grid {
@@ -271,77 +267,77 @@
 
 /* ---------- Dark mode ----------
    <html data-theme="dark"> (set before the page paints, see ThemeScript).
-   The same palette, flipped: paper text on deep ink, tangerine buttons. Scales are mirrored,
+   The same palette, flipped: ivory text on warm near-black, sage-green buttons. Scales are mirrored,
    so a light tint (brand-50) becomes a dark tint and dark text (brand-700)
    becomes light text, and every screen follows without its own dark rules.
    Dark sections (bg-aurora, bg-night) look the same in both themes. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-brand-50: #2a1810;
-  --color-brand-100: #3a1f12;
-  --color-brand-200: #5a2c15;
-  --color-brand-300: #8f3d17;
-  --color-brand-400: #d6541f;
-  --color-brand-500: #ff6a33;
-  --color-brand-600: #ff7a45;
-  --color-brand-700: #ff9b6e;
-  --color-brand-800: #ffc4a6;
-  --color-brand-900: #ffe3d4;
-  --color-brand-950: #fff3ec;
-  --color-blue-50: #2a1810;
-  --color-blue-100: #3a1f12;
-  --color-blue-200: #5a2c15;
-  --color-blue-300: #8f3d17;
-  --color-blue-400: #d6541f;
-  --color-blue-500: #ff6a33;
-  --color-blue-600: #ff7a45;
-  --color-blue-700: #ff9b6e;
-  --color-blue-800: #ffc4a6;
-  --color-blue-900: #ffe3d4;
-  --color-blue-950: #fff3ec;
-  --color-indigo-50: #2a1810;
-  --color-indigo-100: #3a1f12;
-  --color-indigo-200: #5a2c15;
-  --color-indigo-300: #8f3d17;
-  --color-indigo-400: #d6541f;
-  --color-indigo-500: #ff6a33;
-  --color-indigo-600: #ff7a45;
-  --color-indigo-700: #ff9b6e;
-  --color-indigo-800: #ffc4a6;
-  --color-indigo-900: #ffe3d4;
-  --color-indigo-950: #fff3ec;
-  --color-slate-50: #1a1613;
-  --color-slate-100: #211c18;
-  --color-slate-200: #2e2824;
-  --color-slate-300: #3d3631;
-  --color-slate-400: #5c544d;
-  --color-slate-500: #8a7f76;
-  --color-slate-600: #a89d93;
-  --color-slate-700: #cfc4b8;
-  --color-slate-800: #e6ddd2;
-  --color-slate-900: #f5efe8;
-  --color-slate-950: #fffaf5;
-  --color-gray-50: #1a1613;
-  --color-gray-100: #211c18;
-  --color-gray-200: #2e2824;
-  --color-gray-300: #3d3631;
-  --color-gray-400: #5c544d;
-  --color-gray-500: #8a7f76;
-  --color-gray-600: #a89d93;
-  --color-gray-700: #cfc4b8;
-  --color-gray-800: #e6ddd2;
-  --color-gray-900: #f5efe8;
-  --color-gray-950: #fffaf5;
-  --color-accent-50: #2a2208;
-  --color-accent-100: #3a2f0c;
-  --color-accent-200: #5a4712;
-  --color-accent-300: #8a6a18;
-  --color-accent-400: #ffc53d;
-  --color-accent-500: #ffd25c;
-  --color-accent-600: #ffd970;
-  --color-accent-700: #ffe08a;
-  --color-accent-800: #ffefc2;
-  --color-accent-900: #fff8e6;
+  --color-brand-50: #14241c;
+  --color-brand-100: #1a3025;
+  --color-brand-200: #24402f;
+  --color-brand-300: #2f5a42;
+  --color-brand-400: #4f8467;
+  --color-brand-500: #6fa585;
+  --color-brand-600: #8cc2a2;
+  --color-brand-700: #a9d3ba;
+  --color-brand-800: #c9e3d3;
+  --color-brand-900: #e4f1e9;
+  --color-brand-950: #f4faf6;
+  --color-blue-50: #14241c;
+  --color-blue-100: #1a3025;
+  --color-blue-200: #24402f;
+  --color-blue-300: #2f5a42;
+  --color-blue-400: #4f8467;
+  --color-blue-500: #6fa585;
+  --color-blue-600: #8cc2a2;
+  --color-blue-700: #a9d3ba;
+  --color-blue-800: #c9e3d3;
+  --color-blue-900: #e4f1e9;
+  --color-blue-950: #f4faf6;
+  --color-indigo-50: #14241c;
+  --color-indigo-100: #1a3025;
+  --color-indigo-200: #24402f;
+  --color-indigo-300: #2f5a42;
+  --color-indigo-400: #4f8467;
+  --color-indigo-500: #6fa585;
+  --color-indigo-600: #8cc2a2;
+  --color-indigo-700: #a9d3ba;
+  --color-indigo-800: #c9e3d3;
+  --color-indigo-900: #e4f1e9;
+  --color-indigo-950: #f4faf6;
+  --color-slate-50: #161614;
+  --color-slate-100: #1c1c1a;
+  --color-slate-200: #262522;
+  --color-slate-300: #34322e;
+  --color-slate-400: #55524b;
+  --color-slate-500: #7f7a70;
+  --color-slate-600: #a29d92;
+  --color-slate-700: #c4bfb4;
+  --color-slate-800: #dfdbd1;
+  --color-slate-900: #f1eee7;
+  --color-slate-950: #faf9f6;
+  --color-gray-50: #161614;
+  --color-gray-100: #1c1c1a;
+  --color-gray-200: #262522;
+  --color-gray-300: #34322e;
+  --color-gray-400: #55524b;
+  --color-gray-500: #7f7a70;
+  --color-gray-600: #a29d92;
+  --color-gray-700: #c4bfb4;
+  --color-gray-800: #dfdbd1;
+  --color-gray-900: #f1eee7;
+  --color-gray-950: #faf9f6;
+  --color-accent-50: #2a2416;
+  --color-accent-100: #362e1b;
+  --color-accent-200: #4c4126;
+  --color-accent-300: #6c5c34;
+  --color-accent-400: #c2a867;
+  --color-accent-500: #d6c08a;
+  --color-accent-600: #e0ce9f;
+  --color-accent-700: #eadcb6;
+  --color-accent-800: #f3ebd3;
+  --color-accent-900: #faf6ec;
   --color-red-50: #2a1416;
   --color-red-100: #3a1a1d;
   --color-red-200: #5a2328;
@@ -409,33 +405,33 @@
   --color-yellow-900: #fbeac3;
   --color-yellow-950: #fdf5e1;
 
-  --color-ink: #fff9f2;
-  --color-ink-soft: #cfc4b8;
-  --color-ink-faint: #9c9087;
-  --color-line: #2f2925;
-  --color-line-soft: #241f1b;
-  --color-surface: #1c1815;
-  --color-canvas: #171310;
-  --color-page: #110e0c;
-  --color-on-brand: #14110f;
-  --color-on-dark: #14110f;
-  --edge: #4a423b;
+  --color-ink: #f3f0e8;
+  --color-ink-soft: #c9c4b8;
+  --color-ink-faint: #9a958a;
+  --color-line: #2a2925;
+  --color-line-soft: #211f1c;
+  --color-surface: #1a1a18;
+  --color-canvas: #141413;
+  --color-page: #0f0f0e;
+  --color-on-brand: #0f1a14;
+  --color-on-dark: #111111;
+  --edge: #2a2925;
   --edge-shadow: #000000;
   --color-success: #7fcf95;
   --color-warning: #f0c060;
   --color-danger: #ef6b72;
-  --grad-from: #ff7a45;
-  --grad-via: #ff7a45;
-  --grad-to: #ff7a45;
+  --grad-from: #8cc2a2;
+  --grad-via: #8cc2a2;
+  --grad-to: #8cc2a2;
 
-  --shadow-pop: 0 22px 54px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 249 242 / 0.06);
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(243 240 232 / 0.05);
   /* A faint light line on top of each card. */
-  --shadow-card: inset 0 1px 0 rgb(255 249 242 / 0.05), 0 0 0 1px rgb(255 249 242 / 0.05), 0 14px 34px -18px rgb(0 0 0 / 0.7);
-  --shadow-glow: 4px 4px 0 0 var(--edge-shadow);
+  --shadow-card: inset 0 1px 0 rgb(243 240 232 / 0.04), 0 0 0 1px rgb(243 240 232 / 0.04), 0 12px 30px -18px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 10px 28px -12px rgb(140 194 162 / 0.35);
 }
 
-/* In dark mode the dark sections sit a step lighter than the page. */
-[data-theme="dark"] .bg-aurora { background-color: #1a1613; }
+/* In dark mode the dark sections are a deeper green, a step off the page. */
+[data-theme="dark"] .bg-aurora { background-color: #0f1f18; }
 
 /* Fine grain over the dark sections, for a richer, printed feel. */
 .grain { position: relative; isolation: isolate; }
@@ -445,7 +441,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.05;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -467,7 +463,7 @@
   z-index: -1;
   border-radius: inherit;
   padding: 1px;
-  background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 240deg, rgb(255 91 36 / 0.95) 300deg, #ffc53d 330deg, transparent 360deg);
+  background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 260deg, rgb(194 168 103 / 0.9) 320deg, transparent 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -484,7 +480,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s ease;
-  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--color-brand-400) 14%, transparent), transparent 65%);
+  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--color-brand-400) 10%, transparent), transparent 65%);
 }
 .glow-card:hover::after { opacity: 1; }
 
@@ -559,7 +555,7 @@
    border so white flags stay visible on white. */
 .fi {
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(20 17 15 / 0.12);
+  box-shadow: 0 0 0 1px rgb(17 17 17 / 0.12);
   flex-shrink: 0;
 }
 

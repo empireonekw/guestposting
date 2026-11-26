@@ -293,7 +293,7 @@ const Messages = () => {
     <div className="pb-4">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink">Messages</h1>
+          <h1 className="text-3xl font-medium tracking-tight text-ink">Messages</h1>
           <p className="mt-1 text-[15px] text-ink-soft">
             {isAdmin ? 'Answer support questions and keep an eye on every conversation.' : `Chat with sellers, buyers and ${BRAND.supportName}.`}
           </p>

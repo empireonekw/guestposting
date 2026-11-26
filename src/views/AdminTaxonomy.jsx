@@ -272,7 +272,7 @@ const AdminTaxonomy = () => {
   return (
     <div className="mx-auto max-w-5xl pb-20">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Niches &amp; countries</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-ink">Niches &amp; countries</h1>
         <p className="mt-1 text-[14px] text-ink-soft">
           The lists buyers browse and sellers pick from. Page addresses never change once created, so links and listings keep working.
           Hide anything you don’t want shown; delete only works for items no website uses.

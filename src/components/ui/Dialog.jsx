@@ -35,7 +35,7 @@ const Dialog = ({ open, onClose, title, children, footer, size = 'md' }) => {
         className={`relative w-full ${width} rounded-t-2xl sm:rounded-2xl bg-surface shadow-[var(--shadow-pop)] outline-none`}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="text-base font-semibold text-ink">{title}</h2>
+          <h2 className="text-base font-medium text-ink">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-ink-faint hover:bg-line-soft hover:text-ink">
             <X size={18} />
           </button>

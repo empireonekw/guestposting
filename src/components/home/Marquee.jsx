@@ -14,7 +14,7 @@ const Row = ({ items, reverse = false }) => (
       >
         {items.map((it) => (
           <li key={it.href}>
-            <Link href={it.href} tabIndex={copy === 1 ? -1 : undefined} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-[var(--edge)] bg-surface px-4 py-1.5 text-[14px] font-semibold text-ink shadow-[2px_2px_0_0_var(--edge-shadow)] transition hover:bg-lavender hover:text-night">
+            <Link href={it.href} tabIndex={copy === 1 ? -1 : undefined} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-1.5 text-[14px] text-ink-soft transition hover:border-brand-300 hover:text-brand-700">
               {it.flag && <Flag code={it.flag} name={it.label} />}
               {it.label}
               {it.count > 0 && <span className="text-[12px] text-ink-faint">{it.count.toLocaleString('en-US')}</span>}

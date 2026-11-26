@@ -32,7 +32,7 @@ const EditListing = () => {
       <button type="button" onClick={() => router.push(backTo)} className="mb-6 inline-flex items-center gap-2 text-[13px] font-medium text-ink-soft hover:text-ink">
         <ArrowLeft size={16} /> {backLabel}
       </button>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Edit website</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink">Edit website</h1>
       <p className="mb-6 mt-1 text-sm text-ink-soft">{listing ? listing.domain || listing.url : 'Loading…'}</p>
       {listing?.status === 'changes_requested' && listing.reviewNote && (
         <div className="mb-6 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4 text-[14px] text-brand-900">

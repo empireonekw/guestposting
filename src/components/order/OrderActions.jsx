@@ -231,7 +231,7 @@ const OrderActions = ({ order, onAct, busy }) => {
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-      <h2 className="text-[15px] font-semibold text-ink">Next step</h2>
+      <h2 className="text-[15px] font-medium text-ink">Next step</h2>
       <p className={`mt-1 text-[14px] ${order.late ? 'font-medium text-amber-700' : 'text-ink-soft'}`}>{statusLine(order)}</p>
       {order.status === 'published' && order.liveLink && (
         <a href={order.liveLink} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand-700 hover:underline">

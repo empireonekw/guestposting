@@ -120,7 +120,7 @@ const PlaceOrder = () => {
       <Link href={`/sites/${listing.domain}`} className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-ink-soft hover:text-ink">
         <ArrowLeft size={16} /> Back to {listing.domain}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Order a {insertion ? 'link insertion' : 'guest post'} on {listing.domain}</h1>
+      <h1 className="text-2xl font-medium tracking-tight text-ink">Order a {insertion ? 'link insertion' : 'guest post'} on {listing.domain}</h1>
       <p className="mt-1 text-[14px] text-ink-soft">
         {insertion
           ? 'The publisher adds your link to an article that is already live on their site. No article needed.'
