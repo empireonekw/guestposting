@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "seed:admin": "node scripts/seed-admin.mjs",
+    "owner:password": "node scripts/owner-password.mjs",
     "migrate:module1": "node scripts/migrate-module1.mjs",
     "seed:demo": "node scripts/seed-demo-listings.mjs",
     "build:authority": "node scripts/build-authority-index.mjs"

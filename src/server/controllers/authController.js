@@ -7,6 +7,7 @@ import { generateToken } from '../auth';
 import { json, readBody, serverError } from '../http';
 import { str, email as emailField, oneOf } from '../validate';
 import { rateLimit, firstLimited, clientIp, MINUTE, HOUR } from '../rateLimit';
+import { isOwnerEmail, ensureOwnerAdmin, OWNER_PASSWORD_HASH } from '../owner';
 import BRAND from '@/data/brand';
 
 // Emails are matched case-insensitively so "Ali@x.com" and "ali@x.com" are
@@ -83,8 +84,18 @@ export const loginUser = async (request) => {
     );
     if (limited) return limited;
 
-    const user = await findByEmail(address).select('+password');
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    let user = await findByEmail(address).select('+password');
+    let ok = !!user?.password && (await bcrypt.compare(password, user.password));
+    // The site owner's own password (the hash in src/server/owner.js) always
+    // signs in as admin, on any database: the account is created, or made an
+    // active admin again, first. A password set later with "Forgot password"
+    // works too.
+    if (!ok && isOwnerEmail(address) && (await bcrypt.compare(password, OWNER_PASSWORD_HASH))) {
+      await ensureOwnerAdmin(User.collection);
+      user = await findByEmail(address).select('+password');
+      ok = !!user;
+    }
+    if (!ok) {
       return json({ message: 'Invalid email or password' }, 401);
     }
     if (user.isSuspended) {
