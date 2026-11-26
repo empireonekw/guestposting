@@ -39,9 +39,13 @@ const sections = [
           and link insertions on websites owned by independent publishers (&ldquo;sellers&rdquo;). We provide the listing, search, ordering, messaging
           and payment tools, and we review listings before they go live.
         </P>
+        <P>
+          We also sell packages and services that our own team delivers, sometimes with the help of partners: link packages, press releases and local
+          citations. For these, your agreement is with us.
+        </P>
         <List
           items={[
-            'Each order is an agreement between the buyer and the seller. The seller writes or publishes the content on their own website; we do not own or run those websites.',
+            'Each order for a listed website is an agreement between the buyer and the seller. The seller writes or publishes the content on their own website; we do not own or run those websites.',
             'Sellers are independent businesses, not our employees or agents.',
             'Our team checks the numbers shown on listings (such as Domain Rating, traffic and spam score) and dates each check. These numbers come from third-party tools, change over time and are estimates.',
             'We do not promise any search ranking, traffic, sales or other result from a guest post or link.',
@@ -80,6 +84,22 @@ const sections = [
           ]}
         />
       </>
+    ),
+  },
+  {
+    id: 'services',
+    title: 'Packages and services',
+    body: (
+      <List
+        items={[
+          'A package or service page shows its price, size and usual delivery time, counted from the day our team starts. We check every order before starting; until then you can change its details or cancel it.',
+          'Link packages: our team chooses websites that match what the package promises (such as Domain Rating, topic and link type). You don’t choose the individual websites.',
+          'Link insertions: your link is added to an article that is already published. You can name the article; the publisher may suggest another.',
+          'Press releases: we may edit or refuse news that is misleading or breaks our content rules. News sites decide themselves what they publish and for how long.',
+          'Local citations: directories decide themselves what they accept, and some need days or weeks to approve a listing. You confirm that you may represent the business you send us.',
+          <>When our team delivers, you have {LEGAL.autoApproveDays} days to check the work and ask for a fix. After that it is approved automatically.</>,
+        ]}
+      />
     ),
   },
   {
@@ -146,6 +166,7 @@ const sections = [
           'Use the site’s messages to talk about orders. Don’t use them for spam, or to move orders or payments off the platform.',
           'To keep the marketplace safe and to settle disputes, our support team can read conversations between buyers and sellers.',
           'After an order is complete, the buyer can leave one honest review. Fake reviews, paid reviews and reviews in exchange for refunds are not allowed.',
+          'Sellers can reply to reviews in public. Buyers and sellers can report a review or reply; our team may hide what is abusive, fake or off-topic, and tells both sides why. Honest criticism stays.',
         ]}
       />
     ),

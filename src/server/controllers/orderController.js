@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 import Order from '../models/Order';
+import ServiceOrder from '../models/ServiceOrder';
 import Review from '../models/Review';
 import LinkCheck from '../models/LinkCheck';
+import { partyReview } from './reviewController';
 import { suggestedRefund, caseOpen } from '../linkMonitor';
 import User from '../models/User';
 import { json, readBody, serverError, queryParams, getPaging, pageInfo, escapeRegex } from '../http';
@@ -18,8 +20,9 @@ import { url as urlField, num } from '../validate';
 import { ORDER_STATUSES, OPEN_STATUSES, WAITING_ON } from '@/data/orderStatus';
 import LEGAL from '@/data/legal';
 import { placeOrders } from '../buying';
+import { PRODUCTS } from '@/data/products';
 
-// POST /api/orders { listingId, couponCode?, clientName?, ...brief }: the
+// POST /api/orders { listingId, product?, couponCode?, clientName?, ...brief }: the
 // one-form order. The brief (who writes, article, target URL, anchor text)
 // comes with the order, so the publisher can publish straight away. The cart
 // checkout places several orders through the same code, without a brief.
@@ -31,8 +34,11 @@ export const createOrder = async (request, params, user) => {
     const listingId = objectId(body.listingId, 'listingId', 'Listing');
     const couponCode = str(body.couponCode, 'couponCode', 'Coupon code', { required: false, max: 40 });
     const clientName = str(body.clientName, 'clientName', 'Client name', { required: false, max: 120 });
-    const brief = readBrief(body);
-    const { orders } = await placeOrders(user, [listingId], { couponCode, brief, clientName });
+    const product = oneOf(body.product, 'product', 'Product', PRODUCTS, { required: false }) || 'guest_post';
+    // The domain is needed to check that the chosen article is on the site.
+    const listing = product === 'link_insertion' ? await Listing.findById(listingId).select('domain').lean() : null;
+    const brief = readBrief(body, { product, domain: (listing?.domain || '').toLowerCase() });
+    const { orders } = await placeOrders(user, [listingId], { couponCode, brief, clientName, productOf: () => product });
     return json(orders[0], 201);
   } catch (error) {
     return serverError(error);
@@ -57,6 +63,8 @@ const listView = (order, role) => ({
   late: isLate(order),
   yourTurn: order.kind !== 'self' && WAITING_ON[order.status] === role,
   kind: order.kind || 'marketplace',
+  product: order.product || 'guest_post',
+  serviceOrder: role === 'admin' ? order.serviceOrder : undefined,
   // The orderer's private client name: shown to them and to our team only.
   clientName: role === 'seller' && order.kind !== 'self' ? undefined : order.clientName,
 });
@@ -167,6 +175,8 @@ const detailView = (order, role) => {
   }
   // The buyer's client is their business, not the publisher's.
   if (role === 'seller' && o.kind !== 'self') delete o.clientName;
+  // Which package our team placed it for is internal.
+  if (role === 'seller') delete o.serviceOrder;
   // Sellers earn the full price; a buyer's coupon is not their business.
   if (role === 'seller') {
     delete o.discount;
@@ -191,12 +201,13 @@ const detailView = (order, role) => {
 // Review state, the last link checks, and for our team the refund the
 // Refund Policy suggests when a lost-link case is open.
 const detailExtras = async (order, role) => {
-  const [reviewed, linkChecks] = await Promise.all([
-    Review.exists({ order: order._id }),
+  const [review, linkChecks] = await Promise.all([
+    Review.findOne({ order: order._id }).populate('buyer', 'name').lean(),
     order.liveLink ? LinkCheck.find({ order: order._id }).sort({ at: -1 }).limit(10).select('-order -by').lean() : [],
   ]);
   return {
-    reviewed: !!reviewed,
+    reviewed: !!review,
+    review: review ? partyReview(review) : null,
     linkChecks,
     suggestedRefund: role === 'admin' && caseOpen(order) ? suggestedRefund(order) : undefined,
   };
@@ -272,8 +283,14 @@ export const downloadFile = async (request, params, user) => {
   try {
     const doc = await findOrderFile(params.id);
     if (!doc) return json({ message: 'File not found' }, 404);
-    const order = await Order.findById(doc.metadata?.order).select('buyer seller');
-    if (!order || !roleOf(order, user)) return json({ message: 'File not found' }, 404);
+    if (doc.metadata?.serviceOrder) {
+      // Module 8: the service order's buyer and our team.
+      const so = await ServiceOrder.findById(doc.metadata.serviceOrder).select('buyer');
+      if (!so || (String(so.buyer) !== user.id && user.role !== 'admin')) return json({ message: 'File not found' }, 404);
+    } else {
+      const order = await Order.findById(doc.metadata?.order).select('buyer seller');
+      if (!order || !roleOf(order, user)) return json({ message: 'File not found' }, 404);
+    }
 
     const stream = openDownload(doc._id);
     const body = new ReadableStream({

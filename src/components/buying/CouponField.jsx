@@ -7,9 +7,10 @@ import { money } from '@/lib/format';
 import Button from '@/components/ui/Button';
 
 // "Have a coupon?" for the cart and the Buy dialog (Module 6). Checks the
-// code against these websites and reports the discount to the parent;
+// code against these websites (or `body`: a product, package or service)
+// and reports the discount to the parent;
 // the server checks it again when the order is placed.
-const CouponField = ({ listingIds, applied, onApply }) => {
+const CouponField = ({ listingIds, body, applied, onApply }) => {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [state, setState] = useState({ loading: false, error: '' });
@@ -19,7 +20,7 @@ const CouponField = ({ listingIds, applied, onApply }) => {
     if (!code.trim()) return;
     setState({ loading: true, error: '' });
     try {
-      const { data } = await api.post('/coupons/preview', { code: code.trim(), ...(listingIds ? { listingIds } : {}) });
+      const { data } = await api.post('/coupons/preview', { code: code.trim(), ...(listingIds ? { listingIds } : {}), ...body });
       onApply(data);
       setState({ loading: false, error: '' });
     } catch (err) {

@@ -25,7 +25,7 @@ export const statusLine = (o) => {
     case 'awaiting_brief':
       return r === 'buyer' ? 'Send your brief so the publisher can start.' : 'Waiting for the buyer’s brief.';
     case 'writing': {
-      const what = o.contentSource === 'seller' && !o.draftApprovedAt
+      const what = o.product === 'link_insertion' ? 'adding the link' : o.contentSource === 'seller' && !o.draftApprovedAt
         ? ((o.flowVersion || 2) >= 3 ? 'writing and publishing the article' : 'writing the article')
         : 'publishing the post';
       const due = o.dueAt ? ` Due ${dateText(o.dueAt)}.` : '';
@@ -52,7 +52,7 @@ export const statusLine = (o) => {
 };
 
 // A textarea with a submit button, shown after clicking a "reveal" button.
-const NoteAction = ({ label, icon: Icon, variant = 'secondary', field, hint, required = true, min = 5, onSubmit, busy, fileKind, orderId, submitLabel, placeholder }) => {
+export const NoteAction = ({ label, icon: Icon, variant = 'secondary', field, hint, required = true, min = 5, onSubmit, busy, fileKind, orderId, submitLabel, placeholder }) => {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [file, setFile] = useState(null);
@@ -84,7 +84,8 @@ const NoteAction = ({ label, icon: Icon, variant = 'secondary', field, hint, req
 };
 
 const BriefForm = ({ order, onAct, busy }) => {
-  const [f, setF] = useState({ contentSource: 'buyer', targetUrl: '', anchorText: '', articleHtml: '', articleLink: '', contentNotes: '' });
+  const insertion = order.product === 'link_insertion';
+  const [f, setF] = useState({ insertPage: '', contentSource: 'buyer', targetUrl: '', anchorText: '', articleHtml: '', articleLink: '', contentNotes: '' });
   const [words, setWords] = useState(0);
   const [errors, setErrors] = useState({});
   const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
@@ -94,12 +95,14 @@ const BriefForm = ({ order, onAct, busy }) => {
     const err = {};
     if (!f.targetUrl.trim()) err.targetUrl = 'Add the page you want the link to point to.';
     if (!f.anchorText.trim()) err.anchorText = 'Add the anchor text.';
-    if (f.contentSource === 'buyer' && !f.articleHtml && !f.articleLink.trim()) err.articleHtml = 'Paste your article, or share a link to it.';
-    if (f.contentSource === 'buyer' && f.articleHtml && words < 50) err.articleHtml = `The article looks too short (${words} words).`;
-    if (f.contentSource === 'seller' && f.contentNotes.trim().length < 20) err.contentNotes = 'Tell the publisher what to write about (at least 20 characters).';
+    if (!insertion && f.contentSource === 'buyer' && !f.articleHtml && !f.articleLink.trim()) err.articleHtml = 'Paste your article, or share a link to it.';
+    if (!insertion && f.contentSource === 'buyer' && f.articleHtml && words < 50) err.articleHtml = `The article looks too short (${words} words).`;
+    if (!insertion && f.contentSource === 'seller' && f.contentNotes.trim().length < 20) err.contentNotes = 'Tell the publisher what to write about (at least 20 characters).';
     setErrors(err);
     if (Object.keys(err).length) return;
-    const res = await onAct('brief', f.contentSource === 'buyer' ? f : { ...f, articleHtml: undefined, articleLink: undefined });
+    const res = await onAct('brief', insertion
+      ? { targetUrl: f.targetUrl, anchorText: f.anchorText, contentNotes: f.contentNotes, insertPage: f.insertPage }
+      : f.contentSource === 'buyer' ? { ...f, insertPage: undefined } : { ...f, insertPage: undefined, articleHtml: undefined, articleLink: undefined });
     if (res?.field) setErrors({ [res.field]: res.message });
   };
 
@@ -115,10 +118,12 @@ const BriefForm = ({ order, onAct, busy }) => {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2">
-        {choice('buyer', 'I have the article', 'Paste it below (formatting from Word or Google Docs is kept).')}
-        {choice('seller', 'The publisher writes it', 'Tell them the topic. Adds about 2 days.')}
-      </div>
+      {!insertion && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {choice('buyer', 'I have the article', 'Paste it below (formatting from Word or Google Docs is kept).')}
+          {choice('seller', 'The publisher writes it', 'Tell them the topic. Adds about 2 days.')}
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Target URL" required htmlFor="b-url" error={errors.targetUrl} hint="The page your link points to">
           <Input id="b-url" value={f.targetUrl} onChange={(e) => set('targetUrl', e.target.value)} placeholder="https://yoursite.com/page" error={errors.targetUrl} />
@@ -127,7 +132,12 @@ const BriefForm = ({ order, onAct, busy }) => {
           <Input id="b-anchor" value={f.anchorText} onChange={(e) => set('anchorText', e.target.value)} maxLength={200} error={errors.anchorText} />
         </Field>
       </div>
-      {f.contentSource === 'buyer' && (
+      {insertion && (
+        <Field label="Article to add your link to (optional)" htmlFor="b-page" error={errors.insertPage} hint={`A page already live on ${order.site?.domain}. Leave empty and the publisher picks a relevant one.`}>
+          <Input id="b-page" value={f.insertPage} onChange={(e) => set('insertPage', e.target.value)} placeholder={`https://${order.site?.domain || 'example.com'}/an-article`} error={errors.insertPage} />
+        </Field>
+      )}
+      {!insertion && f.contentSource === 'buyer' && (
         <div className="space-y-3">
           <Field label="Your article" required htmlFor="b-article" error={errors.articleHtml}>
             <ArticleEditor id="b-article" value={f.articleHtml} onChange={(html, meta) => { set('articleHtml', html); setWords(meta.words); }} error={errors.articleHtml} />
@@ -138,8 +148,8 @@ const BriefForm = ({ order, onAct, busy }) => {
         </div>
       )}
       <Field
-        label={f.contentSource === 'seller' ? 'What should the article be about?' : 'Instructions for the publisher'}
-        required={f.contentSource === 'seller'}
+        label={!insertion && f.contentSource === 'seller' ? 'What should the article be about?' : 'Instructions for the publisher'}
+        required={!insertion && f.contentSource === 'seller'}
         htmlFor="b-notes"
         error={errors.contentNotes}
         hint={order.listing?.contentRules ? `Publisher’s rules: ${order.listing.contentRules}` : undefined}
@@ -182,16 +192,16 @@ const DeliverForm = ({ order, onAct, busy }) => {
   const again = order.status === 'published';
   const submit = async (e) => {
     e.preventDefault();
-    if (!liveLink.trim()) { setError('Paste the URL of the published post.'); return; }
+    if (!liveLink.trim()) { setError(order.product === 'link_insertion' ? 'Paste the URL of the article with the link.' : 'Paste the URL of the published post.'); return; }
     const res = await onAct('deliver', { liveLink });
     if (res?.message) setError(res.message);
   };
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
-      <Field label={again ? 'Update the live URL' : 'Live URL of the published post'} required htmlFor="live" error={error} hint={`Must be on ${order.site?.domain || 'the ordered website'}, with the buyer’s link and anchor text.`}>
+      <Field label={again ? 'Update the live URL' : order.product === 'link_insertion' ? 'URL of the article you added the link to' : 'Live URL of the published post'} required htmlFor="live" error={error} hint={`Must be on ${order.site?.domain || 'the ordered website'}, with the buyer’s link and anchor text.`}>
         <Input id="live" value={liveLink} onChange={(e) => { setLiveLink(e.target.value); setError(''); }} placeholder={`https://${order.site?.domain || 'example.com'}/your-post`} error={error} />
       </Field>
-      <div className="flex justify-end"><Button type="submit" loading={busy} variant={again ? 'secondary' : 'primary'}><Send size={16} /> {again ? 'Update link' : 'Mark as published'}</Button></div>
+      <div className="flex justify-end"><Button type="submit" loading={busy} variant={again ? 'secondary' : 'primary'}><Send size={16} /> {again ? 'Update link' : order.product === 'link_insertion' ? 'Link added' : 'Mark as published'}</Button></div>
     </form>
   );
 };

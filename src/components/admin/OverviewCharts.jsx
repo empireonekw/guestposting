@@ -71,7 +71,7 @@ export const OrderValueChart = ({ series = [] }) => {
               </g>
             ))}
             {series.map((p, i) => (i % every === (n - 1) % every) && (
-              <text key={p.day} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--color-ink-faint)">{dayLabel(p.day)}</text>
+              <text key={p.day} x={x(i)} y={H - 8} textAnchor={i === n - 1 ? 'end' : 'middle'} fontSize="11" fill="var(--color-ink-faint)">{dayLabel(p.day)}</text>
             ))}
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + innerH} stroke="var(--color-slate-300)" />}
             <path d={line('previous')} fill="none" stroke={PREVIOUS} strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" />

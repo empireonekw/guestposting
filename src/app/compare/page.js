@@ -3,9 +3,9 @@ import mongoose from 'mongoose';
 import { ChevronRight } from 'lucide-react';
 import connectDB from '@/server/db';
 import Listing from '@/server/models/Listing';
-import Review from '@/server/models/Review';
+import { SELLER_FIELDS } from '@/server/reputation';
 import { getTaxonomy } from '@/server/taxonomy';
-import { PUBLIC_FIELDS, toPlain, hiddenSellerIds } from '@/server/listingSearch';
+import { PUBLIC_FIELDS, toPlain, hiddenSellerIds, withPublicSellers } from '@/server/listingSearch';
 import CompareTable from '@/components/buying/CompareTable';
 import { MAX_COMPARE } from '@/data/compare';
 
@@ -31,19 +31,13 @@ const loadListings = async (raw) => {
     ...(hidden.length ? { seller: { $nin: hidden } } : {}),
   })
     .select(PUBLIC_FIELDS)
-    .populate('seller', 'name')
+    .populate('seller', SELLER_FIELDS)
     .lean();
-  const sellers = [...new Set(rows.map((r) => String(r.seller?._id)))].map((id) => new mongoose.Types.ObjectId(id));
-  const ratings = await Review.aggregate([
-    { $match: { seller: { $in: sellers } } },
-    { $group: { _id: '$seller', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
-  ]);
-  const ratingOf = new Map(ratings.map((r) => [String(r._id), { avg: r.avg, count: r.count }]));
   // Keep the order the buyer picked.
-  const byId = new Map(rows.map((r) => [String(r._id), r]));
+  const byId = new Map((await withPublicSellers(rows)).map((r) => [String(r._id), r]));
   return toPlain(ids.map((id) => byId.get(id)).filter(Boolean).map((r) => ({
     ...r,
-    rating: ratingOf.get(String(r.seller?._id)) || { avg: 0, count: 0 },
+    rating: { avg: r.seller?.rating || 0, count: r.seller?.reviews || 0 },
   })));
 };
 

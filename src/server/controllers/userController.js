@@ -1,8 +1,7 @@
 import User from '../models/User';
 import Order from '../models/Order';
-import Listing from '../models/Listing';
-import Review from '../models/Review';
-import { json, serverError } from '../http';
+import { json, serverError, getPaging } from '../http';
+import { loadSellerProfile } from '../sellerProfile';
 
 export const getUserProfile = async (request, params, authUser) => {
   try {
@@ -27,23 +26,13 @@ export const getUserProfile = async (request, params, authUser) => {
   }
 };
 
+// GET /api/users/seller/:id?page=: the public seller page as JSON.
 export const getPublicSellerProfile = async (request, params) => {
   try {
-    const seller = await User.findById(params.id).select('name createdAt role isSuspended');
-    if (!seller || seller.role !== 'seller' || seller.isSuspended) {
-      return json({ message: 'Seller not found' }, 404);
-    }
-    seller.isSuspended = undefined; // only needed for the check above, not public
-
-    const listings = await Listing.find({ seller: params.id, status: 'approved', isDeleted: { $ne: true } });
-
-    const reviews = await Review.find({ seller: params.id }).populate('buyer', 'name');
-
-    const avgRating = reviews.length > 0
-      ? (reviews.reduce((acc, item) => item.rating + acc, 0) / reviews.length).toFixed(1)
-      : 0;
-
-    return json({ seller, listings, reviews, avgRating });
+    const { page } = getPaging(request, { defaultLimit: 10, maxLimit: 10 });
+    const profile = await loadSellerProfile(params.id, { page });
+    if (!profile) return json({ message: 'Seller not found' }, 404);
+    return json(profile);
   } catch (error) {
     return serverError(error);
   }

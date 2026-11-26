@@ -1,4 +1,5 @@
 import Listing from './models/Listing';
+import { getBadgeRules, publicSeller, SELLER_FIELDS } from './reputation';
 import User from './models/User';
 import { escapeRegex } from './http';
 import { num, str } from './validate';
@@ -166,16 +167,23 @@ export const PUBLIC_FIELDS = [
 // Plain JSON for the browser (ObjectIds and dates become strings).
 export const toPlain = (value) => JSON.parse(JSON.stringify(value));
 
+// Replaces each row's populated seller (SELLER_FIELDS) with what buyers may
+// see: name, rating, badges and whether they are away.
+export const withPublicSellers = async (rows) => {
+  const rules = await getBadgeRules();
+  return rows.map((l) => ({ ...l, seller: publicSeller(l.seller, rules) }));
+};
+
 export const searchListings = async (q, { page = 1, limit = 25 } = {}) => {
   const query = await buildListingQuery(q);
   const sort = parseSort(q.sort);
   const skip = (page - 1) * limit;
   const [rows, total] = await Promise.all([
-    Listing.find(query).select(PUBLIC_FIELDS).populate('seller', 'name').sort(sort).skip(skip).limit(limit).lean(),
+    Listing.find(query).select(PUBLIC_FIELDS).populate('seller', SELLER_FIELDS).sort(sort).skip(skip).limit(limit).lean(),
     Listing.countDocuments(query),
   ]);
   return {
-    listings: toPlain(rows),
+    listings: toPlain(await withPublicSellers(rows)),
     total,
     page,
     limit,

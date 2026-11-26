@@ -70,7 +70,7 @@ export const SaveButton = ({ listing, withLabel = false, className = '' }) => {
   );
 };
 
-export const CartButton = ({ listing, size = 'sm', withLabel = false, className = '' }) => {
+export const CartButton = ({ listing, size = 'sm', withLabel = false, className = '', product }) => {
   const lists = useBuyerLists();
   const router = useRouter();
   const guard = useSignInFirst();
@@ -85,7 +85,7 @@ export const CartButton = ({ listing, size = 'sm', withLabel = false, className 
     }
     setBusy(true);
     try {
-      await setInList('cart', listing._id, true);
+      await setInList('cart', listing._id, true, product ? { product } : {});
     } catch (e) {
       flash(e.message);
     } finally {

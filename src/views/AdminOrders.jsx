@@ -115,6 +115,8 @@ const AdminOrders = () => {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate text-[14px] font-semibold text-ink">{o.site?.domain || 'Website'}</span>
                       <Badge tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] || o.status}</Badge>
+                      {o.product === 'link_insertion' && <Badge>Link insertion</Badge>}
+                      {o.serviceOrder && <Badge tone="brand">Package</Badge>}
                       {o.late && <Badge tone="warning"><Clock size={11} /> Late</Badge>}
                       {o.stuck && <Badge tone="danger"><PauseCircle size={11} /> No activity for 7+ days</Badge>}
                     </div>

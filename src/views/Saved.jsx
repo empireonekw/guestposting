@@ -87,7 +87,7 @@ const Saved = () => {
           </div>
         ) : (
           <ul className="divide-y divide-line">
-            {data.items.map(({ listingId, listing, available, addedAt }) => (
+            {data.items.map(({ listingId, listing, available, addedAt, away }) => (
               <li key={listingId} className={`flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6 ${available ? '' : 'bg-canvas/60'}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -97,7 +97,7 @@ const Saved = () => {
                       <span className="truncate text-[15px] font-semibold text-ink-faint line-through">{listing?.domain || 'Removed website'}</span>
                     )}
                     {available && listing.isVerified && <BadgeCheck size={15} className="text-brand-600" aria-label="Verified" />}
-                    {!available && <Badge>No longer available</Badge>}
+                    {!available && <Badge tone={away ? 'warning' : 'neutral'}>{away || 'No longer available'}</Badge>}
                   </div>
                   <p className="mt-1 text-[12px] text-ink-faint">
                     {available && `DR ${listing.dr || '–'} · DA ${listing.da || '–'} · ${compact(listing.traffic)} traffic · `}saved {day(addedAt)}

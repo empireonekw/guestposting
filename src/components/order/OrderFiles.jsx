@@ -10,14 +10,15 @@ import { FILE_ACCEPT, MAX_FILE_BYTES } from '@/data/orderStatus';
 
 export const sizeText = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
-export const uploadOrderFile = async (orderId, file, kind) => {
+// `base`: "orders", or "service-orders" for packages and services.
+export const uploadOrderFile = async (orderId, file, kind, base = 'orders') => {
   if (file.size > MAX_FILE_BYTES) throw new Error(`Files can be at most ${MAX_FILE_BYTES / 1024 / 1024} MB.`);
   const form = new FormData();
   form.append('file', file);
   form.append('kind', kind);
   try {
     // Same as the CSV upload: axios swaps this for the real multipart header with its boundary.
-    const { data } = await api.post(`/orders/${orderId}/files`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const { data } = await api.post(`/${base}/${orderId}/files`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
     return data;
   } catch (err) {
     throw new Error(err.response?.data?.message || 'The upload failed. Please try again.');
@@ -62,7 +63,7 @@ export const FileLink = ({ file, className = '' }) => {
 
 // "Attach a file" for a form: uploads straight away and reports the saved
 // file (or null when removed) through onChange.
-export const FilePicker = ({ orderId, kind, value, onChange, label = 'Attach a file', compact = false }) => {
+export const FilePicker = ({ orderId, kind, value, onChange, label = 'Attach a file', compact = false, base }) => {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -74,7 +75,7 @@ export const FilePicker = ({ orderId, kind, value, onChange, label = 'Attach a f
     setBusy(true);
     setError('');
     try {
-      onChange(await uploadOrderFile(orderId, file, kind));
+      onChange(await uploadOrderFile(orderId, file, kind, base));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,7 +103,7 @@ export const FilePicker = ({ orderId, kind, value, onChange, label = 'Attach a f
           {busy ? <Loader2 size={14} className="animate-spin" /> : <Paperclip size={14} />} {busy ? 'Uploading…' : label}
         </button>
       )}
-      {!value && !compact && <p className="mt-1 text-[11px] text-ink-faint">PDF, Word, text or image · up to {MAX_FILE_BYTES / 1024 / 1024} MB</p>}
+      {!value && !compact && <p className="mt-1 text-[11px] text-ink-faint">PDF, Word, Excel, text or image · up to {MAX_FILE_BYTES / 1024 / 1024} MB</p>}
       {error && <p className="mt-1 text-[12px] font-medium text-danger">{error}</p>}
     </div>
   );

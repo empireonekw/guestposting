@@ -15,6 +15,7 @@ import {
   Field, Input, Select, Checkbox,
 } from '@/components/ui/Field';
 import { STATUS_LABEL } from '@/data/orderStatus';
+import { SO_ADMIN_LABEL } from '@/data/services';
 
 // Admin → Coupons (Module 6): discount codes, their limits, and who used them.
 
@@ -197,8 +198,15 @@ const UsageDialog = ({ coupon, onClose }) => {
                     <span className="text-ink-faint">of {money(r.subtotal)}</span>
                   </span>
                 </div>
-                <p className="mt-0.5 text-[12px] text-ink-faint">{day(r.createdAt)} · {r.orders.length} order{r.orders.length === 1 ? '' : 's'}</p>
+                <p className="mt-0.5 text-[12px] text-ink-faint">{day(r.createdAt)} · {r.serviceOrder ? 'package or service' : `${r.orders.length} order${r.orders.length === 1 ? '' : 's'}`}</p>
                 <ul className="mt-1 flex flex-wrap gap-1.5">
+                  {r.serviceOrder && (
+                    <li>
+                      <Link href={`/service-orders/${r.serviceOrder._id}`} className="inline-flex items-center gap-1 rounded-md bg-line-soft px-1.5 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-brand-50 hover:text-brand-700">
+                        {r.serviceOrder.name} · {SO_ADMIN_LABEL[r.serviceOrder.status]}
+                      </Link>
+                    </li>
+                  )}
                   {r.orders.map((o) => (
                     <li key={o._id}>
                       <Link href={`/orders/${o._id}`} className="inline-flex items-center gap-1 rounded-md bg-line-soft px-1.5 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-brand-50 hover:text-brand-700">

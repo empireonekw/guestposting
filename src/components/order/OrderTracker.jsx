@@ -49,7 +49,7 @@ const OrderTracker = ({ order }) => {
             >
               {done ? <Check size={14} strokeWidth={3} /> : i + 1}
             </span>
-            <span className={`mt-2 px-0.5 text-[11px] font-medium leading-tight sm:text-[12px] ${done || active ? 'text-ink' : 'text-ink-faint'}`}>{step.label}</span>
+            <span className={`mt-2 px-0.5 text-[11px] font-medium leading-tight sm:text-[12px] ${done || active ? 'text-ink' : 'text-ink-faint'}`}>{step.key === 'brief' && order.product === 'link_insertion' ? 'Details sent' : step.label}</span>
             <span className="text-[11px] text-ink-faint">{fmt(at)}</span>
           </li>
         );

@@ -22,6 +22,7 @@ const sections = [
           items={[
             'Cancel before the seller accepts: full refund.',
             'Cancel within 24 hours of ordering, before anything is published: full refund.',
+            'Cancel a package or service before our team starts: full refund.',
             'The seller declines the order: full refund.',
             'Seller can’t publish, or the published post doesn’t match the order and isn’t fixed: full refund.',
             `Link removed during the guarantee period and not restored within ${LEGAL.linkFixDays} days: replacement or refund.`,
@@ -96,6 +97,24 @@ const sections = [
           refund is the full price in the first 3 months after publication, and after that a share of the price for the part of the guarantee period that is
           left.
         </P>
+      </>
+    ),
+  },
+  {
+    id: 'services',
+    title: 'Packages and services',
+    body: (
+      <>
+        <P>Link packages, press releases and local citations are delivered by our own team, so you deal with us directly:</P>
+        <List
+          items={[
+            'Cancel before our team starts: full refund.',
+            `After delivery you have ${LEGAL.autoApproveDays} days to ask for a fix. Our team has ${LEGAL.linkFixDays} days to make it.`,
+            'If we deliver fewer links, publications or listings than you ordered and can’t add the rest, we refund the missing part.',
+            `Package links are covered by the link guarantee above for ${LEGAL.permanentGuaranteeMonths} months: if one is lost, we replace it or refund its share of the price.`,
+            'News sites and directories may remove a publication or listing later. Press releases and citations are not covered by the link guarantee.',
+          ]}
+        />
       </>
     ),
   },

@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import Listing from '../models/Listing';
+import { vacationOf } from '../models/User';
 import { json, serverError, queryParams } from '../http';
 import { str } from '../validate';
 import { rateLimit, MINUTE } from '../rateLimit';
@@ -26,7 +27,7 @@ const loadSites = async (taxonomy) => {
     ...(hidden.length ? { seller: { $nin: hidden } } : {}),
   })
     .select('url domain niches country language topCountries dr da authorityScore traffic semrushTraffic keywords linkType linkValidity linksPerPost googleNews markedSponsored turnaroundDays price linkInsertionPrice isVerified metrics autoMetrics seller')
-    .populate('seller', 'name email')
+    .populate('seller', 'name email vacation')
     .sort({ dr: -1, traffic: -1 })
     .lean();
   const parentOf = new Map();
@@ -61,6 +62,12 @@ export const getSheets = async () => {
 };
 
 const yes = (v) => (v ? 'Yes' : 'No');
+// "Now", or when the publisher is back from vacation.
+const awayLabel = (seller) => {
+  const away = vacationOf(seller);
+  if (!away) return 'Now';
+  return away.until ? `From ${new Date(away.until).toISOString().slice(0, 10)}` : 'Away';
+};
 const countryName = (taxonomy, code) => taxonomy.countries.find((c) => c.code === code)?.name || (code ? code.toUpperCase() : '');
 
 // The columns. `admin` adds the seller's name and email.
@@ -87,6 +94,7 @@ const columns = (admin) => [
   { header: 'Link insertion price ($)', key: 'li', width: 13 },
   { header: 'Verified owner', key: 'verified', width: 10 },
   { header: 'Metrics checked', key: 'checked', width: 13 },
+  { header: 'Available', key: 'available', width: 16 },
   { header: 'Order link', key: 'order', width: 34 },
   ...(admin ? [{ header: 'Seller', key: 'seller', width: 20 }, { header: 'Seller email', key: 'sellerEmail', width: 28 }] : []),
 ];
@@ -114,6 +122,7 @@ const rowFor = (l, taxonomy) => ({
   li: l.linkInsertionPrice ?? '',
   verified: yes(l.isVerified),
   checked: l.metrics?.source === 'checked' && l.metrics.updatedAt ? new Date(l.metrics.updatedAt) : '',
+  available: awayLabel(l.seller),
   order: { text: `${SITE()}/sites/${l.domain}`, hyperlink: `${SITE()}/sites/${l.domain}` },
   seller: l.seller?.name || '',
   sellerEmail: l.seller?.email || '',

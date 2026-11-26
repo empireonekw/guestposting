@@ -4,11 +4,13 @@ import Order from './models/Order';
 import Coupon from './models/Coupon';
 import CouponRedemption from './models/CouponRedemption';
 import SavedItem from './models/SavedItem';
-import User, { sellerStatusOf } from './models/User';
+import User, { sellerStatusOf, vacationOf } from './models/User';
 import { ValidationError } from './validate';
 import { addEvent, notify } from './orderEvents';
 import { applyBrief, briefReadyText } from './orderFlow';
 import { BLOCKED_NICHES } from '@/data/listingOptions';
+import { productPrice } from '@/data/products';
+import ServiceOrder from './models/ServiceOrder';
 
 // Placing orders (Module 6): one "Buy" or a whole cart at once, with an
 // optional coupon. Every order path goes through placeOrders(), so the
@@ -22,8 +24,13 @@ const idOf = (x) => String(x?._id || x || '');
 
 // ---------- availability ----------
 
+// "The publisher is away until 1 Dec 2026." (Module 7 vacation mode)
+export const awayText = (away) => (away.until
+  ? `The publisher is away until ${new Date(away.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}.`
+  : 'The publisher is away at the moment.');
+
 // Why this listing can't be ordered by this user right now, or null.
-const blockerFor = (listing, user, sellerOf) => {
+const blockerFor = (listing, user, sellerOf, product) => {
   if (!listing || listing.isDeleted || listing.status !== 'approved') return 'This website is no longer available.';
   if ((listing.niches || []).some((n) => BLOCKED_NICHES.includes(n))) return 'This website can’t be ordered.';
   if (idOf(listing.seller) === user.id) return 'You can’t buy your own website.';
@@ -31,21 +38,25 @@ const blockerFor = (listing, user, sellerOf) => {
   if (!seller || seller.isSuspended || ['pending', 'blocked'].includes(sellerStatusOf(seller))) {
     return 'This website is currently unavailable.';
   }
+  const away = vacationOf(seller);
+  if (away) return awayText(away);
+  if (product === 'link_insertion' && !(productPrice(listing, product) > 0)) return 'This website doesn’t sell link insertions any more.';
   return null;
 };
 
 // Splits listing ids into orderable listings and skipped ones (with why).
-export const checkListings = async (listingIds, user) => {
+// `productOf(listingId)` says what is being bought (default: a guest post).
+export const checkListings = async (listingIds, user, productOf = () => 'guest_post') => {
   const ids = [...new Set(listingIds.map(String))];
   const listings = await Listing.find({ _id: { $in: ids } });
   const byId = new Map(listings.map((l) => [idOf(l), l]));
-  const sellers = await User.find({ _id: { $in: listings.map((l) => l.seller) } }).select('isSuspended role sellerStatus');
+  const sellers = await User.find({ _id: { $in: listings.map((l) => l.seller) } }).select('isSuspended role sellerStatus vacation');
   const sellerMap = new Map(sellers.map((s) => [idOf(s), s]));
   const ok = [];
   const skipped = [];
   ids.forEach((id) => {
     const listing = byId.get(id);
-    const why = blockerFor(listing, user, (sid) => sellerMap.get(sid));
+    const why = blockerFor(listing, user, (sid) => sellerMap.get(sid), productOf(id));
     if (why) skipped.push({ listingId: id, domain: listing?.domain, message: why });
     else ok.push(listing);
   });
@@ -91,7 +102,10 @@ export const checkCoupon = async (code, user, subtotal) => {
   if (coupon.minSubtotal > 0 && subtotal < coupon.minSubtotal) {
     fail(`This coupon needs an order total of at least ${moneyText(coupon.minSubtotal)}`);
   }
-  if (coupon.firstOrderOnly && (await Order.exists({ buyer: user.id, status: { $ne: 'cancelled' }, kind: { $ne: 'self' } }))) {
+  if (coupon.firstOrderOnly && (
+    (await Order.exists({ buyer: user.id, status: { $ne: 'cancelled' }, kind: { $ne: 'self' } }))
+    || (await ServiceOrder.exists({ buyer: user.id, status: { $ne: 'cancelled' } }))
+  )) {
     fail('This coupon is only for your first order');
   }
   const used = await CouponRedemption.countDocuments({ coupon: coupon._id, user: user.id, status: 'active' });
@@ -126,8 +140,8 @@ export const splitDiscount = (prices, discount) => {
 // Called after every cancellation (orderFlow.cancelOrder).
 export const releaseCouponIfVoid = async (order) => {
   if (!order?.coupon?.id || !order.checkout) return;
-  const stillOpen = await Order.exists({ checkout: order.checkout, status: { $ne: 'cancelled' } });
-  if (stillOpen) return;
+  const left = { checkout: order.checkout, status: { $ne: 'cancelled' } };
+  if ((await Order.exists(left)) || (await ServiceOrder.exists(left))) return;
   const r = await CouponRedemption.findOneAndUpdate(
     { checkout: order.checkout, status: 'active' },
     { $set: { status: 'released', releasedAt: new Date() } },
@@ -142,6 +156,27 @@ export const releaseCouponIfVoid = async (order) => {
 
 // ---------- placing orders ----------
 
+// Reserves one use of a coupon for a checkout, atomically, so a limited
+// coupon can't be over-used by two checkouts at the same moment.
+export const reserveCoupon = async (coupon, subtotal, discount) => {
+  const reserved = await Coupon.findOneAndUpdate(
+    {
+      _id: coupon._id,
+      active: true,
+      ...(coupon.maxUses ? { uses: { $lt: coupon.maxUses } } : {}),
+    },
+    { $inc: { uses: 1, totalDiscount: discount, totalSales: cents(subtotal - discount) }, $set: { lastUsedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+  if (!reserved) fail('This coupon has just been used up');
+};
+
+// Gives a reserved use back when the checkout then failed.
+export const unreserveCoupon = (coupon, subtotal, discount) => Coupon.updateOne(
+  { _id: coupon._id },
+  { $inc: { uses: -1, totalDiscount: -discount, totalSales: -cents(subtotal - discount) } },
+).catch(() => {});
+
 // Creates one order per orderable listing. Returns the orders, the skipped
 // listings and the discount. Throws when nothing can be ordered or the
 // coupon doesn't apply (then nothing is created).
@@ -150,34 +185,26 @@ export const releaseCouponIfVoid = async (order) => {
 // orderFlow.readBrief) the order goes straight to the publisher to publish.
 // Without one (a cart checkout) each order waits for its brief. There is no
 // separate "seller accepts" step any more; the seller can still decline.
-export const placeOrders = async (user, listingIds, { couponCode, brief, clientName } = {}) => {
+//
+// `productOf(listingId)`: guest_post or link_insertion. `serviceOrder`: our
+// team places it to deliver a package (Module 8).
+export const placeOrders = async (user, listingIds, { couponCode, brief, clientName, productOf = () => 'guest_post', serviceOrder } = {}) => {
   if (!listingIds.length) throw new ValidationError('Choose at least one website', 'listingIds');
   if (listingIds.length > MAX_CHECKOUT) {
     throw new ValidationError(`You can order at most ${MAX_CHECKOUT} websites at once`, 'listingIds');
   }
-  const { ok, skipped } = await checkListings(listingIds, user);
+  const { ok, skipped } = await checkListings(listingIds, user, productOf);
   if (!ok.length) {
     throw new ValidationError(skipped.length === 1 ? skipped[0].message : 'None of these websites can be ordered right now.', 'listingIds');
   }
 
-  const prices = ok.map((l) => cents(l.price));
+  const prices = ok.map((l) => cents(productPrice(l, productOf(idOf(l)))));
   const subtotal = cents(prices.reduce((a, b) => a + b, 0));
   let coupon = null;
   let discount = 0;
   if (normalizeCode(couponCode)) {
     ({ coupon, discount } = await checkCoupon(couponCode, user, subtotal));
-    // Reserve the use atomically, so a limited coupon can't be over-used by
-    // two checkouts at the same moment.
-    const reserved = await Coupon.findOneAndUpdate(
-      {
-        _id: coupon._id,
-        active: true,
-        ...(coupon.maxUses ? { uses: { $lt: coupon.maxUses } } : {}),
-      },
-      { $inc: { uses: 1, totalDiscount: discount, totalSales: cents(subtotal - discount) }, $set: { lastUsedAt: new Date() } },
-      { returnDocument: 'after' },
-    );
-    if (!reserved) fail('This coupon has just been used up');
+    await reserveCoupon(coupon, subtotal, discount);
   }
 
   const checkout = crypto.randomUUID();
@@ -190,6 +217,8 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
       seller: listing.seller,
       site: { domain: listing.domain, url: listing.url },
       price: prices[i],
+      product: productOf(idOf(listing)),
+      ...(serviceOrder ? { serviceOrder } : {}),
       checkout,
       discount: shares[i],
       ...(coupon ? { coupon: { code: coupon.code, id: coupon._id } } : {}),
@@ -218,9 +247,7 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
     // Nothing half-done: remove any orders that were saved and give the
     // coupon use back.
     await Order.deleteMany({ checkout }).catch(() => {});
-    if (coupon) {
-      await Coupon.updateOne({ _id: coupon._id }, { $inc: { uses: -1, totalDiscount: -discount, totalSales: -cents(subtotal - discount) } }).catch(() => {});
-    }
+    if (coupon) await unreserveCoupon(coupon, subtotal, discount);
     throw error;
   }
 
@@ -229,8 +256,8 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
 
   // Tell each seller, all at once (a cart can hold many orders).
   await Promise.all(orders.map((order) => notify(order, ['seller'], order.status === 'writing'
-    ? `New order for ${order.site.domain}. ${briefReadyText(order)} by ${order.dueAt.toDateString()}. If you can\u2019t take it, decline it from the order page.`
-    : `New order for ${order.site.domain}. The buyer will send the article and details shortly.`, {
+    ? `New ${order.product === 'link_insertion' ? 'link insertion' : 'order'} for ${order.site.domain}. ${briefReadyText(order)} by ${order.dueAt.toDateString()}. If you can\u2019t take it, decline it from the order page.`
+    : `New ${order.product === 'link_insertion' ? 'link insertion' : 'order'} for ${order.site.domain}. The buyer will send the ${order.product === 'link_insertion' ? 'link details' : 'article and details'} shortly.`, {
     from: user.id, emailSubject: `New order: ${order.site.domain}`,
   }).catch((err) => console.error('Order notification failed:', err.message))));
 

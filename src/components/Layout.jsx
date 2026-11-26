@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import {
-  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine,
+  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck,
 } from 'lucide-react';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
@@ -26,14 +26,19 @@ const menuFor = (role) => {
           { name: 'All listings', path: '/admin/listings' },
           { name: 'Add new site', path: '/add-listing' },
           { name: 'Our own sites', path: '/my-listings' },
+          { name: 'Reviews of our sites', path: '/reviews' },
         ] },
+        { name: 'Services & packages', icon: Boxes, path: '/admin/services' },
         { name: 'Niches & countries', icon: Tags, path: '/admin/taxonomy' },
       ] },
       { title: 'Marketplace', items: [
         { name: 'Orders', icon: ShoppingBag, path: '/admin/orders' },
+        { name: 'Service orders', icon: PackageCheck, path: '/admin/service-orders', badge: 'services' },
         { name: 'My orders & client posts', icon: ClipboardList, path: '/orders' },
         { name: 'Site sheets', icon: FileSpreadsheet, path: '/sheets' },
         { name: 'Link monitor', icon: Link2, path: '/admin/links' },
+        { name: 'Reviews', icon: Star, path: '/admin/reviews' },
+        { name: 'Seller badges', icon: Award, path: '/admin/badges' },
         { name: 'Coupons', icon: TicketPercent, path: '/admin/coupons' },
         { name: 'Find sites', icon: Globe, path: '/sites' },
       ] },
@@ -52,15 +57,18 @@ const menuFor = (role) => {
   if (role === 'seller') {
     return [
       { title: 'Selling', items: [
+        { name: 'Dashboard', icon: LayoutGrid, path: '/dashboard' },
         { name: 'My websites', icon: Layers, path: '/my-listings' },
         { name: 'Add website', icon: PlusSquare, path: '/add-listing' },
         { name: 'Orders', icon: ShoppingBag, path: '/orders' },
         { name: 'Log a post on my site', icon: PenLine, path: '/orders/own/new' },
+        { name: 'Reviews', icon: Star, path: '/reviews' },
         { name: 'Messages', icon: MessageSquare, path: '/messages', badge: 'messages' },
       ] },
       { title: 'Marketplace', items: [
         { name: 'Find sites', icon: Globe, path: '/sites' },
         { name: 'Site sheets', icon: FileSpreadsheet, path: '/sheets' },
+        { name: 'Packages & services', icon: Boxes, path: '/service-orders' },
         { name: 'Cart', icon: ShoppingCart, path: '/cart', badge: 'cart' },
         { name: 'Saved sites', icon: Heart, path: '/saved' },
         { name: 'Saved searches', icon: BellRing, path: '/saved-searches' },
@@ -75,6 +83,7 @@ const menuFor = (role) => {
       { name: 'Find sites', icon: Globe, path: '/sites' },
       { name: 'Cart', icon: ShoppingCart, path: '/cart', badge: 'cart' },
       { name: 'My orders', icon: ShoppingBag, path: '/orders' },
+      { name: 'Packages & services', icon: Boxes, path: '/service-orders' },
       { name: 'Messages', icon: MessageSquare, path: '/messages', badge: 'messages' },
     ] },
     { title: 'Research', items: [
@@ -107,6 +116,7 @@ const Layout = ({ children }) => {
   const [openGroups, setOpenGroups] = useState({});
   const [chatCount, setChatCount] = useState(0);
   const [waitingSellers, setWaitingSellers] = useState(0);
+  const [serviceCount, setServiceCount] = useState(0);
   const cartCount = useBuyerLists().cart.size;
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   const userId = userInfo?._id;
@@ -163,6 +173,8 @@ const Layout = ({ children }) => {
         if (role === 'admin') {
           const { data: w } = await api.get('/admin/users?seller=pending&limit=1');
           if (!stopped) setWaitingSellers(w.total || 0);
+          const { data: s } = await api.get('/admin/service-orders?status=action&limit=1');
+          if (!stopped) setServiceCount(s.total || 0);
         }
       } catch {
         // Try again later.
@@ -291,6 +303,11 @@ const Layout = ({ children }) => {
                       {item.badge === 'cart' && cartCount > 0 && (
                         <span className={`rounded-full bg-line px-1.5 text-[11px] font-bold leading-5 text-ink-soft ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${cartCount} in cart`}>
                           {cartCount}
+                        </span>
+                      )}
+                      {item.badge === 'services' && serviceCount > 0 && (
+                        <span className={`rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${serviceCount} package and service orders need you`} title="New, late, or the buyer wrote">
+                          {serviceCount}
                         </span>
                       )}
                       {item.badge === 'sellers' && waitingSellers > 0 && (

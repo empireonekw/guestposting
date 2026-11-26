@@ -79,6 +79,21 @@ const load = async (pageUrl, domain) => {
   return { status: 0, error: 'too many redirects', finalUrl: url.toString() };
 };
 
+// Only whether a page opens (press release publications and directory
+// listings, where there is no single link to look for).
+export const checkPage = async (pageUrl) => {
+  const at = new Date();
+  try {
+    const page = await load(pageUrl, new URL(pageUrl).hostname.toLowerCase().replace(/^www\./, ''));
+    if (page.redirectedAway) return { at, verdict: 'problem', problems: ['redirected_away'] };
+    if (page.status === 404 || page.status === 410) return { at, verdict: 'problem', problems: ['page_gone'] };
+    if (page.status !== 200) return { at, verdict: 'unverified', problems: ['unreachable'], error: page.error || `The page answered with HTTP ${page.status}` };
+    return { at, verdict: 'ok', problems: [] };
+  } catch (error) {
+    return { at, verdict: 'unverified', problems: ['unreachable'], error: error.message === 'blocked address' ? 'The website does not point to a public server' : error.message };
+  }
+};
+
 // liveLink: the published post. targetUrl / anchorText: what the buyer
 // ordered. domain: the ordered website. expectDofollow: the listing's promise.
 export const checkLink = async ({ liveLink, targetUrl, anchorText, domain, expectDofollow = true }) => {

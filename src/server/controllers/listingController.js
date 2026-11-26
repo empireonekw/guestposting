@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import csv from 'csv-parser';
 import Listing from '../models/Listing';
 import Order from '../models/Order';
-import User, { sellerStatusOf } from '../models/User';
+import User, { sellerStatusOf, vacationOf } from '../models/User';
 import logActivity from '../logger';
 import { json, readBody, serverError, queryParams, getPaging, pageInfo, escapeRegex } from '../http';
 import { str, url as urlField, num, oneOf, objectId, ValidationError } from '../validate';
@@ -581,16 +581,19 @@ export const updateListing = async (request, params, user) => {
 
 export const getListingById = async (request, params, user) => {
   try {
-    const listing = await findLiveListing(params.id).populate('seller', 'name email').lean();
+    const listing = await findLiveListing(params.id).populate('seller', 'name email role vacation').lean();
     if (!listing) return json({ message: 'Listing not found' }, 404);
     // The owner and admins see everything. Anyone else only sees a live
     // listing's public fields (no seller email, seller numbers, flags or notes).
     const isOwner = String(listing.seller?._id) === String(user?.id);
-    if (isOwner || user?.role === 'admin') return json(listing);
+    const vacation = vacationOf(listing.seller);
+    if (isOwner || user?.role === 'admin') {
+      return json({ ...listing, seller: listing.seller && { _id: listing.seller._id, name: listing.seller.name, email: listing.seller.email, vacation } });
+    }
     if (listing.status !== 'approved') return json({ message: 'Listing not found' }, 404);
     const keep = new Set(['_id', ...PUBLIC_FIELDS.split(' ').map((f) => f.split('.')[0])]);
     const shown = Object.fromEntries(Object.entries(listing).filter(([k]) => keep.has(k)));
-    shown.seller = listing.seller ? { _id: listing.seller._id, name: listing.seller.name } : null;
+    shown.seller = listing.seller ? { _id: listing.seller._id, name: listing.seller.name, vacation } : null;
     shown.metrics = { source: listing.metrics?.source, updatedAt: listing.metrics?.updatedAt };
     shown.verification = { verifiedAt: listing.verification?.verifiedAt };
     return json(shown);

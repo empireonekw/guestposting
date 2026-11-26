@@ -13,6 +13,8 @@ const couponRedemptionSchema = new mongoose.Schema(
     user: { type: ObjectId, ref: 'User', required: true },
     checkout: { type: String, required: true },
     orders: { type: [ObjectId], ref: 'Order', default: [] },
+    // A service or package order instead (Module 8).
+    serviceOrder: { type: ObjectId, ref: 'ServiceOrder' },
     subtotal: Number,
     discount: Number,
     status: { type: String, enum: ['active', 'released'], default: 'active' },

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  ArrowRight, Search, FileText, Rocket, BadgeCheck, Newspaper, Link2, Bitcoin, Star, TrendingUp, Zap, Megaphone, MapPin,
+  ArrowRight, Search, FileText, Rocket, BadgeCheck, Newspaper, Link2, Bitcoin, Star, TrendingUp, Zap, Megaphone, MapPin, Boxes,
 } from 'lucide-react';
 import HomeHero from './HomeHero';
 import CountryBrowser from './CountryBrowser';
@@ -40,7 +40,7 @@ const SectionHead = ({ eyebrow, title, text, action }) => (
   </div>
 );
 
-const HomePage = ({ taxonomy, counts, stats }) => {
+const HomePage = ({ taxonomy, counts, stats, services }) => {
   const nicheTotal = (n) => (counts.niches[n.slug] || 0) + n.children.reduce((s, c) => s + (counts.niches[c.slug] || 0), 0);
   const niches = POPULAR_NICHES.map((s) => taxonomy.niches.find((n) => n.slug === s)).filter(Boolean);
 
@@ -119,13 +119,14 @@ const HomePage = ({ taxonomy, counts, stats }) => {
 
       {/* Services */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHead eyebrow="Services" title="Everything for off-page SEO" />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <SectionHead eyebrow="Services" title="Everything for off-page SEO" action={<Link href="/services" className={buttonClass({ variant: 'secondary' })}>All services <ArrowRight size={16} /></Link>} />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
           {[
             { icon: FileText, title: 'Guest posts', text: 'A new article with your link on a relevant site.', href: '/sites' },
-            { icon: Link2, title: 'Link insertions', text: 'Your link added to an existing, already-ranking article.', href: '/sites/link-insertion' },
-            { icon: Megaphone, title: 'Press releases', text: 'Distribution to news sites.', soon: true },
-            { icon: MapPin, title: 'Local citations', text: 'Business listings by country.', soon: true },
+            { icon: Link2, title: 'Link insertions', text: 'Your link added to an article that is already live.', href: '/services/niche-edits' },
+            { icon: Boxes, title: 'Link packages', text: 'Choose a size and our team picks the sites.', href: '/packages' },
+            { icon: Megaphone, title: 'Press releases', text: 'Distribution to news sites.', ...(services?.kinds.press_release ? { href: '/services/press-releases' } : { soon: true }) },
+            { icon: MapPin, title: 'Local citations', text: 'Business listings by country.', ...(services?.kinds.citations ? { href: '/services/local-citations' } : { soon: true }) },
           ].map(({ icon: Icon, title, text, href, soon }) => {
             const body = (
               <>

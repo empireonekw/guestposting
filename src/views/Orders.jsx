@@ -132,6 +132,7 @@ const Orders = () => {
                       {o.late && <Badge tone="warning"><Clock size={11} /> Late</Badge>}
                       {o.yourTurn && <Badge tone="brand">Your turn</Badge>}
                       {o.kind === 'self' && <Badge tone="neutral">Own site</Badge>}
+                      {o.product === 'link_insertion' && <Badge>Link insertion</Badge>}
                     </div>
                     <p className="mt-1 text-[12px] text-ink-faint">
                       #{String(o._id).slice(-6).toUpperCase()} · {short(o.createdAt)}

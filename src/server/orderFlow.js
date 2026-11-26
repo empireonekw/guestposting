@@ -4,6 +4,7 @@ import { notify, addEvent, site } from './orderEvents';
 import { ValidationError, str, url as urlField, num, oneOf } from './validate';
 import { ownFile } from './files';
 import { cleanArticle, wordCount } from './articleHtml';
+import { refreshSellerSoon } from './reputation';
 import { releaseCouponIfVoid } from './buying';
 import { rateLimit, HOUR as RL_HOUR } from './rateLimit';
 import {
@@ -66,7 +67,22 @@ const needsDraft = (order) => (order.flowVersion || 2) < 3 && order.contentSourc
 // The brief: who writes the article, the article itself (pasted into the
 // editor, or a link), target URL, anchor text and instructions. Used by the
 // order form (all at once) and by the brief step of cart orders.
-export const readBrief = (body, { articleFile } = {}) => {
+export const readBrief = (body, { articleFile, product = 'guest_post', domain } = {}) => {
+  // Link insertion: no article. The publisher adds the link to an article
+  // that is already live; the buyer may name which one.
+  if (product === 'link_insertion') {
+    const insertPage = urlField(body.insertPage, 'insertPage', 'Article to add it to', { required: false });
+    if (insertPage && domain) {
+      const host = new URL(insertPage).hostname.replace(/^www\./, '').toLowerCase();
+      need(host === domain || host.endsWith(`.${domain}`), `That article must be on ${domain}.`, 'insertPage');
+    }
+    return {
+      targetUrl: urlField(body.targetUrl, 'targetUrl', 'Target URL'),
+      anchorText: str(body.anchorText, 'anchorText', 'Anchor text', { max: 200 }),
+      contentNotes: str(body.contentNotes, 'contentNotes', 'Instructions', { required: false, max: 5000 }),
+      insertPage,
+    };
+  }
   const contentSource = oneOf(body.contentSource, 'contentSource', 'Who writes the article', ['buyer', 'seller']);
   const brief = {
     contentSource,
@@ -95,7 +111,9 @@ export const applyBrief = (order, brief, now = new Date()) => {
   order.dueAt = addDays(now, Math.max(1, order.turnaroundDays || 3) + (brief.contentSource === 'seller' ? 2 : 0));
 };
 
-export const briefReadyText = (order) => (order.contentSource === 'seller'
+export const briefReadyText = (order) => (order.product === 'link_insertion'
+  ? `Add the link to ${order.insertPage ? `the article the buyer chose on ${site(order)}` : `a relevant article on ${site(order)}`} and paste its URL`
+  : order.contentSource === 'seller'
   ? `Write the article about the topic in the brief, publish it on ${site(order)} and paste the live link`
   : `The article is ready: publish it on ${site(order)} and paste the live link`);
 
@@ -173,6 +191,7 @@ export const completeOrder = async (order, { by, role, completedBy, note }) => {
   addEvent(order, { by, role, type: 'completed', note });
   await order.save(); // optimistic concurrency: a second, parallel completion fails here
   if (order.paymentStatus === 'paid' && order.sellerEarning > 0) await User.updateOne({ _id: idOf(order.seller) }, { $inc: { balance: order.sellerEarning } });
+  refreshSellerSoon(order.seller); // Module 7: rating, delivery record, badges
 };
 
 export const cancelOrder = async (order, { by, role, reason, refund = true }) => {
@@ -186,6 +205,7 @@ export const cancelOrder = async (order, { by, role, reason, refund = true }) =>
   await order.save();
   // Module 6: a checkout whose orders are all cancelled gives its coupon back.
   await releaseCouponIfVoid(order).catch((err) => console.error('Coupon release failed:', err.message));
+  refreshSellerSoon(order.seller);
 };
 
 const need = (cond, message, field) => {
@@ -224,7 +244,11 @@ export const runAction = async (order, user, role, body) => {
 
     // ---- Brief ----
     case 'brief': {
-      const brief = readBrief(body, { articleFile: await files(body.articleFileId, ['article']) });
+      const brief = readBrief(body, {
+        articleFile: await files(body.articleFileId, ['article']),
+        product: order.product,
+        domain: (order.site?.domain || '').toLowerCase(),
+      });
       applyBrief(order, brief, now);
       addEvent(order, { ...who, type: 'brief' });
       await order.save();
@@ -283,6 +307,11 @@ export const runAction = async (order, user, role, body) => {
       order.set('link.status', check.verdict);
       order.status = 'published';
       order.deliveredAt = now;
+      if (!again && !order.firstDeliveredAt) {
+        // Module 7: the on-time record is about the first delivery.
+        order.firstDeliveredAt = now;
+        order.onTime = !order.dueAt || now <= new Date(order.dueAt);
+      }
       order.reviewBy = addDays(now, LEGAL.autoApproveDays);
       addEvent(order, { ...who, type: again ? 'redelivered' : 'published', note: liveLink });
       await order.save();
@@ -291,14 +320,14 @@ export const runAction = async (order, user, role, body) => {
         : check.verdict === 'warning'
           ? ` Our automatic check found your link, with a note: ${problemText(check.problems)}.`
           : ' We couldn\u2019t open the page automatically, so please check it yourself.';
-      await notify(order, ['buyer'], `Your post on ${site(order)} is live: ${liveLink}.${checkNote} Approve it within ${LEGAL.autoApproveDays} days, or it is approved automatically.`, { from: user.id, emailSubject: `Your guest post is live: ${site(order)}` });
+      await notify(order, ['buyer'], `Your ${order.product === 'link_insertion' ? 'link' : 'post'} on ${site(order)} is live: ${liveLink}.${checkNote} Approve it within ${LEGAL.autoApproveDays} days, or it is approved automatically.`, { from: user.id, emailSubject: `Your ${order.product === 'link_insertion' ? 'link' : 'guest post'} is live: ${site(order)}` });
       if (check.verdict === 'ok') return 'Live link sent. We checked it: the link is there as ordered.';
       if (check.verdict === 'warning') return `Live link sent. Note from our check: ${problemText(check.problems)}.`;
       return 'Live link sent. We couldn\u2019t open the page automatically, so the buyer will check it by hand.';
     }
     case 'approve': {
       await completeOrder(order, { ...who, completedBy: 'buyer' });
-      await notify(order, ['seller'], `The buyer approved your post on ${site(order)}. The order is complete.`, { from: user.id });
+      await notify(order, ['seller'], `The buyer approved your ${order.product === 'link_insertion' ? 'link' : 'post'} on ${site(order)}. The order is complete.`, { from: user.id });
       return 'Order completed. Thank you! You can leave a review below.';
     }
     case 'request_fix': {

@@ -3,6 +3,7 @@ import Order from '../models/Order';
 import User from '../models/User';
 import { json, serverError, queryParams } from '../http';
 import { STALE_AFTER_DAYS } from '../metrics';
+import { serviceAttention } from './serviceController';
 
 const DAY = 86400000;
 const PERIODS = [7, 30, 90];
@@ -25,9 +26,10 @@ const sumOrders = async (match, from, to) => {
 };
 
 // Order value per day for [from, to), one entry per day (zeros included).
-const dailyOrderValue = async (from, to) => {
+// `match` narrows it, e.g. to one seller.
+export const dailyOrderValue = async (from, to, match = {}) => {
   const rows = await Order.aggregate([
-    { $match: { status: { $ne: 'cancelled' }, kind: { $ne: 'self' }, createdAt: { $gte: from, $lt: to } } },
+    { $match: { ...match, status: { $ne: 'cancelled' }, kind: { $ne: 'self' }, createdAt: { $gte: from, $lt: to } } },
     { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, value: { $sum: '$price' }, n: { $sum: 1 } } },
   ]);
   const byDay = new Map(rows.map((r) => [r._id, r]));
@@ -56,7 +58,7 @@ export const getOverview = async (request) => {
       completedNow, completedPrev, ordersNow, ordersPrev,
       signupsNow, signupsPrev, sellersNow, sellersPrev, listingsNow, listingsPrev,
       statusRows, roleRows, pending, flagged, unchecked, stale, verified,
-      seriesNow, seriesPrev, recentOrders, recentPending,
+      seriesNow, seriesPrev, recentOrders, recentPending, services,
     ] = await Promise.all([
       sumOrders({ status: 'completed' }, start, end),
       sumOrders({ status: 'completed' }, prevStart, start),
@@ -79,6 +81,7 @@ export const getOverview = async (request) => {
       dailyOrderValue(prevStart, start),
       Order.find({ kind: { $ne: 'self' } }).sort({ createdAt: -1 }).limit(6).populate('buyer', 'name').populate('listing', 'domain url').lean(),
       Listing.find({ ...live, status: 'pending' }).sort({ createdAt: -1 }).limit(6).populate('seller', 'name').select('domain url price createdAt seller').lean(),
+      serviceAttention(),
     ]);
 
     const byStatus = Object.fromEntries(statusRows.map((r) => [r._id, r.n]));
@@ -107,7 +110,7 @@ export const getOverview = async (request) => {
         admins: byRole.admin || 0,
         verified,
       },
-      attention: { pending, flagged, unchecked, stale },
+      attention: { pending, flagged, unchecked, stale, newServices: services.fresh, lateServices: services.late },
       series: seriesNow.map((p, i) => ({ ...p, previous: seriesPrev[i]?.value || 0 })),
       recentOrders: recentOrders.map((o) => ({
         _id: o._id, price: o.price, status: o.status, createdAt: o.createdAt,

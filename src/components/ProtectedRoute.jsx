@@ -11,6 +11,8 @@ const allowedRolesFor = (pathname) => {
     pathname === '/my-listings' ||
     pathname === '/orders/own/new' ||
     pathname === '/sheets' ||
+    pathname === '/dashboard' ||
+    pathname === '/reviews' ||
     pathname.startsWith('/edit-listing/')
   ) return ['seller', 'admin'];
   return [];

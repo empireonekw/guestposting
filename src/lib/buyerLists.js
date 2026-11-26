@@ -49,12 +49,13 @@ const withItem = (list, id, on) => {
 const errorText = (err, fallback) => err.response?.data?.message || fallback;
 
 // Adds or removes one site. Throws a readable message if the server refuses.
-export const setInList = async (list, id, on) => {
+// `extra`: e.g. { product: 'link_insertion' } for the cart.
+export const setInList = async (list, id, on, extra = {}) => {
   const before = state[list].has(id);
   withItem(list, id, on);
   try {
     if (on) {
-      const { data } = await api.post(`/${list}`, { listingId: id });
+      const { data } = await api.post(`/${list}`, { listingId: id, ...extra });
       if (data.skipped?.length && !data.added?.includes(id)) {
         withItem(list, id, before);
         throw new Error(data.skipped[0].message);

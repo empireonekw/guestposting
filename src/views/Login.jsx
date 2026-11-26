@@ -27,7 +27,7 @@ const Login = () => {
       localStorage.setItem('userInfo', JSON.stringify(data));
       // Return to the page that sent the user here (only paths on this site).
       const next = new URLSearchParams(window.location.search).get('next');
-      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/sites');
+      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : data.role === 'seller' ? '/dashboard' : '/sites');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
       setLoading(false);

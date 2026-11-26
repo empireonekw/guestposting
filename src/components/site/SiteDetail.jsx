@@ -12,6 +12,7 @@ import TrafficChart from './TrafficChart';
 import { compact, money } from '@/lib/format';
 import { LINK_TYPES, LINK_VALIDITY, RESTRICTED_TOPICS, labelOf } from '@/data/listingOptions';
 import BRAND from '@/data/brand';
+import SellerBadges, { AwayNotice } from '@/components/seller/SellerBadges';
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null);
 
@@ -32,7 +33,7 @@ const Row = ({ icon: Icon, label, children }) => (
   </div>
 );
 
-const SiteDetail = ({ listing, others = [], taxonomy, rating }) => {
+const SiteDetail = ({ listing, others = [], taxonomy }) => {
   const nicheMap = new Map(taxonomy.niches.flatMap((n) => [[n.slug, n], ...n.children.map((c) => [c.slug, c])]));
   const countryName = (code) => taxonomy.countries.find((c) => c.code === code)?.name || code?.toUpperCase();
   const language = taxonomy.languages.find((l) => l.code === listing.language)?.name;
@@ -183,12 +184,22 @@ const SiteDetail = ({ listing, others = [], taxonomy, rating }) => {
           <div className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-pop)]">
             <p className="text-[13px] font-medium text-ink-soft">Guest post</p>
             <p className="text-3xl font-bold tabular-nums text-ink">{money(listing.price)}</p>
-            {listing.linkInsertionPrice > 0 && <p className="mt-0.5 text-[13px] text-ink-soft">Link insertion {money(listing.linkInsertionPrice)}</p>}
+            <AwayNotice vacation={listing.seller?.vacation} className="mt-4" />
             <BuyButton listing={listing} size="lg" className="mt-4 w-full" label="Order guest post" />
             <div className="mt-2 grid grid-cols-[1fr_auto] gap-2">
               <CartButton listing={listing} size="md" withLabel className="w-full" />
               <SaveButton listing={listing} withLabel />
             </div>
+            {listing.linkInsertionPrice > 0 && (
+              <div className="mt-3 rounded-xl border border-line p-3.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-[13px] font-medium text-ink">Link insertion</p>
+                  <p className="text-lg font-bold tabular-nums text-ink">{money(listing.linkInsertionPrice)}</p>
+                </div>
+                <p className="mt-0.5 text-[12px] text-ink-soft">Your link added to an article already live on {listing.domain}. No article needed.</p>
+                <BuyButton listing={listing} product="link_insertion" variant="secondary" className="mt-3 w-full" size="md" label="Order link insertion" />
+              </div>
+            )}
             <MessageSellerButton listing={listing} className="mt-2 w-full" />
             <div className="mt-3 flex justify-center"><CompareToggle listing={listing} /></div>
             <dl className="mt-4 divide-y divide-line border-t border-line">
@@ -204,8 +215,9 @@ const SiteDetail = ({ listing, others = [], taxonomy, rating }) => {
               <Link href={`/seller/${listing.seller?._id}`} className="mt-1 block font-semibold text-ink hover:text-brand-700">{listing.seller?.name || 'Publisher'}</Link>
               <p className="mt-0.5 flex items-center gap-1 text-[13px] text-ink-soft">
                 <Star size={13} className="fill-amber-400 text-amber-400" />
-                {rating.count ? `${rating.avg.toFixed(1)} from ${rating.count} review${rating.count === 1 ? '' : 's'}` : 'No reviews yet'}
+                {listing.seller?.reviews ? `${listing.seller.rating.toFixed(1)} from ${listing.seller.reviews} review${listing.seller.reviews === 1 ? '' : 's'}` : 'No reviews yet'}
               </p>
+              <SellerBadges badges={listing.seller?.badges} className="mt-2" />
             </div>
             {!listing.isVerified && (
               <p className="mt-3 flex items-start gap-1.5 text-[12px] text-ink-faint"><ShieldAlert size={13} className="mt-0.5 shrink-0" /> The seller has not verified ownership of this domain yet.</p>

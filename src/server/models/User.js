@@ -47,6 +47,33 @@ const userSchema = new mongoose.Schema(
     },
     sellerStatusReason: { type: String, maxlength: 500 },
     
+    // --- SELLER REPUTATION (Module 7, server/reputation.js) ---
+    // Worked out from orders, link checks, reviews and messages; never typed.
+    sellerStats: {
+      rating: Number, // average of visible reviews, 1 decimal
+      reviews: Number,
+      completed: Number,
+      buyers: Number, // different buyers with a completed order
+      deliveries: Number, // in the last STATS_WINDOW_DAYS
+      onTimePct: Number,
+      deliveryDays: Number,
+      cancelPct: Number,
+      responses: Number,
+      responseHours: Number,
+      linksTracked: Number,
+      linksLivePct: Number,
+      badges: { type: [String], default: undefined },
+      updatedAt: Date,
+    },
+    // Vacation mode: the seller's sites can't be ordered until `until` (or
+    // until they switch it off). See vacationOf().
+    vacation: {
+      on: { type: Boolean, default: false },
+      until: Date,
+      message: { type: String, maxlength: 200 },
+      startedAt: Date,
+    },
+
     // --- PASSWORD RECOVERY FIELDS ---
     // HMAC of the 6-digit code, never the code itself, and never sent to clients.
     resetPasswordOtp: { 
@@ -85,5 +112,13 @@ userSchema.index({ role: 1, sellerStatus: 1 });
 
 // A seller's effective status (older sellers have none and are approved).
 export const sellerStatusOf = (user) => (user?.role === 'seller' ? user.sellerStatus || 'approved' : null);
+
+// { until, message } while a seller is away, otherwise null. A return date
+// that has passed ends it by itself.
+export const vacationOf = (user, now = new Date()) => {
+  const v = user?.vacation;
+  if (!v?.on || (v.until && new Date(v.until) <= now)) return null;
+  return { until: v.until || null, message: v.message || '' };
+};
 
 export default defineModel('User', userSchema);

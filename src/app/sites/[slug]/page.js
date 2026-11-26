@@ -4,9 +4,9 @@ import SiteDetail from '@/components/site/SiteDetail';
 import { SITE_LIST_BY_SLUG } from '@/data/siteLists';
 import connectDB from '@/server/db';
 import Listing from '@/server/models/Listing';
-import Review from '@/server/models/Review';
+import { SELLER_FIELDS } from '@/server/reputation';
 import { getTaxonomy } from '@/server/taxonomy';
-import { PUBLIC_FIELDS, toPlain, hiddenSellerIds } from '@/server/listingSearch';
+import { PUBLIC_FIELDS, toPlain, hiddenSellerIds, withPublicSellers } from '@/server/listingSearch';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,16 +25,14 @@ const loadSite = async (domain) => {
     ...(suspended.length ? { seller: { $nin: suspended } } : {}),
   })
     .select(PUBLIC_FIELDS)
-    .populate('seller', 'name')
+    .populate('seller', SELLER_FIELDS)
     .sort({ isVerified: -1, price: 1 })
     .lean();
   if (!rows.length) return null;
-  const [main, ...others] = toPlain(rows);
-  const stats = await Review.aggregate([
-    { $match: { seller: rows[0].seller._id } },
-    { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },
-  ]);
-  return { main, others, rating: { avg: stats[0]?.avg || 0, count: stats[0]?.count || 0 } };
+  // A publisher who is away goes after the ones who can take the order.
+  const shown = toPlain(await withPublicSellers(rows)).sort((a, b) => Number(!!a.seller?.vacation) - Number(!!b.seller?.vacation));
+  const [main, ...others] = shown;
+  return { main, others };
 };
 
 export async function generateMetadata({ params }) {
@@ -60,7 +58,7 @@ export default async function Page({ params, searchParams }) {
   if (isDomain(slug)) {
     const [site, taxonomy] = await Promise.all([loadSite(slug), getTaxonomy()]);
     if (!site) notFound();
-    return <SiteDetail listing={site.main} others={site.others} rating={site.rating} taxonomy={taxonomy} />;
+    return <SiteDetail listing={site.main} others={site.others} taxonomy={taxonomy} />;
   }
 
   const list = SITE_LIST_BY_SLUG[slug];

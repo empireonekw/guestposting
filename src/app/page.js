@@ -4,6 +4,7 @@ import SiteFooter from '@/components/site/SiteFooter';
 import connectDB from '@/server/db';
 import Listing from '@/server/models/Listing';
 import { getTaxonomy } from '@/server/taxonomy';
+import { getServiceMenu } from '@/server/services';
 import { countByNicheAndCountry } from '@/server/listingSearch';
 
 export const dynamic = 'force-dynamic';
@@ -29,13 +30,13 @@ const loadCounts = async () => {
 };
 
 export default async function Page() {
-  const [taxonomy, { counts, sites }] = await Promise.all([getTaxonomy(), loadCounts()]);
+  const [taxonomy, { counts, sites }, services] = await Promise.all([getTaxonomy(), loadCounts(), getServiceMenu()]);
   const stats = { sites, countries: taxonomy.countries.length, niches: taxonomy.niches.length };
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <SiteHeader taxonomy={taxonomy} />
+      <SiteHeader taxonomy={taxonomy} services={services} />
       <main className="flex-1">
-        <HomePage taxonomy={taxonomy} counts={counts} stats={stats} />
+        <HomePage taxonomy={taxonomy} counts={counts} stats={stats} services={services} />
       </main>
       <SiteFooter taxonomy={taxonomy} />
     </div>

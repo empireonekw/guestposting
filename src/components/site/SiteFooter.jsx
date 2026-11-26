@@ -56,6 +56,8 @@ const SiteFooter = ({ taxonomy }) => {
           </Column>
 
           <Column title={BRAND.name}>
+            <li><Link href="/services" className="hover:text-white">Services</Link></li>
+            <li><Link href="/packages" className="hover:text-white">Link packages</Link></li>
             <li><Link href="/register" className="hover:text-white">Sell guest posts</Link></li>
             <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
             <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>

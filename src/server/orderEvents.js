@@ -12,7 +12,7 @@ const idOf = (x) => String(x?._id || x || '');
 const orderLink = (order) => `/orders/${order._id}`;
 export const site = (order) => order.site?.domain || 'your order';
 
-const activeAdmins = () => User.find({ role: 'admin', isSuspended: { $ne: true } }).select('name email');
+export const activeAdmins = () => User.find({ role: 'admin', isSuspended: { $ne: true } }).select('name email');
 
 // Sends an in-app notification and an email to `to` (buyer, seller, admins).
 export const notify = async (order, to, message, { emailSubject, from } = {}) => {
@@ -21,6 +21,11 @@ export const notify = async (order, to, message, { emailSubject, from } = {}) =>
   if (to.includes('buyer')) people.push(await load(order.buyer));
   if (to.includes('seller')) people.push(await load(order.seller));
   if (to.includes('admins')) people.push(...(await activeAdmins()));
+  await sendUpdate(people, { message, link: orderLink(order), subject: emailSubject || `Order update: ${site(order)}`, from });
+};
+
+// The notification and email themselves, for any kind of order.
+export const sendUpdate = async (people, { message, link, subject, from }) => {
   const recipients = people.filter(Boolean).filter((p, i, all) => all.findIndex((q) => idOf(q) === idOf(p)) === i);
   if (!recipients.length) return;
 
@@ -29,7 +34,7 @@ export const notify = async (order, to, message, { emailSubject, from } = {}) =>
     sender: from || undefined,
     type: 'order_update',
     message: message.slice(0, 500),
-    link: orderLink(order),
+    link,
   })));
 
   const base = (process.env.FRONTEND_URL || '').replace(/\/$/, '');
@@ -37,11 +42,11 @@ export const notify = async (order, to, message, { emailSubject, from } = {}) =>
     if (!p.email) return;
     sendEmailInBackground({
       email: p.email,
-      subject: emailSubject || `Order update: ${site(order)}`,
+      subject,
       html: `<div style="font-family:sans-serif;max-width:560px">
         <p>Hi ${escapeHtml(p.name || '')},</p>
         <p>${escapeHtml(message)}</p>
-        <p><a href="${escapeHtml(base)}${orderLink(order)}" style="display:inline-block;background:#5A3B8C;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Open the order</a></p>
+        <p><a href="${escapeHtml(base)}${link}" style="display:inline-block;background:#5A3B8C;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Open the order</a></p>
         <p style="color:#858099;font-size:13px">${escapeHtml(BRAND.name)}</p>
       </div>`,
     }, 'Order email');

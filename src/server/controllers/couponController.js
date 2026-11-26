@@ -160,6 +160,7 @@ export const getRedemptions = async (request, params) => {
       CouponRedemption.find(query)
         .populate('user', 'name email')
         .populate('orders', 'site.domain status price discount')
+        .populate('serviceOrder', 'name status')
         .sort({ createdAt: -1 })
         .skip(paging.skip)
         .limit(paging.limit)

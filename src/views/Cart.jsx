@@ -29,13 +29,13 @@ const Done = ({ result }) => (
         {result.orders.length} order{result.orders.length === 1 ? '' : 's'} placed
       </h1>
       <p className="mt-1 text-[14px] text-ink-soft">
-        After checkout, open each order and paste the article (or the topic), target URL and anchor text. The publisher then publishes it.
+        Open each order and send its details: the article (or the topic), target URL and anchor text. Link insertions only need the target URL and anchor text.
       </p>
       <ul className="mt-5 divide-y divide-line rounded-xl border border-line">
         {result.orders.map((o) => (
           <li key={o._id}>
             <Link href={`/orders/${o._id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas">
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{o.site?.domain}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{o.site?.domain}{o.product === 'link_insertion' && <span className="ml-2 text-[12px] font-normal text-ink-faint">Link insertion</span>}</span>
               <span className="text-right text-[14px] tabular-nums">
                 {o.discount > 0 && <span className="mr-2 text-[12px] text-ink-faint line-through">{money(o.price)}</span>}
                 <span className="font-semibold text-ink">{money(o.price - (o.discount || 0))}</span>
@@ -89,7 +89,7 @@ const Cart = () => {
     [available, selected],
   );
   const chosenIds = chosen.map((i) => i.listingId);
-  const subtotal = chosen.reduce((sum, i) => sum + (i.listing.price || 0), 0);
+  const subtotal = chosen.reduce((sum, i) => sum + (i.price || 0), 0);
   const discount = coupon ? coupon.discount : 0;
 
   // A different selection changes what the coupon takes off; check it again.
@@ -113,6 +113,20 @@ const Cart = () => {
       await setInList('cart', id, false);
       setData((d) => ({ ...d, items: d.items.filter((i) => i.listingId !== id), total: d.total - 1 }));
       setCoupon(null);
+    } catch (e) {
+      window.alert(e.message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  // Guest post or link insertion for one site in the cart.
+  const changeProduct = async (id, product) => {
+    setBusy(id);
+    try {
+      await setInList('cart', id, true, { product });
+      setCoupon(null);
+      await load();
     } catch (e) {
       window.alert(e.message);
     } finally {
@@ -154,7 +168,7 @@ const Cart = () => {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Cart</h1>
-          <p className="mt-1 text-[14px] text-ink-soft">Order several guest posts at once. Each site becomes its own order with its own publisher.</p>
+          <p className="mt-1 text-[14px] text-ink-soft">Order several guest posts and link insertions at once. Each site becomes its own order with its own publisher.</p>
         </div>
         <Button href="/sites" variant="secondary">Find more sites</Button>
       </div>
@@ -185,7 +199,7 @@ const Cart = () => {
               </div>
             )}
             <ul className="divide-y divide-line">
-              {available.map(({ listingId, listing }) => {
+              {available.map(({ listingId, listing, product, price }) => {
                 const on = !selected || selected.has(listingId);
                 return (
                   <li key={listingId} className={`flex gap-3 px-4 py-4 sm:px-6 ${on ? '' : 'bg-canvas/60'}`}>
@@ -205,6 +219,18 @@ const Cart = () => {
                         <Metric label="Turnaround" value={`${listing.turnaroundDays ?? 3}d`} />
                         <span className="text-[12px] text-ink-faint">by {listing.seller?.name || 'Publisher'}</span>
                       </div>
+                      {(listing.linkInsertionPrice > 0 || product === 'link_insertion') && (
+                        <select
+                          value={product}
+                          disabled={busy === listingId}
+                          onChange={(e) => changeProduct(listingId, e.target.value)}
+                          aria-label={`What to order on ${listing.domain}`}
+                          className="mt-2 h-8 cursor-pointer rounded-lg border border-line bg-white px-2 text-[13px] text-ink outline-none focus:border-brand-500"
+                        >
+                          <option value="guest_post">Guest post · {money(listing.price)}</option>
+                          <option value="link_insertion">Link insertion · {money(listing.linkInsertionPrice)}</option>
+                        </select>
+                      )}
                       <div className="mt-2 flex flex-wrap items-center gap-3">
                         <button type="button" disabled={busy === listingId} onClick={() => remove(listingId, { save: true })} className="inline-flex items-center gap-1 text-[12px] font-medium text-ink-soft hover:text-brand-700 disabled:opacity-50">
                           <Heart size={12} /> Save for later
@@ -215,7 +241,7 @@ const Cart = () => {
                         <CompareToggle listing={listing} />
                       </div>
                     </div>
-                    <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{money(listing.price)}</span>
+                    <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{money(price)}</span>
                   </li>
                 );
               })}
@@ -223,13 +249,16 @@ const Cart = () => {
             {unavailable.length > 0 && (
               <div className="border-t border-line bg-canvas px-4 py-3 sm:px-6">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[13px] font-semibold text-ink-soft">No longer available ({unavailable.length})</p>
+                  <p className="text-[13px] font-semibold text-ink-soft">Can{'\u2019'}t be ordered right now ({unavailable.length})</p>
                   <Button size="sm" variant="ghost" onClick={clearUnavailable}>Remove all</Button>
                 </div>
                 <ul className="mt-1 space-y-1">
                   {unavailable.map((i) => (
                     <li key={i.listingId} className="flex items-center justify-between gap-2 text-[13px] text-ink-faint">
-                      <span className="truncate line-through">{i.listing?.domain || 'Removed website'}</span>
+                      <span className="truncate">
+                        <span className={i.away ? '' : 'line-through'}>{i.listing?.domain || 'Removed website'}</span>
+                        {i.away && <span className="ml-1.5 text-amber-800">{i.away}</span>}
+                      </span>
                       <button type="button" onClick={() => remove(i.listingId)} aria-label="Remove" className="rounded p-1 hover:bg-white hover:text-danger"><Trash2 size={13} /></button>
                     </li>
                   ))}
@@ -254,7 +283,7 @@ const Cart = () => {
               </Button>
               {checkoutError && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-800">{checkoutError}</p>}
               <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">
-                Next you send each order its article and link details. To order one site with everything in one step, use its Buy button. By placing these orders you agree to our{' '}
+                Next you send each order its details. To order one site with everything in one step, use its Buy button. By placing these orders you agree to our{' '}
                 <Link href="/terms" target="_blank" className="font-medium text-brand-700 hover:underline">Terms</Link> and{' '}
                 <Link href="/refund-policy" target="_blank" className="font-medium text-brand-700 hover:underline">Refund Policy</Link>.
               </p>

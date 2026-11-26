@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { STATUS_LABEL } from '@/data/orderStatus';
 import {
-  ArrowUpRight, Calendar, Info, Clock, AlertTriangle, ClipboardCheck, CalendarClock, ChevronRight, ShoppingBag,
+  ArrowUpRight, Calendar, Info, Clock, AlertTriangle, ClipboardCheck, CalendarClock, ChevronRight, ShoppingBag, PackageCheck,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { money } from '@/lib/format';
@@ -171,6 +171,8 @@ const AdminOverview = () => {
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             <section className="rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
               <h2 className="px-3 pb-2 pt-2 text-lg font-semibold text-ink">Needs attention</h2>
+              {a.newServices > 0 && <AttentionRow icon={PackageCheck} label="New package and service orders" count={a.newServices} href="/admin/service-orders?status=new" tone="bg-amber-50 text-amber-700" />}
+              {a.lateServices > 0 && <AttentionRow icon={PackageCheck} label="Late package and service orders" count={a.lateServices} href="/admin/service-orders?status=late" tone="bg-red-50 text-red-700" />}
               <AttentionRow icon={Clock} label="Sites waiting for review" count={a.pending} href="/admin/listings" tone="bg-amber-50 text-amber-700" />
               <AttentionRow icon={ClipboardCheck} label="Live sites with unchecked metrics" count={a.unchecked} href="/admin/metrics?view=seller" tone="bg-brand-50 text-brand-700" />
               <AttentionRow icon={AlertTriangle} label="Flagged sites" count={a.flagged} href="/admin/metrics" tone="bg-red-50 text-red-700" />

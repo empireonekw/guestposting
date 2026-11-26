@@ -15,6 +15,7 @@ import Flag from '@/components/ui/Flag';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import BuyButton from './BuyButton';
+import SellerBadges, { AwayMark } from '@/components/seller/SellerBadges';
 import { SaveButton, CartButton, CompareToggle } from '@/components/buying/ListButtons';
 import CompareBar from '@/components/buying/CompareBar';
 import SaveSearchButton from '@/components/buying/SaveSearchButton';
@@ -174,6 +175,13 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => setSearch(params.q || ''), [params.q]);
+
+  // On the link-insertion list (or with that filter on), Buy and the cart
+  // order a link insertion, and its price comes first.
+  const insertion = { ...params, ...fixed }.linkInsertion === 'yes';
+  const product = insertion ? 'link_insertion' : 'guest_post';
+  const mainPrice = (l) => money(insertion ? l.linkInsertionPrice : l.price);
+  const otherPrice = (l) => (insertion ? `Guest post ${money(l.price)}` : l.linkInsertionPrice > 0 ? `Insertion ${money(l.linkInsertionPrice)}` : '');
 
   const niches = useMemo(() => {
     const map = new Map();
@@ -479,7 +487,9 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                           {l.googleNews && <Badge tone="brand">Google News</Badge>}
                           {l.linkType === 'nofollow' && <Badge>Nofollow</Badge>}
                           {l.markedSponsored && <Badge>Sponsored tag</Badge>}
+                          <AwayMark vacation={l.seller?.vacation} />
                         </div>
+                        <SellerBadges badges={l.seller?.badges} compact className="mt-1" />
                         <CompareToggle listing={l} className="mt-1.5" />
                       </td>
                       <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{l.authorityScore || '–'}</td>
@@ -498,14 +508,14 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                         <span className="font-semibold tabular-nums">{compact(l.semrushTraffic)}</span>
                       </td>
                       <td className="px-3 py-3.5 text-right">
-                        <span className="font-bold tabular-nums text-ink">{money(l.price)}</span>
-                        {l.linkInsertionPrice > 0 && <span className="block text-[11px] text-ink-faint">Insertion {money(l.linkInsertionPrice)}</span>}
+                        <span className="font-bold tabular-nums text-ink">{mainPrice(l)}</span>
+                        {otherPrice(l) && <span className="block text-[11px] text-ink-faint">{otherPrice(l)}</span>}
                       </td>
                       <td className="px-4 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <SaveButton listing={l} />
-                          <CartButton listing={l} />
-                          <BuyButton listing={l} />
+                          <CartButton listing={l} product={product} />
+                          <BuyButton listing={l} product={product} />
                         </div>
                       </td>
                     </tr>
@@ -528,11 +538,12 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                         {l.isVerified && <BadgeCheck size={15} className="shrink-0 text-brand-600" aria-label="Verified" />}
                       </Link>
                       <div className="mt-1.5"><NicheList slugs={l.niches} niches={niches} max={2} /></div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1"><SellerBadges badges={l.seller?.badges} compact /><AwayMark vacation={l.seller?.vacation} /></div>
                       <CompareToggle listing={l} className="mt-2" />
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="font-bold tabular-nums text-ink">{money(l.price)}</p>
-                      {l.linkInsertionPrice > 0 && <p className="text-[11px] text-ink-faint">Insertion {money(l.linkInsertionPrice)}</p>}
+                      <p className="font-bold tabular-nums text-ink">{mainPrice(l)}</p>
+                      {otherPrice(l) && <p className="text-[11px] text-ink-faint">{otherPrice(l)}</p>}
                     </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-4 gap-2 rounded-lg bg-canvas p-2.5 text-center">
@@ -553,8 +564,8 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <SaveButton listing={l} />
-                      <CartButton listing={l} />
-                      <BuyButton listing={l} />
+                      <CartButton listing={l} product={product} />
+                      <BuyButton listing={l} product={product} />
                     </div>
                   </div>
                 </li>

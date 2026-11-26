@@ -15,6 +15,7 @@ import OrderDispute from '@/components/order/OrderDispute';
 import OrderChat from '@/components/order/OrderChat';
 import LinkCard from '@/components/order/LinkCard';
 import ArticleView from '@/components/order/ArticleView';
+import ReviewCard from '@/components/seller/ReviewCard';
 import { FileLink } from '@/components/order/OrderFiles';
 import { STATUS_LABEL, STATUS_TONE, WAITING_ON } from '@/data/orderStatus';
 import { money } from '@/lib/format';
@@ -176,6 +177,7 @@ const OrderDetails = () => {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold tracking-tight text-ink sm:text-2xl">{domain}</h1>
+              {order.product === 'link_insertion' && <Badge>Link insertion</Badge>}
               {own ? <Badge tone="brand">Your own site</Badge> : <Badge tone={STATUS_TONE[order.status]}>{STATUS_LABEL[order.status] || order.status}</Badge>}
               {order.late && <Badge tone="warning"><Clock size={11} /> Late</Badge>}
               {yourTurn && <Badge tone="brand">Your turn</Badge>}
@@ -222,6 +224,7 @@ const OrderDetails = () => {
                   <ArticleView html={order.articleHtml} words={order.articleWords} domain={domain} />
                 </Row>
               )}
+              {order.insertPage && <Row label="Add the link to"><ExtLink href={order.insertPage} /></Row>}
               {order.targetUrl && <Row label="Target URL"><ExtLink href={order.targetUrl} /></Row>}
               {order.anchorText && <Row label="Anchor text">{order.anchorText}</Row>}
               {(order.articleLink || order.articleFile?.fileId) && (
@@ -243,13 +246,20 @@ const OrderDetails = () => {
                   </div>
                 </Row>
               )}
+              {order.serviceOrder && user.role === 'admin' && <Row label="Part of"><Link href={`/service-orders/${order.serviceOrder}`} className="font-medium text-brand-700 hover:underline">Package order #{String(order.serviceOrder).slice(-6).toUpperCase()}</Link></Row>}
               {order.liveLink && <Row label="Live post"><ExtLink href={order.liveLink} /></Row>}
               {order.refundAmount > 0 && <Row label="Refunded">{money(order.refundAmount)}</Row>}
             </dl>
           </section>
 
           {role === 'buyer' && order.status === 'completed' && !order.reviewed && (
-            <ReviewBox orderId={order._id} onDone={() => { setOrder((o) => ({ ...o, reviewed: true })); notify('success', 'Thanks for your review.'); }} />
+            <ReviewBox orderId={order._id} onDone={() => { load(); notify('success', 'Thanks for your review.'); }} />
+          )}
+          {order.review && role !== 'admin' && (
+            <section>
+              <h2 className="mb-2 text-[15px] font-semibold text-ink">Review</h2>
+              <ReviewCard review={order.review} role={role} onChange={(review) => setOrder((o) => ({ ...o, review }))} />
+            </section>
           )}
 
           {/* Timeline */}

@@ -18,6 +18,11 @@ import './models/SavedItem';
 import './models/Coupon';
 import './models/CouponRedemption';
 import './models/SavedSearch';
+import './models/LinkCheck';
+import './models/BadgeRule';
+import './models/Service';
+import './models/Partner';
+import './models/ServiceOrder';
 
 // One connection per mongoose copy, shared across route handlers and
 // surviving dev hot reloads. The cache lives on the mongoose object, not on

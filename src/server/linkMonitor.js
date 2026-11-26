@@ -2,6 +2,7 @@ import LinkCheck from './models/LinkCheck';
 import { checkLink } from './linkCheck';
 import { notify, addEvent, site } from './orderEvents';
 import { ValidationError } from './validate';
+import { refreshSellerSoon } from './reputation';
 import LEGAL from '@/data/legal';
 import { VALIDITY_MONTHS, OPEN_CASE, LINK_PROBLEM_TEXT } from '@/data/orderStatus';
 
@@ -83,6 +84,7 @@ const openCase = async (order, { openedBy, reason, by, role }) => {
   order.set('link.nextCheckAt', addDays(now, RETRY_DAYS));
   addEvent(order, { by, role, type: 'link_lost', note: reason });
   await order.save();
+  refreshSellerSoon(order.seller);
   await notify(order, ['seller'],
     `The link on ${site(order)} needs fixing: ${reason}. Please restore it within ${LEGAL.linkFixDays} days, then press “I’ve fixed it” on the order.`,
     { emailSubject: `Action needed: link problem on ${site(order)}` });
@@ -99,6 +101,7 @@ const closeAsFixed = async (order, { by, role }) => {
   order.set('link.nextCheckAt', addDays(now, CHECK_EVERY_DAYS));
   addEvent(order, { by, role, type: 'link_fixed' });
   await order.save();
+  refreshSellerSoon(order.seller);
   await notify(order, ['buyer', 'seller'], `The link on ${site(order)} is live again. The lost-link case is closed.`);
 };
 
@@ -220,6 +223,7 @@ export const resolveCase = async (order, { outcome, amount, note, by }) => {
   }
   addEvent(order, { by, role: 'admin', type: 'link_resolved', note: `${outcome}: ${note}` });
   await order.save();
+  refreshSellerSoon(order.seller);
   await notify(order, ['buyer', 'seller'], outcome === 'closed'
     ? `Our team closed the link case on ${site(order)}: ${note}`
     : `The lost link on ${site(order)} was settled with ${text}. ${note}`, { from: by });

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import SellerBadges, { AwayMark } from '@/components/seller/SellerBadges';
 import { useRouter } from 'next/navigation';
 import { X, BadgeCheck, Check, Minus, Star, GitCompareArrows } from 'lucide-react';
 import useCompare, { compareHref, setCompare, MAX_COMPARE } from '@/lib/compare';
@@ -65,6 +66,8 @@ const rows = (taxonomy) => {
             <Star size={11} className="fill-amber-400 text-amber-400" />
             {l.rating?.count ? `${l.rating.avg.toFixed(1)} (${l.rating.count})` : 'No reviews'}
           </span>
+          <SellerBadges badges={l.seller?.badges} compact className="mt-1" />
+          <AwayMark vacation={l.seller?.vacation} className="mt-1" />
         </span>
       ),
     },

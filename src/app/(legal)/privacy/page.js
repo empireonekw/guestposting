@@ -45,6 +45,7 @@ const sections = [
             'Account details: your name, email address, password (stored only as a secure hash) and whether you buy or sell.',
             'Seller details: the websites you list, their prices and metrics, and the proof that you own a domain (a DNS record or meta tag we check).',
             'Orders: target URLs, anchor text, articles, briefs, live links and reviews.',
+            'Packages and services: the business details you want listed (name, address, phone, email, opening hours) and the media contact for a press release.',
             'Messages you send in the site’s chat, and messages sent through our contact form.',
             'Payout details for sellers. Identity and bank details for payouts are given directly to Stripe, not to us.',
           ]}
@@ -86,9 +87,10 @@ const sections = [
     body: (
       <List
         items={[
-          'Buyers see a seller’s name, their listed websites, ratings and reviews. Seller email addresses are not shown to buyers.',
+          'Buyers see a seller’s name, their listed websites, ratings and reviews, badges, vacation dates, and their track record: completed orders, on-time delivery, delivery and reply times, and how many sold links are still live. We work these out from orders, link checks and when messages were answered. Seller email addresses are not shown to buyers.',
           'When you order, the seller sees your name and the order details (brief, target URL, anchor text, article).',
           'Reviews you leave are public, with your name.',
+          'For press releases and citations, the business details and media contact you send are published on news sites and in directories. That is the service.',
           'Our support team can read conversations between buyers and sellers to keep the marketplace safe and to settle disputes.',
         ]}
       />
@@ -107,6 +109,7 @@ const sections = [
             ['Cloudflare', 'Network security and delivery', 'IP address, request data'],
             ['Google (Gmail)', 'Sending our emails', 'Your email address and the email content'],
             ['Our hosting provider', 'Runs the website server', 'Request logs'],
+            ['Delivery partners', 'Build citations and distribute press releases for us', 'The business or press release details you sent, not your account details'],
           ]}
         />
         <P>

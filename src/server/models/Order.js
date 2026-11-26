@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import defineModel from './defineModel';
 import { ORDER_STATUSES } from '@/data/orderStatus';
+import { PRODUCTS } from '@/data/products';
 
 // One order for one guest post. The workflow (Module 4) lives in
 // server/orderFlow.js; statuses and labels in data/orderStatus.js.
@@ -67,6 +68,13 @@ const orderSchema = new mongoose.Schema(
     // marketplace: a normal order. self: a seller logged a post they
     // published on their own site for an outside client (no buyer, no fee).
     kind: { type: String, enum: ['marketplace', 'self'], default: 'marketplace' },
+    // Module 8: a new guest post, or a link added to an existing article
+    // (link insertion / niche edit; no article is sent).
+    product: { type: String, enum: PRODUCTS, default: 'guest_post' },
+    // Link insertion: the article the buyer wants the link in (optional).
+    insertPage: String,
+    // Placed by our team to deliver a package (see server/services.js).
+    serviceOrder: { type: ObjectId, ref: 'ServiceOrder' },
     // The orderer's own client or project, for sellers and agencies ordering
     // for clients. Only the orderer and our team see it.
     clientName: { type: String, maxlength: 120 },
@@ -101,6 +109,10 @@ const orderSchema = new mongoose.Schema(
     // Delivery
     liveLink: String,
     deliveredAt: Date,
+    // The first delivery, for the seller's on-time record: later fixes change
+    // deliveredAt and dueAt, but not this.
+    firstDeliveredAt: Date,
+    onTime: Boolean,
     reviewBy: Date, // auto-approved after this
     fixCount: { type: Number, default: 0 },
 
@@ -189,6 +201,7 @@ orderSchema.index({ status: 1, dueAt: 1 });
 orderSchema.index({ flowVersion: 1 });
 orderSchema.index({ 'site.domain': 1 });
 orderSchema.index({ checkout: 1 });
+orderSchema.index({ serviceOrder: 1 }, { sparse: true });
 // Link monitoring: the hourly job and the admin Links page.
 orderSchema.index({ status: 1, 'link.nextCheckAt': 1 });
 orderSchema.index({ 'link.status': 1, 'link.guaranteeUntil': 1 });

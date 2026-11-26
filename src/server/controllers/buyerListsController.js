@@ -1,10 +1,13 @@
 import SavedItem, { LISTS } from '../models/SavedItem';
 import Listing from '../models/Listing';
 import { json, readBody, serverError, getPaging, pageInfo } from '../http';
-import { objectId, str, ValidationError } from '../validate';
+import { objectId, oneOf, str, ValidationError } from '../validate';
 import { rateLimit, MINUTE } from '../rateLimit';
-import { PUBLIC_FIELDS, toPlain, hiddenSellerIds } from '../listingSearch';
-import { placeOrders, checkListings, checkCoupon, couponSummary, cents, MAX_CHECKOUT } from '../buying';
+import { PUBLIC_FIELDS, toPlain, hiddenSellerIds, withPublicSellers } from '../listingSearch';
+import { SELLER_FIELDS } from '../reputation';
+import { findOption } from '../services';
+import { PRODUCTS, productPrice } from '@/data/products';
+import { placeOrders, checkListings, checkCoupon, couponSummary, cents, awayText, MAX_CHECKOUT } from '../buying';
 
 // Module 6: saved sites (the wishlist), the cart, cart checkout and the
 // coupon preview. Saved sites and the cart are the same rows (SavedItem)
@@ -41,18 +44,23 @@ const withListings = async (rows) => {
   const hidden = new Set((await hiddenSellerIds()).map(String));
   const listings = await Listing.find({ _id: { $in: rows.map((r) => r.listing) } })
     .select(`${PUBLIC_FIELDS} status isDeleted`)
-    .populate('seller', 'name')
+    .populate('seller', SELLER_FIELDS)
     .lean();
-  const byId = new Map(listings.map((l) => [String(l._id), l]));
+  const byId = new Map((await withPublicSellers(listings)).map((l) => [String(l._id), l]));
   return rows.map((r) => {
     const l = byId.get(String(r.listing));
-    const available = !!l && l.status === 'approved' && !l.isDeleted && !hidden.has(String(l.seller?._id));
+    const away = l?.seller?.vacation;
+    const live = !!l && l.status === 'approved' && !l.isDeleted && !hidden.has(String(l.seller?._id));
+    // A cart row whose site stopped selling link insertions can't be ordered.
+    const product = r.product || 'guest_post';
+    const gone = live && !(productPrice(l, product) > 0) && product === 'link_insertion';
+    const available = live && !away && !gone;
     let listing = null;
     if (l) {
       const { status, isDeleted, ...rest } = l;
-      listing = available ? rest : { _id: rest._id, domain: rest.domain, url: rest.url, price: rest.price };
+      listing = available ? rest : { _id: rest._id, domain: rest.domain, url: rest.url, price: rest.price, linkInsertionPrice: rest.linkInsertionPrice };
     }
-    return { _id: r._id, addedAt: r.createdAt, available, listing: listing && toPlain(listing), listingId: String(r.listing) };
+    return { _id: r._id, addedAt: r.createdAt, available, listing: listing && toPlain(listing), listingId: String(r.listing), product, price: l ? productPrice(l, product) : 0, ...(live && away ? { away: awayText(away) } : gone ? { away: 'No longer sells link insertions.' } : {}) };
   });
 };
 
@@ -66,24 +74,28 @@ export const getList = (list) => async (request, params, user) => {
       SavedItem.countDocuments(query),
     ]);
     const items = await withListings(rows);
-    const subtotal = cents(items.filter((i) => i.available).reduce((sum, i) => sum + (i.listing.price || 0), 0));
+    const subtotal = cents(items.filter((i) => i.available).reduce((sum, i) => sum + (i.price || 0), 0));
     return json({ items, ...pageInfo(total, paging), ...(list === 'cart' ? { subtotal } : {}) });
   } catch (error) {
     return serverError(error);
   }
 };
 
-// POST /api/saved | /api/cart { listingId } or { listingIds: [] }
+// POST /api/saved | /api/cart { listingId } or { listingIds: [] }; the cart
+// also takes a product (guest_post | link_insertion). Adding a site that is
+// already in the cart with another product switches it.
 export const addToList = (list) => async (request, params, user) => {
   try {
     listOf(list);
     const limited = rateLimit(`list-add-${list}`, user.id, { limit: 120, windowMs: 10 * MINUTE });
     if (limited) return limited;
-    const ids = idsFrom(await readBody(request));
+    const body = await readBody(request);
+    const ids = idsFrom(body);
+    const product = oneOf(body.product, 'product', 'Product', PRODUCTS, { required: false }) || 'guest_post';
 
     // Only live websites someone could buy; the cart also skips your own.
     const { ok, skipped } = list === 'cart'
-      ? await checkListings(ids, user)
+      ? await checkListings(ids, user, () => product)
       : { ok: await Listing.find({ _id: { $in: ids }, status: 'approved', isDeleted: { $ne: true } }).select('_id domain'), skipped: [] };
     if (list === 'saved') {
       const found = new Set(ok.map((l) => String(l._id)));
@@ -92,6 +104,9 @@ export const addToList = (list) => async (request, params, user) => {
 
     const already = await SavedItem.find({ user: user.id, list, listing: { $in: ok.map((l) => l._id) } }).distinct('listing');
     const alreadySet = new Set(already.map(String));
+    if (list === 'cart' && body.product && already.length) {
+      await SavedItem.updateMany({ user: user.id, list, listing: { $in: already } }, { $set: { product } });
+    }
     const fresh = ok.filter((l) => !alreadySet.has(String(l._id)));
     const count = await SavedItem.countDocuments({ user: user.id, list });
     const room = Math.max(0, MAX_ITEMS[list] - count);
@@ -105,7 +120,7 @@ export const addToList = (list) => async (request, params, user) => {
       await SavedItem.bulkWrite(adding.map((l) => ({
         updateOne: {
           filter: { user: user.id, list, listing: l._id },
-          update: { $setOnInsert: { user: user.id, list, listing: l._id } },
+          update: { $setOnInsert: { user: user.id, list, listing: l._id, ...(list === 'cart' ? { product } : {}) } },
           upsert: true,
         },
       })));
@@ -141,11 +156,11 @@ export const clearCart = async (request, params, user) => {
 // The listing ids a checkout or preview is about: the ones sent, which must
 // be in the cart, or else the whole cart.
 const cartIds = async (body, user) => {
-  const inCart = (await SavedItem.find({ user: user.id, list: 'cart' }).distinct('listing')).map(String);
-  if (!Array.isArray(body.listingIds)) return inCart;
-  const wanted = idsFrom(body);
-  const set = new Set(inCart);
-  return wanted.filter((id) => set.has(id));
+  const rows = await SavedItem.find({ user: user.id, list: 'cart' }).select('listing product').lean();
+  const products = new Map(rows.map((r) => [String(r.listing), r.product || 'guest_post']));
+  const productOf = (id) => products.get(String(id)) || 'guest_post';
+  if (!Array.isArray(body.listingIds)) return { ids: [...products.keys()], productOf };
+  return { ids: idsFrom(body).filter((id) => products.has(id)), productOf };
 };
 
 // POST /api/cart/checkout { couponCode?, listingIds? }
@@ -155,11 +170,11 @@ export const checkoutCart = async (request, params, user) => {
     if (limited) return limited;
     const body = await readBody(request);
     const couponCode = str(body.couponCode, 'couponCode', 'Coupon code', { required: false, max: 40 });
-    const ids = await cartIds(body, user);
+    const { ids, productOf } = await cartIds(body, user);
     if (!ids.length) return json({ message: 'Your cart is empty.' }, 400);
-    const result = await placeOrders(user, ids, { couponCode });
+    const result = await placeOrders(user, ids, { couponCode, productOf });
     return json({
-      orders: result.orders.map((o) => ({ _id: o._id, site: o.site, price: o.price, discount: o.discount })),
+      orders: result.orders.map((o) => ({ _id: o._id, site: o.site, product: o.product, price: o.price, discount: o.discount })),
       skipped: result.skipped,
       subtotal: result.subtotal,
       discount: result.discount,
@@ -178,10 +193,20 @@ export const previewCoupon = async (request, params, user) => {
     const limited = rateLimit('coupon-preview', user.id, { limit: 30, windowMs: 10 * MINUTE });
     if (limited) return limited;
     const body = await readBody(request);
-    const ids = Array.isArray(body.listingIds) || body.listingId ? idsFrom(body) : await cartIds(body, user);
-    if (!ids.length) return json({ message: 'Add a website to your cart first.' }, 400);
-    const { ok } = await checkListings(ids, user);
-    const subtotal = cents(ok.reduce((sum, l) => sum + (l.price || 0), 0));
+    let subtotal;
+    if (body.serviceId) {
+      // A package or service (Module 8).
+      subtotal = cents((await findOption(body.serviceId, body.optionId)).option.price);
+    } else {
+      // Products come from the cart, or from `product` on an order form.
+      const product = oneOf(body.product, 'product', 'Product', PRODUCTS, { required: false });
+      const cart = await cartIds({}, user);
+      const ids = Array.isArray(body.listingIds) || body.listingId ? idsFrom(body) : cart.ids;
+      if (!ids.length) return json({ message: 'Add a website to your cart first.' }, 400);
+      const productOf = product ? () => product : cart.productOf;
+      const { ok } = await checkListings(ids, user, productOf);
+      subtotal = cents(ok.reduce((sum, l) => sum + productPrice(l, productOf(l._id)), 0));
+    }
     const { coupon, discount } = await checkCoupon(body.code, user, subtotal);
     return json({
       code: coupon.code,

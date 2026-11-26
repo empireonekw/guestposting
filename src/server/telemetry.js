@@ -32,6 +32,8 @@ const GROUPS = {
   reviews: 'orders',
   cart: 'orders',
   coupons: 'orders',
+  services: 'orders',
+  'service-orders': 'orders',
   saved: 'listings',
   lists: 'listings',
   'saved-searches': 'listings',

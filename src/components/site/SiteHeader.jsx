@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Star, TrendingUp, Search, Link2, Newspaper, Dices, Leaf, Bitcoin, PanelsTopLeft, Zap,
   Menu, X, ChevronDown, ChevronRight, LayoutGrid, User, LogOut, ShoppingBag, Layers, ShieldCheck,
-  ShoppingCart, Heart, BellRing,
+  ShoppingCart, Heart, BellRing, Boxes,
 } from 'lucide-react';
 import Flag from '@/components/ui/Flag';
 import Badge from '@/components/ui/Badge';
@@ -31,51 +31,48 @@ const MENUS = [
   { id: 'tools', label: 'Tools' },
 ];
 
-// Static menus. Items without href are planned features, shown as "Soon".
-const SERVICES = [
+// Items without href are shown as "Soon". What is on sale comes from the
+// admin's services and packages (server/services.js getServiceMenu).
+const servicesMenu = (services) => [
   {
     title: 'Link building',
     items: [
+      { label: 'All services', href: '/services' },
       { label: 'Guest posts', href: '/sites', note: 'Articles on real publisher sites' },
-      { label: 'Link insertions (niche edits)', href: '/sites/link-insertion', note: 'Your link in an existing article' },
+      { label: 'Niche edits (link insertions)', href: '/services/niche-edits', note: 'Your link in an existing article' },
+      { label: 'Link packages', href: '/packages', note: 'Our team picks the sites' },
       { label: 'Crypto guest posts', href: '/sites/crypto' },
     ],
   },
   {
     title: 'PR & local SEO',
     items: [
-      { label: 'Press release distribution' },
-      { label: 'Local citation building' },
+      { label: 'Press releases', ...(services.kinds.press_release ? { href: '/services/press-releases', note: 'Written and sent to news sites' } : {}) },
+      { label: 'Local citations', ...(services.kinds.citations ? { href: '/services/local-citations', note: 'Business listings by country' } : {}) },
     ],
   },
 ];
 
-const PACKAGES = [
-  {
-    title: 'Sites by authority',
-    items: [
-      { label: 'DR 50+ sites', href: '/sites?minDR=50' },
-      { label: 'DR 60+ sites', href: '/sites?minDR=60' },
-      { label: 'DR 70+ sites', href: '/sites?minDR=70' },
-    ],
-  },
-  {
-    title: 'Sites by budget',
-    items: [
-      { label: 'Under $50', href: '/sites?maxPrice=50' },
-      { label: 'Under $100', href: '/sites?maxPrice=100' },
-      { label: 'Under $250', href: '/sites?maxPrice=250' },
-    ],
-  },
-  {
-    title: 'Bundles',
-    items: [
-      { label: 'Authority link packages' },
-      { label: 'Niche bundles' },
-      { label: 'Press release packages' },
-    ],
-  },
-];
+const packagesMenu = (services) => {
+  const link = (p) => ({ label: p.name, href: p.href });
+  const authority = services.packages.filter((p) => !p.niche).map(link);
+  const niche = services.packages.filter((p) => p.niche).map(link);
+  return [
+    { title: 'Link packages', items: authority.length ? [...authority, { label: 'All packages', href: '/packages' }] : [{ label: 'Authority link packages' }] },
+    { title: 'Niche bundles', items: niche.length ? niche : [{ label: 'Niche bundles' }] },
+    {
+      title: 'Pick sites yourself',
+      items: [
+        { label: 'DR 50+ sites', href: '/sites?minDR=50' },
+        { label: 'DR 60+ sites', href: '/sites?minDR=60' },
+        { label: 'DR 70+ sites', href: '/sites?minDR=70' },
+        { label: 'Under $50', href: '/sites?maxPrice=50' },
+        { label: 'Under $100', href: '/sites?maxPrice=100' },
+      ],
+    },
+  ];
+};
+const NO_SERVICES = { kinds: {}, packages: [], countries: [] };
 
 const TOOLS = [
   {
@@ -212,10 +209,12 @@ const accountLinks = (user) => {
   if (!user) return [];
   const links = [
     { label: user.role === 'seller' ? 'My sales' : 'My orders', href: '/orders', icon: ShoppingBag },
+    { label: 'Packages & services', href: '/service-orders', icon: Boxes },
     { label: 'Cart', href: '/cart', icon: ShoppingCart },
     { label: 'Saved sites', href: '/saved', icon: Heart },
     { label: 'Saved searches', href: '/saved-searches', icon: BellRing },
   ];
+  if (user.role === 'seller') links.unshift({ label: 'Dashboard', href: '/dashboard', icon: LayoutGrid });
   if (user.role === 'seller' || user.role === 'admin') {
     links.push({ label: 'My websites', href: '/my-listings', icon: Layers });
   }
@@ -224,7 +223,7 @@ const accountLinks = (user) => {
   return links;
 };
 
-const SiteHeader = ({ taxonomy }) => {
+const SiteHeader = ({ taxonomy, services = NO_SERVICES }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut } = useSession();
@@ -291,8 +290,8 @@ const SiteHeader = ({ taxonomy }) => {
       case 'sites': return <SitesPanel onNavigate={done} />;
       case 'niches': return <NichesPanel niches={taxonomy.niches} onNavigate={done} />;
       case 'countries': return <CountriesPanel countries={taxonomy.countries} continents={taxonomy.continents} onNavigate={done} />;
-      case 'services': return <LinkColumns groups={SERVICES} onNavigate={done} />;
-      case 'packages': return <LinkColumns groups={PACKAGES} onNavigate={done} />;
+      case 'services': return <LinkColumns groups={servicesMenu(services)} onNavigate={done} />;
+      case 'packages': return <LinkColumns groups={packagesMenu(services)} onNavigate={done} />;
       case 'tools': return <LinkColumns groups={TOOLS} onNavigate={done} />;
       default: return null;
     }
