@@ -13,6 +13,8 @@ import { cleanArticle, plainText } from './articleHtml';
 import { checkLink, checkPage } from './linkCheck';
 import { readBrief } from './orderFlow';
 import { problemText } from './linkMonitor';
+import { checkoutContext, agencyDiscountOf, agencyFields, projectClientName } from './agency';
+import { seesAllOrders } from '@/data/agency';
 import {
   placeOrders, checkCoupon, reserveCoupon, unreserveCoupon, releaseCouponIfVoid, normalizeCode, cents,
 } from './buying';
@@ -48,7 +50,10 @@ const refundNote = (order) => (order.paymentStatus === 'paid' ? ' You will get a
 
 export const viewerOf = (order, user) => {
   if (!user) return null;
-  const isBuyer = idOf(order.buyer) === user.id;
+  // Module 9: an agency's owner and managers act as the buyer on every
+  // order their team placed.
+  const isBuyer = idOf(order.buyer) === user.id
+    || (!!order.agency && idOf(order.agency) === idOf(user.agency) && seesAllOrders(user.agencyRole));
   const isTeam = user.role === 'admin';
   return isBuyer || isTeam ? { isBuyer, isTeam } : null;
 };
@@ -117,6 +122,7 @@ export const placeServiceOrder = async (user, body) => {
   const brief = readServiceBrief(service.kind, body.brief || {});
   const targets = service.kind === 'link_package' ? readTargets(body.targets, option.quantity) : undefined;
 
+  const agency = await checkoutContext(user, body.projectId || undefined);
   const price = cents(option.price);
   let coupon = null;
   let discount = 0;
@@ -124,6 +130,8 @@ export const placeServiceOrder = async (user, body) => {
     ({ coupon, discount } = await checkCoupon(String(body.couponCode), user, price));
     await reserveCoupon(coupon, price, discount);
   }
+  // Module 9: an agency's volume discount, on what is left after the coupon.
+  const agencyOff = agency ? agencyDiscountOf(cents(price - discount), agency.percent) : 0;
   const checkout = crypto.randomUUID();
   const order = new ServiceOrder({
     service: service._id,
@@ -135,14 +143,19 @@ export const placeServiceOrder = async (user, body) => {
     country,
     price,
     checkout,
-    discount,
+    discount: cents(discount + agencyOff),
     ...(coupon ? { coupon: { code: coupon.code, id: coupon._id } } : {}),
-    clientName,
+    ...agencyFields(agency, agencyOff),
+    clientName: clientName || projectClientName(agency),
     brief,
     targets,
     unread: { team: true },
   });
-  addEvent(order, { by: user.id, role: 'buyer', type: 'ordered', note: discount > 0 ? `Coupon ${coupon.code}: $${discount} off` : undefined });
+  const notes = [
+    discount > 0 && `Coupon ${coupon.code}: $${discount} off`,
+    agencyOff > 0 && `${agency.label} (${agency.percent}%): $${agencyOff} off`,
+  ].filter(Boolean);
+  addEvent(order, { by: user.id, role: 'buyer', type: 'ordered', note: notes.length ? notes.join(' · ') : undefined });
   try {
     await order.save();
     if (coupon) {
@@ -153,7 +166,7 @@ export const placeServiceOrder = async (user, body) => {
     if (coupon) await unreserveCoupon(coupon, price, discount);
     throw error;
   }
-  await notifyTeam(order, `New order ${refOf(order)}: ${order.name}, ${option.name} ($${cents(price - discount)}). Check the details and start it.`, { from: user.id, subject: `New order: ${order.name}` })
+  await notifyTeam(order, `New order ${refOf(order)}: ${order.name}, ${option.name} ($${cents(price - discount - agencyOff)}). Check the details and start it.`, { from: user.id, subject: `New order: ${order.name}` })
     .catch((err) => console.error('Service order notification failed:', err.message));
   return order;
 };

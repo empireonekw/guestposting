@@ -6,7 +6,7 @@ export default function robots() {
       userAgent: '*',
       allow: '/',
       // Signed-in areas and the API have nothing for search engines.
-      disallow: ['/api/', '/admin', '/orders', '/order/', '/service-orders', '/profile', '/my-listings', '/add-listing', '/edit-listing', '/marketplace'],
+      disallow: ['/api/', '/admin', '/orders', '/order/', '/service-orders', '/profile', '/my-listings', '/add-listing', '/edit-listing', '/marketplace', '/agency', '/agency-report/', '/client-report/', '/join-agency'],
     },
     sitemap: `${BASE}/sitemap.xml`,
   };

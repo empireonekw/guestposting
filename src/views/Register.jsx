@@ -28,7 +28,10 @@ const Register = () => {
     try {
       const { data } = await api.post('/auth/register', formData);
       localStorage.setItem('userInfo', JSON.stringify(data));
-      router.push(data.role === 'seller' ? '/add-listing' : '/sites');
+      // Return to the page that sent the user here (only paths on this site),
+      // for example an agency invite.
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : data.role === 'seller' ? '/add-listing' : '/sites');
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong. Please try again.');
       setLoading(false);

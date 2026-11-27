@@ -269,10 +269,17 @@ const ServiceOrderDetails = () => {
               Order #{String(order._id).slice(-6).toUpperCase()} · {KIND_INFO[order.kind].label} · {order.option.name} ·
               {order.country && <><Flag code={order.country} name={country?.name} /> {country?.name} ·</>} placed {when(order.createdAt)}
               {order.clientName && <> · client <span className="text-ink-soft">{order.clientName}</span></>}
+              {order.project?.name && <> · project {order.viewer.isBuyer ? <Link href={`/agency/projects/${order.project._id}`} className="text-brand-700 hover:underline">{order.project.name}</Link> : <span className="text-ink-soft">{order.project.name}</span>}</>}
             </p>
           </div>
           <div className="shrink-0 text-left sm:text-right">
-            {order.discount > 0 && <p className="text-[13px] tabular-nums text-ink-faint"><span className="line-through">{money(order.price)}</span> · coupon {order.coupon?.code} −{money(order.discount)}</p>}
+            {order.discount > 0 && (
+              <p className="text-[13px] tabular-nums text-ink-faint">
+                <span className="line-through">{money(order.price)}</span>
+                {order.discount - (order.agencyDiscount || 0) > 0.001 && <> · coupon {order.coupon?.code} −{money(Math.round((order.discount - (order.agencyDiscount || 0)) * 100) / 100)}</>}
+                {order.agencyDiscount > 0 && <> · agency pricing −{money(order.agencyDiscount)}</>}
+              </p>
+            )}
             <p className="text-2xl font-bold tabular-nums text-ink">{money(order.price - order.discount)}</p>
             <p className="text-[12px] text-ink-faint">{order.paymentStatus === 'paid' ? 'Paid' : 'Payment not taken yet'}</p>
           </div>

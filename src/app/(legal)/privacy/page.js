@@ -46,6 +46,7 @@ const sections = [
             'Seller details: the websites you list, their prices and metrics, and the proof that you own a domain (a DNS record or meta tag we check).',
             'Orders: target URLs, anchor text, articles, briefs, live links and reviews.',
             'Packages and services: the business details you want listed (name, address, phone, email, opening hours) and the media contact for a press release.',
+            'Agency accounts: the agency’s name, website, country, size and description, its logo and report details, its client projects, and the email addresses of people it invites.',
             'Messages you send in the site’s chat, and messages sent through our contact form.',
             'Payout details for sellers. Identity and bank details for payouts are given directly to Stripe, not to us.',
           ]}
@@ -92,6 +93,8 @@ const sections = [
           'Reviews you leave are public, with your name.',
           'For press releases and citations, the business details and media contact you send are published on news sites and in directories. That is the service.',
           'Our support team can read conversations between buyers and sellers to keep the marketplace safe and to settle disputes.',
+          'On an agency team, everyone sees the team’s names and email addresses. The owner and managers see every order the team places; members see the projects and a summary of their teammates’ orders.',
+          'When an agency shares a client report, anyone with the link sees the agency’s name and logo and that project’s links (sites, anchor text, target and live pages), never prices or the names of team members.',
         ]}
       />
     ),

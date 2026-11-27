@@ -11,6 +11,7 @@ import { applyBrief, briefReadyText } from './orderFlow';
 import { BLOCKED_NICHES } from '@/data/listingOptions';
 import { productPrice } from '@/data/products';
 import ServiceOrder from './models/ServiceOrder';
+import { agencyDiscountOf, agencyFields, projectClientName } from './agency';
 
 // Placing orders (Module 6): one "Buy" or a whole cart at once, with an
 // optional coupon. Every order path goes through placeOrders(), so the
@@ -188,7 +189,10 @@ export const unreserveCoupon = (coupon, subtotal, discount) => Coupon.updateOne(
 //
 // `productOf(listingId)`: guest_post or link_insertion. `serviceOrder`: our
 // team places it to deliver a package (Module 8).
-export const placeOrders = async (user, listingIds, { couponCode, brief, clientName, productOf = () => 'guest_post', serviceOrder } = {}) => {
+// `agency`: from agency.checkoutContext() when the buyer is on an approved
+// agency's team (Module 9): the orders go under the agency (and project) and
+// get its volume discount on top of any coupon.
+export const placeOrders = async (user, listingIds, { couponCode, brief, clientName, productOf = () => 'guest_post', serviceOrder, agency } = {}) => {
   if (!listingIds.length) throw new ValidationError('Choose at least one website', 'listingIds');
   if (listingIds.length > MAX_CHECKOUT) {
     throw new ValidationError(`You can order at most ${MAX_CHECKOUT} websites at once`, 'listingIds');
@@ -209,6 +213,10 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
 
   const checkout = crypto.randomUUID();
   const shares = splitDiscount(prices, discount);
+  // Volume pricing comes off what is left after the coupon.
+  const agencyOff = agency ? agencyDiscountOf(cents(subtotal - discount), agency.percent) : 0;
+  const agencyShares = splitDiscount(prices.map((p, i) => cents(p - shares[i])), agencyOff);
+  const forClient = clientName || projectClientName(agency);
   const now = new Date();
   const orders = ok.map((listing, i) => {
     const order = new Order({
@@ -220,15 +228,20 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
       product: productOf(idOf(listing)),
       ...(serviceOrder ? { serviceOrder } : {}),
       checkout,
-      discount: shares[i],
+      discount: cents(shares[i] + agencyShares[i]),
       ...(coupon ? { coupon: { code: coupon.code, id: coupon._id } } : {}),
+      ...agencyFields(agency, agencyShares[i]),
       turnaroundDays: listing.turnaroundDays ?? 3,
       linkType: listing.linkType || 'dofollow',
       linkValidity: listing.linkValidity || 'permanent',
       status: 'awaiting_brief',
-      ...(clientName ? { clientName } : {}),
+      ...(forClient ? { clientName: forClient } : {}),
     });
-    addEvent(order, { by: user.id, role: 'buyer', type: 'ordered', note: shares[i] > 0 ? `Coupon ${coupon.code}: ${moneyText(shares[i])} off` : undefined });
+    const notes = [
+      shares[i] > 0 && `Coupon ${coupon.code}: ${moneyText(shares[i])} off`,
+      agencyShares[i] > 0 && `${agency.label} (${agency.percent}%): ${moneyText(agencyShares[i])} off`,
+    ].filter(Boolean);
+    addEvent(order, { by: user.id, role: 'buyer', type: 'ordered', note: notes.length ? notes.join(' · ') : undefined });
     if (brief) {
       applyBrief(order, brief, now);
       addEvent(order, { by: user.id, role: 'buyer', type: 'brief' });
@@ -261,5 +274,7 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
     from: user.id, emailSubject: `New order: ${order.site.domain}`,
   }).catch((err) => console.error('Order notification failed:', err.message))));
 
-  return { orders, skipped, checkout, subtotal, discount, total: cents(subtotal - discount), coupon: coupon?.code };
+  return {
+    orders, skipped, checkout, subtotal, discount, agencyDiscount: agencyOff, total: cents(subtotal - discount - agencyOff), coupon: coupon?.code,
+  };
 };

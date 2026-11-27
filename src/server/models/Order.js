@@ -78,6 +78,11 @@ const orderSchema = new mongoose.Schema(
     // The orderer's own client or project, for sellers and agencies ordering
     // for clients. Only the orderer and our team see it.
     clientName: { type: String, maxlength: 120 },
+    // Module 9: placed by an agency's team, optionally for one of its client
+    // projects. agencyDiscount is the volume-pricing part of `discount`.
+    agency: { type: ObjectId, ref: 'Agency' },
+    project: { type: ObjectId, ref: 'Project' },
+    agencyDiscount: { type: Number, default: 0 },
 
     // Acceptance
     acceptBy: Date,
@@ -202,6 +207,8 @@ orderSchema.index({ flowVersion: 1 });
 orderSchema.index({ 'site.domain': 1 });
 orderSchema.index({ checkout: 1 });
 orderSchema.index({ serviceOrder: 1 }, { sparse: true });
+orderSchema.index({ agency: 1, createdAt: -1 }, { partialFilterExpression: { agency: { $exists: true } } });
+orderSchema.index({ project: 1, createdAt: -1 }, { partialFilterExpression: { project: { $exists: true } } });
 // Link monitoring: the hourly job and the admin Links page.
 orderSchema.index({ status: 1, 'link.nextCheckAt': 1 });
 orderSchema.index({ 'link.status': 1, 'link.guaranteeUntil': 1 });

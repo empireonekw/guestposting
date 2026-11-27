@@ -185,6 +185,7 @@ const OrderDetails = () => {
             <p className="mt-1 text-[13px] text-ink-faint">
               {own ? 'Post' : 'Order'} #{String(order._id).slice(-6).toUpperCase()} · {own ? 'logged' : 'placed'} {when(order.createdAt)}
               {order.clientName && <> · client <span className="text-ink-soft">{order.clientName}</span></>}
+              {order.project?.name && <> · project {role === 'buyer' ? <Link href={`/agency/projects/${order.project._id}`} className="text-brand-700 hover:underline">{order.project.name}</Link> : <span className="text-ink-soft">{order.project.name}</span>}</>}
               {!own && role !== 'buyer' && order.buyer && <> · buyer <span className="text-ink-soft">{order.buyer.name}</span>{role === 'admin' && order.buyer.email ? ` (${order.buyer.email})` : ''}</>}
               {!own && role !== 'seller' && order.seller && <> · publisher <span className="text-ink-soft">{order.seller.name}</span>{role === 'admin' && order.seller.email ? ` (${order.seller.email})` : ''}</>}
             </p>
@@ -192,7 +193,9 @@ const OrderDetails = () => {
           <div className="shrink-0 text-left sm:text-right">
             {order.discount > 0 && role !== 'seller' && (
               <p className="text-[13px] tabular-nums text-ink-faint">
-                <span className="line-through">{money(order.price)}</span> · coupon {order.coupon?.code} −{money(order.discount)}
+                <span className="line-through">{money(order.price)}</span>
+                {order.discount - (order.agencyDiscount || 0) > 0.001 && <> · coupon {order.coupon?.code} −{money(Math.round((order.discount - (order.agencyDiscount || 0)) * 100) / 100)}</>}
+                {order.agencyDiscount > 0 && <> · agency pricing −{money(order.agencyDiscount)}</>}
               </p>
             )}
             <p className="text-2xl font-bold tabular-nums text-ink">{money(role === 'seller' ? order.price : order.price - (order.discount || 0))}</p>

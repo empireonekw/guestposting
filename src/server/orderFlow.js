@@ -11,6 +11,7 @@ import {
   runCheck, applyResult, startMonitoring, caseOpen, inGuarantee, problemText, resolveCase, openCaseByAdmin, RESOLUTIONS,
 } from './linkMonitor';
 import LEGAL from '@/data/legal';
+import { seesAllOrders } from '@/data/agency';
 import { OPEN_STATUSES, DISPUTE_OUTCOMES } from '@/data/orderStatus';
 
 // The Module 4 order workflow: who may do what in each status, and what
@@ -44,6 +45,9 @@ export const roleOf = (order, user) => {
   if (!user) return null;
   if (idOf(order.buyer) === user.id) return 'buyer';
   if (idOf(order.seller) === user.id) return 'seller';
+  // Module 9: an agency's owner and managers act as the buyer on every
+  // order their team placed.
+  if (order.agency && idOf(order.agency) === idOf(user.agency) && seesAllOrders(user.agencyRole)) return 'buyer';
   if (user.role === 'admin') return 'admin';
   return null;
 };

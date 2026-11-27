@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import {
-  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck,
+  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2,
 } from 'lucide-react';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
@@ -45,6 +45,7 @@ const menuFor = (role) => {
       ] },
       { title: 'People', items: [
         { name: 'Users', icon: Users, path: '/admin/users', badge: 'sellers' },
+        { name: 'Agencies', icon: Building2, path: '/admin/agencies', badge: 'agencies' },
         { name: 'Activity log', icon: History, path: '/admin/logs' },
       ] },
       { title: 'System', items: [
@@ -75,6 +76,7 @@ const menuFor = (role) => {
         { name: 'Saved searches', icon: BellRing, path: '/saved-searches' },
       ] },
       { title: 'Account', items: [
+        { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
         { name: 'Settings', icon: Settings, path: '/profile' },
       ] },
     ];
@@ -93,6 +95,7 @@ const menuFor = (role) => {
       { name: 'Domain checker', icon: ScanSearch, path: '/tools/domain-checker' },
     ] },
     { title: 'Account', items: [
+      { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
       { name: 'Settings', icon: Settings, path: '/profile' },
     ] },
   ];
@@ -118,6 +121,7 @@ const Layout = ({ children }) => {
   const [chatCount, setChatCount] = useState(0);
   const [waitingSellers, setWaitingSellers] = useState(0);
   const [serviceCount, setServiceCount] = useState(0);
+  const [agencyCount, setAgencyCount] = useState(0);
   const cartCount = useBuyerLists().cart.size;
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   const userId = userInfo?._id;
@@ -176,6 +180,8 @@ const Layout = ({ children }) => {
           if (!stopped) setWaitingSellers(w.total || 0);
           const { data: s } = await api.get('/admin/service-orders?status=action&limit=1');
           if (!stopped) setServiceCount(s.total || 0);
+          const { data: ag } = await api.get('/admin/agencies?status=pending&limit=1');
+          if (!stopped) setAgencyCount(ag.total || 0);
         }
       } catch {
         // Try again later.
@@ -290,7 +296,7 @@ const Layout = ({ children }) => {
                     </li>
                   );
                 }
-                const active = isActive(item.path) || item.children?.some((c) => isActive(c.path));
+                const active = isActive(item.path) || item.children?.some((c) => isActive(c.path)) || (item.match && pathname.startsWith(`${item.match}/`));
                 return (
                   <li key={item.name}>
                     <Link href={item.path} className={`${itemClass(active)} relative`} title={wide ? undefined : item.name}>
@@ -309,6 +315,11 @@ const Layout = ({ children }) => {
                       {item.badge === 'services' && serviceCount > 0 && (
                         <span className={`rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${serviceCount} package and service orders need you`} title="New, late, or the buyer wrote">
                           {serviceCount}
+                        </span>
+                      )}
+                      {item.badge === 'agencies' && agencyCount > 0 && (
+                        <span className={`rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${agencyCount} agency applications waiting`} title="Agency applications waiting">
+                          {agencyCount}
                         </span>
                       )}
                       {item.badge === 'sellers' && waitingSellers > 0 && (

@@ -371,6 +371,7 @@ export const getAdminServiceOrders = async (request, params, user) => {
 // ---------- one order ----------
 
 const load = (id) => ServiceOrder.findById(id)
+  .populate('project', 'name')
   .populate('buyer', 'name email')
   .populate('assignee.user', 'name')
   .populate('assignee.partner', 'name email')
@@ -392,6 +393,8 @@ const detail = async (order, viewer, user) => {
     price: o.price,
     discount: o.discount || 0,
     coupon: o.coupon?.code ? { code: o.coupon.code } : undefined,
+    agencyDiscount: o.agencyDiscount || 0,
+    project: o.project?.name ? { _id: o.project._id, name: o.project.name } : undefined,
     paymentStatus: o.paymentStatus,
     clientName: o.clientName,
     status: o.status,
@@ -486,7 +489,7 @@ export const uploadServiceFile = async (request, params, user) => {
     const limited = rateLimit('order-upload', user.id, { limit: 30, windowMs: 10 * MINUTE });
     if (limited) return limited;
     const id = objectId(params.id, 'id', 'Order');
-    const order = await ServiceOrder.findById(id).select('buyer');
+    const order = await ServiceOrder.findById(id).select('buyer agency');
     const viewer = order && viewerOf(order, user);
     if (!viewer) return json({ message: 'Order not found' }, 404);
     let form;

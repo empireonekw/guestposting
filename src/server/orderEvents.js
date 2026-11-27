@@ -25,7 +25,7 @@ export const notify = async (order, to, message, { emailSubject, from } = {}) =>
 };
 
 // The notification and email themselves, for any kind of order.
-export const sendUpdate = async (people, { message, link, subject, from }) => {
+export const sendUpdate = async (people, { message, link, subject, from, button = 'Open the order' }) => {
   const recipients = people.filter(Boolean).filter((p, i, all) => all.findIndex((q) => idOf(q) === idOf(p)) === i);
   if (!recipients.length) return;
 
@@ -46,7 +46,7 @@ export const sendUpdate = async (people, { message, link, subject, from }) => {
       html: `<div style="font-family:sans-serif;max-width:560px">
         <p>Hi ${escapeHtml(p.name || '')},</p>
         <p>${escapeHtml(message)}</p>
-        <p><a href="${escapeHtml(base)}${link}" style="display:inline-block;background:#14110F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Open the order</a></p>
+        <p><a href="${escapeHtml(base)}${link}" style="display:inline-block;background:#14110F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${escapeHtml(button)}</a></p>
         <p style="color:#746A62;font-size:13px">${escapeHtml(BRAND.name)}</p>
       </div>`,
     }, 'Order email');

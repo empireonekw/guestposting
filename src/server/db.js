@@ -23,6 +23,9 @@ import './models/BadgeRule';
 import './models/Service';
 import './models/Partner';
 import './models/ServiceOrder';
+import './models/Agency';
+import './models/Project';
+import './models/AgencyTier';
 
 // One connection per mongoose copy, shared across route handlers and
 // surviving dev hot reloads. The cache lives on the mongoose object, not on

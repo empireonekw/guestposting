@@ -11,6 +11,7 @@ import { refreshLists, setInList } from '@/lib/buyerLists';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import CouponField from '@/components/buying/CouponField';
+import { useAgencyCheckout, agencyOff, ProjectSelect, AgencyDiscountLine } from '@/components/agency/AgencyCheckout';
 import { CompareToggle } from '@/components/buying/ListButtons';
 import CompareBar from '@/components/buying/CompareBar';
 
@@ -56,6 +57,7 @@ const Done = ({ result }) => (
       <dl className="mt-5 space-y-1 text-[14px]">
         <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd className="tabular-nums">{money(result.subtotal)}</dd></div>
         {result.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Coupon {result.coupon}</dt><dd className="tabular-nums">−{money(result.discount)}</dd></div>}
+        {result.agencyDiscount > 0 && <div className="flex justify-between text-emerald-700"><dt>Agency pricing</dt><dd className="tabular-nums">−{money(result.agencyDiscount)}</dd></div>}
         <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{money(result.total)}</dd></div>
       </dl>
       <div className="mt-6 flex flex-wrap gap-2">
@@ -71,6 +73,8 @@ const Cart = () => {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null); // Set of listing ids, null = all
   const [coupon, setCoupon] = useState(null);
+  const agency = useAgencyCheckout();
+  const [projectId, setProjectId] = useState('');
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [result, setResult] = useState(null);
@@ -149,6 +153,7 @@ const Cart = () => {
       const { data: d } = await api.post('/cart/checkout', {
         listingIds: chosenIds,
         ...(coupon ? { couponCode: coupon.code } : {}),
+        ...(projectId ? { projectId } : {}),
       });
       setResult(d);
       refreshLists();
@@ -273,11 +278,13 @@ const Cart = () => {
               <dl className="mt-3 space-y-1.5 text-[14px]">
                 <div className="flex justify-between"><dt className="text-ink-soft">{chosen.length} site{chosen.length === 1 ? '' : 's'}</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
                 {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Coupon</dt><dd className="tabular-nums">−{money(discount)}</dd></div>}
-                <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-ink"><dt>Total</dt><dd className="tabular-nums">{money(Math.max(0, subtotal - discount))}</dd></div>
+                <AgencyDiscountLine info={agency} amount={Math.max(0, subtotal - discount)} />
+                <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-ink"><dt>Total</dt><dd className="tabular-nums">{money(Math.max(0, subtotal - discount) - agencyOff(agency, Math.max(0, subtotal - discount)))}</dd></div>
               </dl>
               <div className="mt-4">
                 {chosen.length > 0 && <CouponField listingIds={chosenIds} applied={coupon} onApply={setCoupon} />}
               </div>
+              {chosen.length > 0 && <ProjectSelect info={agency} value={projectId} onChange={setProjectId} id="cart-project" className="mt-4" />}
               <Button size="lg" className="mt-4 w-full" onClick={checkout} loading={placing} disabled={!chosen.length}>
                 Place {chosen.length || ''} order{chosen.length === 1 ? '' : 's'}
               </Button>

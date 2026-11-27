@@ -7,6 +7,7 @@ import { PUBLIC_FIELDS, toPlain, hiddenSellerIds, withPublicSellers } from '../l
 import { SELLER_FIELDS } from '../reputation';
 import { findOption } from '../services';
 import { PRODUCTS, productPrice } from '@/data/products';
+import { checkoutContext } from '../agency';
 import { placeOrders, checkListings, checkCoupon, couponSummary, cents, awayText, MAX_CHECKOUT } from '../buying';
 
 // Module 6: saved sites (the wishlist), the cart, cart checkout and the
@@ -163,7 +164,7 @@ const cartIds = async (body, user) => {
   return { ids: idsFrom(body).filter((id) => products.has(id)), productOf };
 };
 
-// POST /api/cart/checkout { couponCode?, listingIds? }
+// POST /api/cart/checkout { couponCode?, listingIds?, projectId? }
 export const checkoutCart = async (request, params, user) => {
   try {
     const limited = rateLimit('cart-checkout', user.id, { limit: 10, windowMs: 10 * MINUTE });
@@ -172,9 +173,11 @@ export const checkoutCart = async (request, params, user) => {
     const couponCode = str(body.couponCode, 'couponCode', 'Coupon code', { required: false, max: 40 });
     const { ids, productOf } = await cartIds(body, user);
     if (!ids.length) return json({ message: 'Your cart is empty.' }, 400);
-    const result = await placeOrders(user, ids, { couponCode, productOf });
+    const agency = await checkoutContext(user, body.projectId || undefined);
+    const result = await placeOrders(user, ids, { couponCode, productOf, agency });
     return json({
       orders: result.orders.map((o) => ({ _id: o._id, site: o.site, product: o.product, price: o.price, discount: o.discount })),
+      agencyDiscount: result.agencyDiscount,
       skipped: result.skipped,
       subtotal: result.subtotal,
       discount: result.discount,

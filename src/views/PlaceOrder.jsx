@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button';
 import { Field, Input, Textarea } from '@/components/ui/Field';
 import ArticleEditor from '@/components/editor/ArticleEditor';
 import CouponField from '@/components/buying/CouponField';
+import { useAgencyCheckout, agencyOff, ProjectSelect, AgencyDiscountLine } from '@/components/agency/AgencyCheckout';
 import { AwayNotice } from '@/components/seller/SellerBadges';
 import { compact, money } from '@/lib/format';
 import { productPrice } from '@/data/products';
@@ -30,6 +31,8 @@ const PlaceOrder = () => {
   const [words, setWords] = useState(0);
   const [showLink, setShowLink] = useState(false);
   const [coupon, setCoupon] = useState(null);
+  const agency = useAgencyCheckout();
+  const [projectId, setProjectId] = useState('');
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState('');
@@ -74,6 +77,7 @@ const PlaceOrder = () => {
         anchorText: f.anchorText.trim(),
         contentNotes: f.contentNotes.trim() || undefined,
         clientName: f.clientName.trim() || undefined,
+        projectId: projectId || undefined,
         ...(!insertion && f.contentSource === 'buyer' ? { articleHtml: f.articleHtml || undefined, articleLink: f.articleLink.trim() || undefined } : {}),
         ...(coupon ? { couponCode: coupon.code } : {}),
       };
@@ -186,7 +190,9 @@ const PlaceOrder = () => {
             <Textarea id="contentNotes" value={f.contentNotes} onChange={(e) => set('contentNotes', e.target.value)} maxLength={5000} placeholder={writes ? 'Topic, angle, word count, keywords to use…' : insertion ? 'A sentence to put the link in, or anything else the publisher should know (optional)' : 'Anything else the publisher should know (optional)'} error={errors.contentNotes} />
           </Field>
 
-          <Field label="Client or project (optional)" htmlFor="clientName" hint={forOthers ? 'Ordering for a client? Only you and our team see this; the publisher doesn’t.' : 'For your own records. The publisher doesn’t see it.'}>
+          <ProjectSelect info={agency} value={projectId} onChange={setProjectId} />
+
+          <Field label={agency ? 'Client name (optional)' : 'Client or project (optional)'} htmlFor="clientName" hint={agency && projectId ? 'Leave empty to use the project’s client name.' : forOthers ? 'Ordering for a client? Only you and our team see this; the publisher doesn’t.' : 'For your own records. The publisher doesn’t see it.'}>
             <Input id="clientName" value={f.clientName} onChange={(e) => set('clientName', e.target.value)} maxLength={120} placeholder="e.g. Acme Ltd – March campaign" />
           </Field>
         </form>
@@ -198,10 +204,11 @@ const PlaceOrder = () => {
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
               <span className="text-[14px] text-ink-soft">Price</span>
               <span className="text-right">
-                {coupon && <span className="block text-[13px] tabular-nums text-ink-faint line-through">{money(price)}</span>}
-                <span className="text-2xl font-bold tabular-nums text-ink">{money(coupon ? coupon.total : price)}</span>
+                {(coupon || agencyOff(agency, coupon ? coupon.total : price) > 0) && <span className="block text-[13px] tabular-nums text-ink-faint line-through">{money(price)}</span>}
+                <span className="text-2xl font-bold tabular-nums text-ink">{money((coupon ? coupon.total : price) - agencyOff(agency, coupon ? coupon.total : price))}</span>
               </span>
             </div>
+            <AgencyDiscountLine info={agency} amount={coupon ? coupon.total : price} className="mt-2" />
             <div className="mt-3"><CouponField body={{ listingIds: [listing._id], product: insertion ? 'link_insertion' : 'guest_post' }} applied={coupon} onApply={setCoupon} /></div>
             <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
               <li className="flex gap-2"><Clock size={15} className="mt-0.5 shrink-0 text-brand-600" /> {insertion ? 'Added' : 'Published'} within about {days} day{days === 1 ? '' : 's'}</li>

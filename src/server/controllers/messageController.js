@@ -9,11 +9,13 @@ import { str, objectId, ValidationError } from '../validate';
 import { ownFile } from '../files';
 import { rateLimit, MINUTE } from '../rateLimit';
 import BRAND from '@/data/brand';
+import { roleOf } from '../orderFlow';
 
 // The order's buyer and seller use its chat; admins can read it and answer
 // as our support team (for disputes and stuck orders).
+// An agency's owner and managers write on the buyer's side (Module 9).
 const isParticipant = (order, user) =>
-  order.buyer.toString() === user.id || order.seller.toString() === user.id;
+  order.buyer.toString() === user.id || order.seller.toString() === user.id || roleOf(order, user) === 'buyer';
 const canUse = (order, user) => isParticipant(order, user) || user.role === 'admin';
 const MAX_ATTACHMENTS = 3;
 
@@ -44,7 +46,10 @@ export const sendMessage = async (request, params, user) => {
     const populatedMessage = await message.populate('sender', 'name role');
     await Order.updateOne({ _id: orderId }, { $set: { lastActivityAt: new Date() } });
 
-    const recipientIds = fromTeam ? [order.buyer, order.seller] : [order.buyer.toString() === user.id ? order.seller : order.buyer];
+    const fromSeller = order.seller.toString() === user.id;
+    const recipientIds = fromTeam
+      ? [order.buyer, order.seller]
+      : fromSeller ? [order.buyer] : [order.seller, ...(order.buyer.toString() === user.id ? [] : [order.buyer])];
     const senderName = fromTeam ? BRAND.supportName : user.name;
     const preview = text || `${attachments.length} file${attachments.length === 1 ? '' : 's'}`;
 
@@ -87,7 +92,7 @@ export const sendMessage = async (request, params, user) => {
 export const getOrderMessages = async (request, params, user) => {
   try {
     const orderId = objectId(params.orderId, 'orderId', 'Order');
-    const order = await Order.findById(orderId).select('buyer seller');
+    const order = await Order.findById(orderId).select('buyer seller agency');
     if (!order) return json({ message: 'Order not found' }, 404);
     if (!canUse(order, user)) return json({ message: 'Not authorized' }, 403);
 

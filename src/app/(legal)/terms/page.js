@@ -103,6 +103,22 @@ const sections = [
     ),
   },
   {
+    id: 'agencies',
+    title: 'Agency accounts',
+    body: (
+      <List
+        items={[
+          'Agencies and resellers can apply for an agency account. We decide whether to approve it, and may suspend or end it if these terms are broken or the account is misused.',
+          'The agency owner is responsible for everyone they invite and for every order the team places. Owners and managers can see and act on all of the agency’s orders; members can open only their own.',
+          'A person can be on one agency team at a time. Orders placed while on a team belong to the agency and stay with it if the person leaves.',
+          'Volume pricing is a discount we offer approved agencies on top of any coupon. We set and may change the tiers and rates at any time; a change never affects an order already placed. Publishers still earn their full price.',
+          'You may resell our services to your own clients and send them reports under your own brand. You are responsible for what you tell your clients and for your agreements with them. Anyone with a shared report link can open it, so share it only with your client.',
+          'You must not invite people without their permission, use an agency account to get around a suspension, or present reports in a misleading way.',
+        ]}
+      />
+    ),
+  },
+  {
     id: 'payments',
     title: 'Prices and payments',
     body: (

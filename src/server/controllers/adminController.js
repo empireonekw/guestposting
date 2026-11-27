@@ -100,6 +100,11 @@ export const updateUserByAdmin = async (request, params, authUser) => {
       return json({ message: "The site owner's admin account can't be changed or suspended." }, 403);
     }
 
+    // Our team's accounts can't be on an agency's team (Module 9).
+    if (role === 'admin' && user.role !== 'admin' && user.agency) {
+      return json({ message: 'This person is on an agency team. They need to leave it (or the agency owner removes them) before they can be made an admin.' }, 409);
+    }
+
     const changes = [];
     if (role && role !== user.role) {
       changes.push(`role ${user.role} -> ${role}`);

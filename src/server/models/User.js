@@ -91,6 +91,11 @@ const userSchema = new mongoose.Schema(
     // working (the number is inside each login token).
     tokenVersion: { type: Number, default: 0 },
 
+    // Module 9: the agency this person belongs to (owner, manager or member).
+    // The agency's members list is the source of truth; this mirrors it.
+    agency: { type: mongoose.Schema.Types.ObjectId, ref: 'Agency' },
+    agencyRole: { type: String, enum: ['owner', 'manager', 'member'] },
+
     // --- FINANCIAL WALLET FIELDS ---
     balance: { 
       type: Number, 

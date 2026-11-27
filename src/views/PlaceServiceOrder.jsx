@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Flag from '@/components/ui/Flag';
 import { Field, Input, Select } from '@/components/ui/Field';
 import CouponField from '@/components/buying/CouponField';
+import { useAgencyCheckout, agencyOff, ProjectSelect, AgencyDiscountLine } from '@/components/agency/AgencyCheckout';
 import BriefFields, { checkBrief, showFirst } from '@/components/service/BriefFields';
 import { money } from '@/lib/format';
 import { unitText } from '@/data/services';
@@ -29,6 +30,8 @@ const PlaceServiceOrder = () => {
   const [targets, setTargets] = useState([{ url: '', anchor: '' }]);
   const [clientName, setClientName] = useState('');
   const [coupon, setCoupon] = useState(null);
+  const agency = useAgencyCheckout();
+  const [projectId, setProjectId] = useState('');
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [sending, setSending] = useState(false);
@@ -84,6 +87,7 @@ const PlaceServiceOrder = () => {
         brief: values,
         ...(service.kind === 'link_package' ? { targets } : {}),
         clientName: clientName.trim() || undefined,
+        projectId: projectId || undefined,
         ...(coupon ? { couponCode: coupon.code } : {}),
       });
       router.push(`/service-orders/${data._id}`);
@@ -107,7 +111,8 @@ const PlaceServiceOrder = () => {
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
         <form id="service-form" onSubmit={submit} noValidate className="min-w-0 space-y-6 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
           <BriefFields kind={service.kind} values={values} set={set} errors={errors} targets={targets} setTargets={changeTargets} max={option.quantity} />
-          <Field label="Client or project (optional)" htmlFor="sf-clientName" hint={forOthers ? 'Ordering for a client? Only you and our team see this.' : 'For your own records.'}>
+          <ProjectSelect info={agency} value={projectId} onChange={setProjectId} id="sf-project" />
+          <Field label={agency ? 'Client name (optional)' : 'Client or project (optional)'} htmlFor="sf-clientName" hint={agency && projectId ? 'Leave empty to use the project’s client name.' : forOthers ? 'Ordering for a client? Only you and our team see this.' : 'For your own records.'}>
             <Input id="sf-clientName" value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={120} />
           </Field>
         </form>
@@ -138,10 +143,11 @@ const PlaceServiceOrder = () => {
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
               <span className="text-[14px] text-ink-soft">Total</span>
               <span className="text-right">
-                {coupon && <span className="block text-[13px] tabular-nums text-ink-faint line-through">{money(option.price)}</span>}
-                <span className="text-2xl font-bold tabular-nums text-ink">{money(coupon ? coupon.total : option.price)}</span>
+                {(coupon || agencyOff(agency, coupon ? coupon.total : option.price) > 0) && <span className="block text-[13px] tabular-nums text-ink-faint line-through">{money(option.price)}</span>}
+                <span className="text-2xl font-bold tabular-nums text-ink">{money((coupon ? coupon.total : option.price) - agencyOff(agency, coupon ? coupon.total : option.price))}</span>
               </span>
             </div>
+            <AgencyDiscountLine info={agency} amount={coupon ? coupon.total : option.price} className="mt-2" />
             <div className="mt-3"><CouponField key={option._id} body={{ serviceId: service._id, optionId: option._id }} applied={coupon} onApply={setCoupon} /></div>
             <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
               <li className="flex gap-2"><Users size={15} className="mt-0.5 shrink-0 text-brand-600" /> Our team confirms every order before work starts. Until then you can cancel it yourself.</li>

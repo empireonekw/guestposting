@@ -20,9 +20,11 @@ import { url as urlField, num } from '../validate';
 import { ORDER_STATUSES, OPEN_STATUSES, WAITING_ON } from '@/data/orderStatus';
 import LEGAL from '@/data/legal';
 import { placeOrders } from '../buying';
+import { checkoutContext } from '../agency';
+import { viewerOf } from '../serviceFlow';
 import { PRODUCTS } from '@/data/products';
 
-// POST /api/orders { listingId, product?, couponCode?, clientName?, ...brief }: the
+// POST /api/orders { listingId, product?, couponCode?, clientName?, projectId?, ...brief }: the
 // one-form order. The brief (who writes, article, target URL, anchor text)
 // comes with the order, so the publisher can publish straight away. The cart
 // checkout places several orders through the same code, without a brief.
@@ -38,7 +40,8 @@ export const createOrder = async (request, params, user) => {
     // The domain is needed to check that the chosen article is on the site.
     const listing = product === 'link_insertion' ? await Listing.findById(listingId).select('domain').lean() : null;
     const brief = readBrief(body, { product, domain: (listing?.domain || '').toLowerCase() });
-    const { orders } = await placeOrders(user, [listingId], { couponCode, brief, clientName, productOf: () => product });
+    const agency = await checkoutContext(user, body.projectId || undefined);
+    const { orders } = await placeOrders(user, [listingId], { couponCode, brief, clientName, productOf: () => product, agency });
     return json(orders[0], 201);
   } catch (error) {
     return serverError(error);
@@ -67,6 +70,8 @@ const listView = (order, role) => ({
   serviceOrder: role === 'admin' ? order.serviceOrder : undefined,
   // The orderer's private client name: shown to them and to our team only.
   clientName: role === 'seller' && order.kind !== 'self' ? undefined : order.clientName,
+  agencyDiscount: role === 'seller' ? undefined : order.agencyDiscount || 0,
+  project: role === 'seller' ? undefined : order.project,
 });
 
 // Filters shared by "my orders", "my sales" and the admin list.
@@ -181,6 +186,10 @@ const detailView = (order, role) => {
   if (role === 'seller') {
     delete o.discount;
     delete o.coupon;
+    // Which agency and client project it is for is the buyer's business too.
+    delete o.agency;
+    delete o.project;
+    delete o.agencyDiscount;
   }
   return {
     ...o,
@@ -214,6 +223,7 @@ const detailExtras = async (order, role) => {
 };
 
 const loadOrder = (id) => Order.findById(id)
+  .populate('project', 'name clientName')
   .populate('listing', 'url domain category price turnaroundDays contentRules linkType')
   .populate('buyer', 'name email')
   .populate('seller', 'name email')
@@ -259,7 +269,7 @@ export const uploadOrderFile = async (request, params, user) => {
     const limited = rateLimit('order-upload', user.id, { limit: 30, windowMs: 10 * MINUTE });
     if (limited) return limited;
     const id = objectId(params.id, 'id', 'Order');
-    const order = await Order.findById(id).select('buyer seller');
+    const order = await Order.findById(id).select('buyer seller agency');
     if (!order) return json({ message: 'Order not found' }, 404);
     if (!roleOf(order, user)) return json({ message: 'Not authorized' }, 403);
 
@@ -285,10 +295,10 @@ export const downloadFile = async (request, params, user) => {
     if (!doc) return json({ message: 'File not found' }, 404);
     if (doc.metadata?.serviceOrder) {
       // Module 8: the service order's buyer and our team.
-      const so = await ServiceOrder.findById(doc.metadata.serviceOrder).select('buyer');
-      if (!so || (String(so.buyer) !== user.id && user.role !== 'admin')) return json({ message: 'File not found' }, 404);
+      const so = await ServiceOrder.findById(doc.metadata.serviceOrder).select('buyer agency');
+      if (!so || !viewerOf(so, user)) return json({ message: 'File not found' }, 404);
     } else {
-      const order = await Order.findById(doc.metadata?.order).select('buyer seller');
+      const order = await Order.findById(doc.metadata?.order).select('buyer seller agency');
       if (!order || !roleOf(order, user)) return json({ message: 'File not found' }, 404);
     }
 

@@ -74,6 +74,10 @@ const serviceOrderSchema = new mongoose.Schema(
     // Set by Module 3 (payments). Until then orders are placed unpaid.
     paymentStatus: { type: String, enum: ['unpaid', 'paid', 'refunded', 'partially_refunded'], default: 'unpaid' },
     clientName: { type: String, maxlength: 120 },
+    // Module 9: see Order.agency / project / agencyDiscount.
+    agency: { type: ObjectId, ref: 'Agency' },
+    project: { type: ObjectId, ref: 'Project' },
+    agencyDiscount: { type: Number, default: 0 },
 
     status: { type: String, enum: SO_STATUSES, default: 'new' },
     // The buyer's answers (see BRIEF_FIELDS) and, for link packages, where
@@ -122,6 +126,8 @@ const serviceOrderSchema = new mongoose.Schema(
 );
 
 serviceOrderSchema.index({ buyer: 1, createdAt: -1 });
+serviceOrderSchema.index({ agency: 1, createdAt: -1 }, { partialFilterExpression: { agency: { $exists: true } } });
+serviceOrderSchema.index({ project: 1, createdAt: -1 }, { partialFilterExpression: { project: { $exists: true } } });
 serviceOrderSchema.index({ status: 1, createdAt: -1 });
 serviceOrderSchema.index({ status: 1, dueAt: 1 });
 serviceOrderSchema.index({ status: 1, reviewBy: 1 });

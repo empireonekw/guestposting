@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 // Role rules from the old <ProtectedRoute allowedRoles={...}> wrappers in App.jsx.
 const allowedRolesFor = (pathname) => {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return ['admin'];
+  // Module 9: agencies are for buyers and sellers (not our team's accounts).
+  if (pathname === '/agency' || pathname.startsWith('/agency/') || pathname.startsWith('/agency-report/')) return ['buyer', 'seller'];
   if (
     pathname === '/add-listing' ||
     pathname === '/my-listings' ||
