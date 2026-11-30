@@ -13,7 +13,35 @@ const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // Module 11: two-step login. After the password, the app's code.
+  const [ticket, setTicket] = useState(null);
+  const [code, setCode] = useState('');
   const router = useRouter();
+
+  const signedIn = (data) => {
+    const { mustSetUp2fa, backupCodesLeft, ...session } = data;
+    localStorage.setItem('userInfo', JSON.stringify(session));
+    if (mustSetUp2fa) { router.push('/profile/security?required=1'); return; }
+    if (backupCodesLeft !== undefined && backupCodesLeft <= 3) { router.push(`/profile/security?left=${backupCodesLeft}`); return; }
+    // Return to the page that sent the user here (only paths on this site).
+    const next = new URLSearchParams(window.location.search).get('next');
+    router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : data.role === 'seller' ? '/dashboard' : data.role === 'admin' ? '/admin' : '/sites');
+  };
+
+  const handleCode = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const { data } = await api.post('/auth/login/2fa', { ticket, code });
+      signedIn(data);
+    } catch (err) {
+      const d = err.response?.data;
+      if (d?.expired) { setTicket(null); setCode(''); }
+      setError(d?.message || 'That code isn’t right.');
+      setLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -25,10 +53,12 @@ const Login = () => {
     setLoading(true);
     try {
       const { data } = await api.post('/auth/login', formData);
-      localStorage.setItem('userInfo', JSON.stringify(data));
-      // Return to the page that sent the user here (only paths on this site).
-      const next = new URLSearchParams(window.location.search).get('next');
-      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : data.role === 'seller' ? '/dashboard' : '/sites');
+      if (data.twoFactor) {
+        setTicket(data.ticket);
+        setLoading(false);
+        return;
+      }
+      signedIn(data);
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
       setLoading(false);
@@ -94,6 +124,32 @@ const Login = () => {
             </div>
           )}
 
+          {ticket ? (
+          <form onSubmit={handleCode} className="space-y-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-ink"><ShieldCheck size={18} className="text-brand-600" /> Two-step login</div>
+              <p className="text-[13px] text-slate-500">Open your authenticator app and type the 6-digit code for {BRAND.name}. Lost your phone? Type one of your backup codes instead.</p>
+              <input
+                type="text"
+                name="code"
+                inputMode="text"
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                maxLength={20}
+                value={code}
+                onChange={(e) => { setCode(e.target.value); if (error) setError(''); }}
+                placeholder="123 456"
+                aria-label="Code from your authenticator app"
+                className="w-full rounded-xl border border-slate-200 bg-surface px-4 py-3 text-center font-mono text-xl tracking-[0.3em] text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+              />
+            </div>
+            <button type="submit" disabled={loading} className="w-full bg-slate-900 text-on-dark font-medium py-3.5 rounded-xl hover:bg-slate-800 transition-all disabled:opacity-70 flex justify-center items-center gap-2">
+              {loading ? <><Loader2 size={18} className="animate-spin" /> Checking…</> : 'Sign in'}
+            </button>
+            <button type="button" onClick={() => { setTicket(null); setCode(''); setError(''); }} className="w-full text-[13px] font-medium text-slate-500 hover:text-slate-700">Use a different account</button>
+          </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
               <label className="text-[13px] font-semibold text-slate-700 ml-1">Email Address</label>
@@ -145,6 +201,7 @@ const Login = () => {
               )}
             </button>
           </form>
+          )}
 
           <p className="mt-10 text-center text-[14px] font-medium text-slate-500">
             New to {BRAND.name}?{' '}

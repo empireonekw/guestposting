@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import {
-  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2,
+  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2, ShieldCheck, UserCog,
 } from 'lucide-react';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
@@ -19,40 +19,42 @@ const menuFor = (role) => {
     return [
       { title: 'General', items: [
         { name: 'Overview', icon: LayoutGrid, path: '/admin' },
-        { name: 'Messages', icon: MessageSquare, path: '/messages', badge: 'messages' },
-        { name: 'Metrics report', icon: ClipboardCheck, path: '/admin/metrics' },
+        { name: 'Messages', icon: MessageSquare, path: '/messages', badge: 'messages', area: 'support' },
+        { name: 'Metrics report', icon: ClipboardCheck, path: '/admin/metrics', area: 'catalog' },
       ] },
       { title: 'Catalog', items: [
-        { name: 'Listings', icon: Layers, path: '/admin/listings', children: [
+        { name: 'Listings', icon: Layers, path: '/admin/listings', area: 'catalog', children: [
           { name: 'All listings', path: '/admin/listings' },
           { name: 'Add new site', path: '/add-listing' },
           { name: 'Our own sites', path: '/my-listings' },
           { name: 'Reviews of our sites', path: '/reviews' },
         ] },
-        { name: 'Services & packages', icon: Boxes, path: '/admin/services' },
-        { name: 'Niches & countries', icon: Tags, path: '/admin/taxonomy' },
+        { name: 'Services & packages', icon: Boxes, path: '/admin/services', area: 'catalog' },
+        { name: 'Niches & countries', icon: Tags, path: '/admin/taxonomy', area: 'catalog' },
       ] },
       { title: 'Marketplace', items: [
-        { name: 'Orders', icon: ShoppingBag, path: '/admin/orders' },
-        { name: 'Service orders', icon: PackageCheck, path: '/admin/service-orders', badge: 'services' },
+        { name: 'Orders', icon: ShoppingBag, path: '/admin/orders', area: 'orders' },
+        { name: 'Service orders', icon: PackageCheck, path: '/admin/service-orders', badge: 'services', area: 'orders' },
         { name: 'My orders & client posts', icon: ClipboardList, path: '/orders' },
         { name: 'Site sheets', icon: FileSpreadsheet, path: '/sheets' },
-        { name: 'Link monitor', icon: Link2, path: '/admin/links' },
-        { name: 'Reviews', icon: Star, path: '/admin/reviews' },
-        { name: 'Seller badges', icon: Award, path: '/admin/badges' },
-        { name: 'Coupons', icon: TicketPercent, path: '/admin/coupons' },
+        { name: 'Link monitor', icon: Link2, path: '/admin/links', area: 'orders' },
+        { name: 'Reviews', icon: Star, path: '/admin/reviews', area: 'reviews' },
+        { name: 'Seller badges', icon: Award, path: '/admin/badges', area: 'reviews' },
+        { name: 'Coupons', icon: TicketPercent, path: '/admin/coupons', area: 'money' },
         { name: 'Find sites', icon: Globe, path: '/sites' },
       ] },
       { title: 'People', items: [
-        { name: 'Users', icon: Users, path: '/admin/users', badge: 'sellers' },
-        { name: 'Agencies', icon: Building2, path: '/admin/agencies', badge: 'agencies' },
-        { name: 'Activity log', icon: History, path: '/admin/logs' },
+        { name: 'Users', icon: Users, path: '/admin/users', badge: 'sellers', area: 'people' },
+        { name: 'Agencies', icon: Building2, path: '/admin/agencies', badge: 'agencies', area: 'people' },
+        { name: 'Staff', icon: UserCog, path: '/admin/staff', area: 'staff' },
+        { name: 'Activity log', icon: History, path: '/admin/logs', area: 'system' },
       ] },
       { title: 'System', items: [
-        { name: 'Code flow', icon: Code2, path: '/admin/system' },
+        { name: 'Code flow', icon: Code2, path: '/admin/system', area: 'system' },
       ] },
       { title: 'Account', items: [
         { name: 'Settings', icon: Settings, path: '/profile' },
+        { name: 'Security', icon: ShieldCheck, path: '/profile/security' },
       ] },
     ];
   }
@@ -78,6 +80,7 @@ const menuFor = (role) => {
       { title: 'Account', items: [
         { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
         { name: 'Settings', icon: Settings, path: '/profile' },
+        { name: 'Security', icon: ShieldCheck, path: '/profile/security' },
       ] },
     ];
   }
@@ -97,6 +100,7 @@ const menuFor = (role) => {
     { title: 'Account', items: [
       { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
       { name: 'Settings', icon: Settings, path: '/profile' },
+        { name: 'Security', icon: ShieldCheck, path: '/profile/security' },
     ] },
   ];
 };
@@ -122,6 +126,11 @@ const Layout = ({ children }) => {
   const [waitingSellers, setWaitingSellers] = useState(0);
   const [serviceCount, setServiceCount] = useState(0);
   const [agencyCount, setAgencyCount] = useState(0);
+  // Module 11: the admin areas this team member opens (null: not known yet,
+  // show everything; the server checks every request anyway).
+  const [areas, setAreas] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('userInfo'))?.areas || null; } catch { return null; }
+  });
   const cartCount = useBuyerLists().cart.size;
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   const userId = userInfo?._id;
@@ -176,12 +185,20 @@ const Layout = ({ children }) => {
         const { data } = await api.get('/conversations/unread');
         if (!stopped) setChatCount((data.unread || 0) + (data.supportWaiting || 0));
         if (role === 'admin') {
-          const { data: w } = await api.get('/admin/users?seller=pending&limit=1');
-          if (!stopped) setWaitingSellers(w.total || 0);
-          const { data: s } = await api.get('/admin/service-orders?status=action&limit=1');
-          if (!stopped) setServiceCount(s.total || 0);
-          const { data: ag } = await api.get('/admin/agencies?status=pending&limit=1');
-          if (!stopped) setAgencyCount(ag.total || 0);
+          const { data: me } = await api.get('/admin/me');
+          if (stopped) return;
+          setAreas(me.areas);
+          const opens = (area) => me.areas.includes(area);
+          if (opens('people')) {
+            const { data: w } = await api.get('/admin/users?seller=pending&limit=1');
+            if (!stopped) setWaitingSellers(w.total || 0);
+            const { data: ag } = await api.get('/admin/agencies?status=pending&limit=1');
+            if (!stopped) setAgencyCount(ag.total || 0);
+          }
+          if (opens('orders')) {
+            const { data: s } = await api.get('/admin/service-orders?status=action&limit=1');
+            if (!stopped) setServiceCount(s.total || 0);
+          }
         }
       } catch {
         // Try again later.
@@ -226,7 +243,9 @@ const Layout = ({ children }) => {
     router.push('/login');
   };
 
-  const sections = menuFor(role);
+  const sections = menuFor(role)
+    .map((sec) => ({ ...sec, items: sec.items.filter((i) => !i.area || !areas || areas.includes(i.area)) }))
+    .filter((sec) => sec.items.length);
   const isActive = (path) => pathname === path;
   const groupOpen = (item) => openGroups[item.name] ?? item.children?.some((c) => isActive(c.path));
   const unreadCount = notifications.filter((n) => !n.isRead).length;

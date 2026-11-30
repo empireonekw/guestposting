@@ -26,6 +26,10 @@ api.interceptors.response.use(
       localStorage.removeItem('userInfo');
       window.location.href = '/login';
     }
+    // Module 11: a team member who must set up two-step login first.
+    if (error.response?.status === 403 && data?.needsTwoFactor && !window.location.pathname.startsWith('/profile/security')) {
+      window.location.href = '/profile/security?required=1';
+    }
     return Promise.reject(error);
   }
 );

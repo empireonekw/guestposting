@@ -6,6 +6,7 @@ import Order from '../models/Order';
 import Listing from '../models/Listing';
 import ActivityLog from '../models/ActivityLog';
 import logActivity from '../logger';
+import { can } from '../staff';
 import { json, readBody, serverError, queryParams, getPaging, pageInfo, escapeRegex } from '../http';
 import { str, oneOf, bool, objectId } from '../validate';
 import { isOwnerEmail } from '../owner';
@@ -100,6 +101,13 @@ export const updateUserByAdmin = async (request, params, authUser) => {
       return json({ message: "The site owner's admin account can't be changed or suspended." }, 403);
     }
 
+    // Module 11: only super admins (the Staff area) change team accounts:
+    // making someone an admin, removing it, or suspending an admin.
+    const touchesStaff = (role === 'admin' && user.role !== 'admin') || (user.role === 'admin' && ((role && role !== 'admin') || isSuspended !== undefined));
+    if (touchesStaff && !can(authUser, 'staff')) {
+      return json({ message: 'Only a super admin can change team accounts. Use Admin → Staff.' }, 403);
+    }
+
     // Our team's accounts can't be on an agency's team (Module 9).
     if (role === 'admin' && user.role !== 'admin' && user.agency) {
       return json({ message: 'This person is on an agency team. They need to leave it (or the agency owner removes them) before they can be made an admin.' }, 409);
@@ -108,6 +116,10 @@ export const updateUserByAdmin = async (request, params, authUser) => {
     const changes = [];
     if (role && role !== user.role) {
       changes.push(`role ${user.role} -> ${role}`);
+      // New team members start as managers (everything but Staff); the
+      // super admin can pick another role in Admin → Staff.
+      if (role === 'admin') user.staffRole = 'manager';
+      else if (user.role === 'admin') user.staffRole = undefined;
       user.role = role;
     }
     if (isSuspended !== undefined && isSuspended !== user.isSuspended) {

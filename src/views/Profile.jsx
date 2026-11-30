@@ -180,6 +180,15 @@ const Profile = () => {
             </div>
           </div>
 
+          <Link href="/profile/security" className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm hover:border-brand-300">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Shield size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold text-ink">Security</span>
+              <span className="block text-[13px] text-ink-soft">Two-step login: a code from your phone after your password.</span>
+            </span>
+            <ArrowRight size={16} className="text-ink-faint" />
+          </Link>
+
           {user.role === 'seller' && (
             <div className="rounded-2xl border border-brand-100 bg-brand-50 p-5 text-[13px] text-brand-900">
               <p className="font-semibold">Payouts</p>

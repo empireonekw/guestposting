@@ -13,6 +13,7 @@ import {
 import LEGAL from '@/data/legal';
 import { seesAllOrders } from '@/data/agency';
 import { OPEN_STATUSES, DISPUTE_OUTCOMES } from '@/data/orderStatus';
+import { can } from './staff';
 
 // The Module 4 order workflow: who may do what in each status, and what
 // happens when they do. The rules follow the Refund Policy and the Seller &
@@ -48,7 +49,8 @@ export const roleOf = (order, user) => {
   // Module 9: an agency's owner and managers act as the buyer on every
   // order their team placed.
   if (order.agency && idOf(order.agency) === idOf(user.agency) && seesAllOrders(user.agencyRole)) return 'buyer';
-  if (user.role === 'admin') return 'admin';
+  // Module 11: team members whose role opens orders.
+  if (can(user, 'orders')) return 'admin';
   return null;
 };
 

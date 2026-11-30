@@ -29,6 +29,7 @@ import { PRODUCTS, PRODUCT_LABEL } from '@/data/products';
 import {
   BRIEF_FIELDS, fieldShown, KIND_INFO, unitText, SO_OPEN, ITEM_STATUSES,
 } from '@/data/services';
+import { can } from './staff';
 
 // How a service or package order runs (Module 8). Our team delivers it:
 // the buyer orders with one form, our team confirms and starts, assigns it to
@@ -54,7 +55,7 @@ export const viewerOf = (order, user) => {
   // order their team placed.
   const isBuyer = idOf(order.buyer) === user.id
     || (!!order.agency && idOf(order.agency) === idOf(user.agency) && seesAllOrders(user.agencyRole));
-  const isTeam = user.role === 'admin';
+  const isTeam = can(user, 'orders');
   return isBuyer || isTeam ? { isBuyer, isTeam } : null;
 };
 

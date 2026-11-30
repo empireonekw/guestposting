@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs';
 import User, { sellerStatusOf } from '../models/User';
 import Notification from '../models/Notification';
 import sendEmail from '../sendEmail';
-import { generateToken } from '../auth';
+import { generateToken, generateLoginTicket } from '../auth';
+import { staffRoleOf, areasOfUser, mustSetUp2fa } from '../staff';
 import { json, readBody, serverError } from '../http';
 import { str, email as emailField, oneOf } from '../validate';
 import { rateLimit, firstLimited, clientIp, MINUTE, HOUR } from '../rateLimit';
@@ -13,21 +14,30 @@ import BRAND from '@/data/brand';
 // Emails are matched case-insensitively so "Ali@x.com" and "ali@x.com" are
 // the same account, including accounts created before emails were lowercased.
 const CASE_INSENSITIVE = { locale: 'en', strength: 2 };
-const findByEmail = (address) => User.findOne({ email: address }).collation(CASE_INSENSITIVE);
+export const findByEmail = (address) => User.findOne({ email: address }).collation(CASE_INSENSITIVE);
 
 // Keyed with the server secret, so a leaked hash can't be reversed by trying
 // all one million codes.
 const hashOtp = (otp) => crypto.createHmac('sha256', process.env.JWT_SECRET).update(String(otp)).digest('hex');
 const OTP_MAX_ATTEMPTS = 5;
 
-const sessionPayload = (user) => ({
+export const sessionPayload = (user) => ({
   _id: user.id,
   name: user.name,
   email: user.email,
   role: user.role,
   sellerStatus: sellerStatusOf(user),
+  // Module 11: the admin areas this person opens, and two-step login.
+  ...(user.role === 'admin' ? { staffRole: staffRoleOf(user), areas: areasOfUser(user) } : {}),
+  twoFactor: !!user.twoFactor?.enabled,
   token: generateToken(user._id, user.tokenVersion || 0),
 });
+
+// After the password (and the code, with two-step login) was right.
+export const finishLogin = async (user) => {
+  await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }, { timestamps: false });
+  return { ...sessionPayload(user), ...((await mustSetUp2fa(user)) ? { mustSetUp2fa: true } : {}) };
+};
 
 export const registerUser = async (request) => {
   try {
@@ -101,7 +111,12 @@ export const loginUser = async (request) => {
     if (user.isSuspended) {
       return json({ message: 'Your account has been suspended. Please contact support.' }, 403);
     }
-    return json(sessionPayload(user));
+    // Module 11: with two-step login the app's code comes next; the ticket
+    // proves the password was right and is good for 5 minutes.
+    if (user.twoFactor?.enabled) {
+      return json({ twoFactor: true, ticket: generateLoginTicket(user._id, user.tokenVersion || 0) });
+    }
+    return json(await finishLogin(user));
   } catch (error) {
     return serverError(error);
   }

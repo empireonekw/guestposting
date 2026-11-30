@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { areaForPage } from '@/data/staff';
 
 // Role rules from the old <ProtectedRoute allowedRoles={...}> wrappers in App.jsx.
 const allowedRolesFor = (pathname) => {
@@ -40,6 +41,11 @@ const ProtectedRoute = ({ children }) => {
       // RBAC Check: If specific roles are required and user doesn't have them
       if (allowedRoles.length > 0 && !allowedRoles.includes(userInfo.role)) {
         redirect = { to: '/sites', replace: true };
+      }
+      // Module 11: admin screens the team member's role doesn't open.
+      else if (userInfo.role === 'admin' && Array.isArray(userInfo.areas)) {
+        const area = areaForPage(pathname);
+        if (area !== '*' && !userInfo.areas.includes(area)) redirect = { to: '/admin', replace: true };
       }
     }
   }

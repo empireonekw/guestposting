@@ -19,6 +19,7 @@ import {
 import { slugify } from '@/data/niches';
 import { OPEN_STATUSES } from '@/data/orderStatus';
 import { refreshInBackground, refreshAutoFlags } from '../sitedata';
+import { can } from '../staff';
 
 // Deleted listings are kept for order history but hidden everywhere else.
 const notDeleted = { isDeleted: { $ne: true } };
@@ -234,7 +235,7 @@ const metricValues = (fields) => ({
 // A new listing document. Sites our own team adds go live straight away,
 // with their numbers counted as checked today.
 const buildListing = (fields, user) => {
-  const isAdmin = user.role === 'admin';
+  const isAdmin = can(user, 'catalog');
   const { sellerReported, ...rest } = fields;
   const listing = new Listing({
     seller: user.id,
@@ -539,12 +540,12 @@ export const updateListing = async (request, params, user) => {
     if (!listing) return json({ message: 'Listing not found' }, 404);
 
     // Only the owner or an admin can edit
-    if (listing.seller.toString() !== user.id && user.role !== 'admin') {
+    if (listing.seller.toString() !== user.id && !can(user, 'catalog')) {
       return json({ message: 'Not authorized to edit this listing' }, 403);
     }
 
     const fields = await readListingFields(await readBody(request), { partial: true });
-    if (user.role === 'admin') {
+    if (can(user, 'catalog')) {
       // An admin changing the numbers counts as a dated check by our team.
       const values = metricValues(fields);
       // DR comes from Ahrefs once we have it; nobody types over it.
@@ -587,7 +588,7 @@ export const getListingById = async (request, params, user) => {
     // listing's public fields (no seller email, seller numbers, flags or notes).
     const isOwner = String(listing.seller?._id) === String(user?.id);
     const vacation = vacationOf(listing.seller);
-    if (isOwner || user?.role === 'admin') {
+    if (isOwner || can(user, 'catalog')) {
       return json({ ...listing, seller: listing.seller && { _id: listing.seller._id, name: listing.seller.name, email: listing.seller.email, vacation } });
     }
     if (listing.status !== 'approved') return json({ message: 'Listing not found' }, 404);
@@ -608,7 +609,7 @@ export const deleteListing = async (request, params, user) => {
     const listing = await findLiveListing(params.id);
     if (!listing) return json({ message: 'Listing not found' }, 404);
 
-    if (listing.seller.toString() !== user.id && user.role !== 'admin') {
+    if (listing.seller.toString() !== user.id && !can(user, 'catalog')) {
       return json({ message: 'Not authorized to delete this listing' }, 403);
     }
 

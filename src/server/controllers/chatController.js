@@ -8,6 +8,7 @@ import { json, readBody, serverError, queryParams, getPaging, pageInfo } from '.
 import { str, objectId, oneOf, ValidationError } from '../validate';
 import { rateLimit } from '../rateLimit';
 import BRAND from '@/data/brand';
+import { can } from '../staff';
 
 // Chats:
 //   - a buyer messages a seller about a website ("direct");
@@ -15,7 +16,8 @@ import BRAND from '@/data/brand';
 //     open a support chat with any user;
 //   - admins can read every conversation, and answer support chats.
 
-const isAdmin = (user) => user.role === 'admin';
+// Module 11: team members whose role opens the support inbox.
+const isAdmin = (user) => can(user, 'support');
 const ids = (list) => list.map((x) => String(x?._id || x));
 const isParticipant = (conv, user) => ids(conv.participants).includes(user.id);
 

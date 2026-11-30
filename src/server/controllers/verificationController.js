@@ -5,11 +5,12 @@ import { json, readBody, serverError } from '../http';
 import { oneOf } from '../validate';
 import { newToken, instructions, checkOwnership } from '../verification';
 import { rateLimit } from '../rateLimit';
+import { can } from '../staff';
 
 const loadOwned = async (id, user) => {
   const listing = await Listing.findOne({ _id: id, isDeleted: { $ne: true } }).select('+verification.token');
   if (!listing) return { error: json({ message: 'Listing not found' }, 404) };
-  if (listing.seller.toString() !== user.id && user.role !== 'admin') {
+  if (listing.seller.toString() !== user.id && !can(user, 'catalog')) {
     return { error: json({ message: 'Not authorized for this listing' }, 403) };
   }
   if (!listing.domain) return { error: json({ message: 'This listing has no domain' }, 400) };

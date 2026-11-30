@@ -43,6 +43,7 @@ const sections = [
         <List
           items={[
             'Account details: your name, email address, password (stored only as a secure hash) and whether you buy or sell.',
+            'Two-step login, if you turn it on: the key your authenticator app uses (stored encrypted) and your backup codes (stored only as hashes). For our team’s accounts, their role and when they last signed in.',
             'Seller details: the websites you list, their prices and metrics, and the proof that you own a domain (a DNS record or meta tag we check).',
             'Orders: target URLs, anchor text, articles, briefs, live links and reviews.',
             'Packages and services: the business details you want listed (name, address, phone, email, opening hours) and the media contact for a press release.',

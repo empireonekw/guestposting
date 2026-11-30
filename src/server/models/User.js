@@ -96,6 +96,23 @@ const userSchema = new mongoose.Schema(
     agency: { type: mongoose.Schema.Types.ObjectId, ref: 'Agency' },
     agencyRole: { type: String, enum: ['owner', 'manager', 'member'] },
 
+    // Module 11: our team. staffRole says which admin areas this admin opens
+    // (src/data/staff.js); empty on older admins means super admin.
+    staffRole: { type: String, enum: ['super_admin', 'manager', 'support', 'moderator', 'finance'] },
+    lastLoginAt: Date,
+    // Two-step login with an authenticator app. The secret is encrypted
+    // (src/server/twoFactor.js); backup codes are stored only as hashes.
+    twoFactor: {
+      enabled: { type: Boolean, default: false },
+      secret: { type: String, select: false },
+      pendingSecret: { type: String, select: false },
+      pendingAt: Date,
+      backupCodes: { type: [String], select: false, default: undefined },
+      // The last 30-second step used, so a code can't be used twice.
+      lastStep: { type: Number, select: false },
+      enabledAt: Date,
+    },
+
     // --- FINANCIAL WALLET FIELDS ---
     balance: { 
       type: Number, 

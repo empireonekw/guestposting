@@ -10,13 +10,14 @@ import { ownFile } from '../files';
 import { rateLimit, MINUTE } from '../rateLimit';
 import BRAND from '@/data/brand';
 import { roleOf } from '../orderFlow';
+import { can } from '../staff';
 
 // The order's buyer and seller use its chat; admins can read it and answer
 // as our support team (for disputes and stuck orders).
 // An agency's owner and managers write on the buyer's side (Module 9).
 const isParticipant = (order, user) =>
   order.buyer.toString() === user.id || order.seller.toString() === user.id || roleOf(order, user) === 'buyer';
-const canUse = (order, user) => isParticipant(order, user) || user.role === 'admin';
+const canUse = (order, user) => isParticipant(order, user) || can(user, 'orders');
 const MAX_ATTACHMENTS = 3;
 
 export const sendMessage = async (request, params, user) => {
