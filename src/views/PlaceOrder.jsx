@@ -3,18 +3,20 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, Send, ShieldCheck, Clock, FileText, PenLine } from 'lucide-react';
+import { ArrowLeft, Loader2, Send, ShieldCheck, Clock, FileText, PenLine, ScanText } from 'lucide-react';
 import api from '@/lib/api';
 import useSession from '@/lib/useSession';
 import { refreshLists } from '@/lib/buyerLists';
 import Button from '@/components/ui/Button';
-import { Field, Input, Textarea } from '@/components/ui/Field';
+import { Field, Input, Textarea, Select } from '@/components/ui/Field';
+import { FindingList, CheckStats } from '@/components/content/ContentFindings';
+import { RESTRICTED_TOPICS } from '@/data/listingOptions';
 import ArticleEditor from '@/components/editor/ArticleEditor';
 import CouponField from '@/components/buying/CouponField';
 import { useAgencyCheckout, agencyOff, ProjectSelect, AgencyDiscountLine } from '@/components/agency/AgencyCheckout';
 import { AwayNotice } from '@/components/seller/SellerBadges';
 import { compact, money } from '@/lib/format';
-import { productPrice } from '@/data/products';
+import { productPrice, topicExtra } from '@/data/products';
 
 // One-form ordering: everything the publisher needs (the article or the
 // topic, target URL and anchor text; for a link insertion just the link) is sent with the order, so they can
@@ -36,6 +38,10 @@ const PlaceOrder = () => {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState('');
+  // Module 10: a restricted topic (extra price) and the article check.
+  const [topic, setTopic] = useState('');
+  const [check, setCheck] = useState(null);
+  const [checking, setChecking] = useState(false);
 
   // ?product=link_insertion opens the link insertion form.
   useEffect(() => {
@@ -48,7 +54,27 @@ const PlaceOrder = () => {
       .catch((err) => setLoadError(err.response?.status === 404 ? 'This website is no longer available.' : 'Could not load this website.'));
   }, [id]);
 
-  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); setFormError(''); };
+  const set = (k, v) => {
+    setF((x) => ({ ...x, [k]: v }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+    setFormError('');
+    if (['articleHtml', 'anchorText', 'targetUrl'].includes(k)) setCheck(null);
+  };
+  const chooseTopic = (v) => { setTopic(v); setCoupon(null); setCheck(null); };
+
+  const runCheck = async () => {
+    if (!f.articleHtml || words < 1) { setErrors((e) => ({ ...e, articleHtml: 'Paste your article first.' })); return; }
+    setChecking(true);
+    try {
+      const { data } = await api.post('/content-check', {
+        listingId: id, articleHtml: f.articleHtml, anchorText: f.anchorText.trim() || undefined, targetUrl: f.targetUrl.trim() || undefined, topic: topic || undefined,
+      });
+      setCheck(data);
+    } catch (e2) {
+      setCheck({ error: e2.response?.data?.message || 'Could not check the article.' });
+    }
+    setChecking(false);
+  };
 
   const sellsInsertion = listing?.linkInsertionPrice > 0;
   const insertion = product === 'link_insertion' && sellsInsertion;
@@ -80,6 +106,7 @@ const PlaceOrder = () => {
         projectId: projectId || undefined,
         ...(!insertion && f.contentSource === 'buyer' ? { articleHtml: f.articleHtml || undefined, articleLink: f.articleLink.trim() || undefined } : {}),
         ...(coupon ? { couponCode: coupon.code } : {}),
+        ...(topic ? { topic } : {}),
       };
       const { data } = await api.post('/orders', body);
       refreshLists();
@@ -87,7 +114,7 @@ const PlaceOrder = () => {
     } catch (e2) {
       const message = e2.response?.data?.message || 'Could not place the order. Please try again.';
       const field = e2.response?.data?.field;
-      if (field && ['targetUrl', 'anchorText', 'articleHtml', 'articleLink', 'contentNotes', 'clientName', 'insertPage'].includes(field)) setErrors({ [field]: message });
+      if (field && ['targetUrl', 'anchorText', 'articleHtml', 'articleLink', 'contentNotes', 'clientName', 'insertPage', 'topic'].includes(field)) setErrors({ [field]: message });
       else setFormError(message);
       setSending(false);
     }
@@ -104,7 +131,9 @@ const PlaceOrder = () => {
   if (!listing) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 size={26} className="animate-spin text-brand-500" /></div>;
 
   const away = listing.seller?.vacation;
-  const price = productPrice(listing, insertion ? 'link_insertion' : 'guest_post');
+  const topics = RESTRICTED_TOPICS.filter((t) => listing.allowed?.[t.key]);
+  const extra = topicExtra(listing, topic);
+  const price = productPrice(listing, insertion ? 'link_insertion' : 'guest_post') + extra;
   const writes = !insertion && f.contentSource === 'seller';
   const days = (listing.turnaroundDays ?? 3) + (writes ? 2 : 0);
   const forOthers = user && user.role !== 'buyer';
@@ -190,6 +219,35 @@ const PlaceOrder = () => {
             <Textarea id="contentNotes" value={f.contentNotes} onChange={(e) => set('contentNotes', e.target.value)} maxLength={5000} placeholder={writes ? 'Topic, angle, word count, keywords to use…' : insertion ? 'A sentence to put the link in, or anything else the publisher should know (optional)' : 'Anything else the publisher should know (optional)'} error={errors.contentNotes} />
           </Field>
 
+          {topics.length > 0 && (
+            <Field label="Is it about a special topic?" htmlFor="topic" error={errors.topic} hint="Some topics cost extra on this site. Choose it if your post is about one of them.">
+              <Select id="topic" value={topic} onChange={(e) => chooseTopic(e.target.value)}>
+                <option value="">No, a normal topic</option>
+                {topics.map((t) => {
+                  const x = topicExtra(listing, t.key);
+                  return <option key={t.key} value={t.key}>{t.label}{x > 0 ? ` (+${money(x)})` : ''}</option>;
+                })}
+              </Select>
+            </Field>
+          )}
+
+          {!insertion && !writes && f.articleHtml && (
+            <div className="rounded-xl border border-line bg-canvas p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[14px] font-semibold text-ink">Check your article</p>
+                <Button type="button" size="sm" variant="secondary" onClick={runCheck} loading={checking}><ScanText size={14} /> {check ? 'Check again' : 'Check it now'}</Button>
+              </div>
+              <p className="mt-1 text-[12.5px] text-ink-soft">Length, links, keyword stuffing, topics, copied or machine-written text. Only warnings: you can still order.</p>
+              {check?.error && <p className="mt-3 text-[13px] text-danger">{check.error}</p>}
+              {check && !check.error && (
+                <div className="mt-3 space-y-2">
+                  <FindingList findings={check.findings} />
+                  <CheckStats stats={check.stats} />
+                </div>
+              )}
+            </div>
+          )}
+
           <ProjectSelect info={agency} value={projectId} onChange={setProjectId} />
 
           <Field label={agency ? 'Client name (optional)' : 'Client or project (optional)'} htmlFor="clientName" hint={agency && projectId ? 'Leave empty to use the project’s client name.' : forOthers ? 'Ordering for a client? Only you and our team see this; the publisher doesn’t.' : 'For your own records. The publisher doesn’t see it.'}>
@@ -209,7 +267,8 @@ const PlaceOrder = () => {
               </span>
             </div>
             <AgencyDiscountLine info={agency} amount={coupon ? coupon.total : price} className="mt-2" />
-            <div className="mt-3"><CouponField body={{ listingIds: [listing._id], product: insertion ? 'link_insertion' : 'guest_post' }} applied={coupon} onApply={setCoupon} /></div>
+            {extra > 0 && <p className="mt-2 text-[12.5px] text-ink-soft">Includes {money(extra)} for the {RESTRICTED_TOPICS.find((t) => t.key === topic)?.label.toLowerCase()} topic.</p>}
+            <div className="mt-3"><CouponField body={{ listingIds: [listing._id], product: insertion ? 'link_insertion' : 'guest_post', ...(topic ? { topic } : {}) }} applied={coupon} onApply={setCoupon} /></div>
             <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
               <li className="flex gap-2"><Clock size={15} className="mt-0.5 shrink-0 text-brand-600" /> {insertion ? 'Added' : 'Published'} within about {days} day{days === 1 ? '' : 's'}</li>
               <li className="flex gap-2"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-600" /> We check your link when it goes live, then every month</li>

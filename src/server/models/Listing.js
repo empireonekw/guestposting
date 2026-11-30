@@ -68,6 +68,12 @@ const listingSchema = new mongoose.Schema(
       pharmacy: { type: Boolean, default: false },
       sports: { type: Boolean, default: false },
     },
+    // Module 10: an extra price for an accepted restricted topic, added to
+    // the guest post or link insertion price ({ crypto: 30 }).
+    topicPrices: {
+      crypto: { type: Number, min: 0 },
+      pharmacy: { type: Number, min: 0 },
+    },
 
     // Prices and timing
     linkInsertionPrice: { type: Number, min: 0 },

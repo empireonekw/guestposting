@@ -91,8 +91,9 @@ const TOOLS = [
   {
     title: 'Free SEO tools',
     items: [
-      { label: 'DA / DR checker', icon: Gauge },
-      { label: 'Dofollow link checker', icon: Link2 },
+      { label: 'Website authority checker', href: '/tools/authority-checker', icon: Gauge, note: 'Authority and age, 20 at a time' },
+      { label: 'Dofollow link checker', href: '/tools/link-checker', icon: Link2, note: 'Is the link there, and dofollow?' },
+      { label: 'Blog', href: '/blog', icon: Newspaper, note: 'Guides on link building' },
     ],
   },
 ];
@@ -260,27 +261,42 @@ const accountLinks = (user) => {
 };
 
 
-// A thin line on top of every public page. Dismissing it is remembered.
-const PROMO_KEY = 'promo-dismissed-1';
+// A thin line on top of every public page. Its text is edited in Admin →
+// Announcement bar (Module 12); closing it is remembered until the message
+// changes.
 const PromoBar = () => {
-  const [hidden, setHidden] = useState(false);
+  const [a, setA] = useState(null);
   useEffect(() => {
-    try { if (localStorage.getItem(PROMO_KEY)) setHidden(true); } catch { /* storage blocked */ }
+    let stopped = false;
+    fetch('/api/announcement').then((r) => (r.ok ? r.json() : null)).then((data) => {
+      if (stopped || !data?.enabled) return;
+      try { if (localStorage.getItem(`promo-dismissed-${data.version}`)) return; } catch { /* storage blocked */ }
+      setA(data);
+    }).catch(() => {});
+    return () => { stopped = true; };
   }, []);
-  if (hidden) return null;
+  if (!a) return null;
   const close = () => {
-    setHidden(true);
-    try { localStorage.setItem(PROMO_KEY, '1'); } catch { /* storage blocked */ }
+    try { localStorage.setItem(`promo-dismissed-${a.version}`, '1'); } catch { /* storage blocked */ }
+    setA(null);
   };
+  const external = /^https?:/.test(a.href || '');
+  const inner = (
+    <>
+      {a.label && <span className="font-semibold text-white">{a.label}</span>} {a.text}{' '}
+      {a.linkText && <span className="hidden font-semibold text-accent-300 underline-offset-4 group-hover:underline sm:inline">{a.linkText}</span>}
+      {a.href && <ArrowRight size={13} className="ml-1 inline transition group-hover:translate-x-0.5" />}
+    </>
+  );
   return (
     <div className="bg-aurora relative z-[51] text-[13px] text-mist/90">
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-2 px-10 sm:px-6">
         <Sparkles size={14} className="shrink-0 text-accent-300" aria-hidden="true" />
-        <Link href="/packages" className="group truncate">
-          <span className="font-semibold text-white">New:</span> link packages and niche edits.{' '}
-          <span className="hidden font-semibold text-accent-300 underline-offset-4 group-hover:underline sm:inline">Let our team pick the sites</span>
-          <ArrowRight size={13} className="ml-1 inline transition group-hover:translate-x-0.5" />
-        </Link>
+        {a.href
+          ? (external
+            ? <a href={a.href} target="_blank" rel="noopener noreferrer" className="group truncate">{inner}</a>
+            : <Link href={a.href} className="group truncate">{inner}</Link>)
+          : <span className="truncate">{inner}</span>}
         <button type="button" onClick={close} aria-label="Hide this message" className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-full text-mist/70 hover:bg-white/10 hover:text-white sm:right-4">
           <X size={14} />
         </button>

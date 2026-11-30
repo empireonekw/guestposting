@@ -27,6 +27,9 @@ import './models/Agency';
 import './models/Project';
 import './models/AgencyTier';
 import './models/Setting';
+import './models/Post';
+import './models/ContactMessage';
+import './models/Referral';
 
 // One connection per mongoose copy, shared across route handlers and
 // surviving dev hot reloads. The cache lives on the mongoose object, not on

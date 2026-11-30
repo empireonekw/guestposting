@@ -2,7 +2,9 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import User, { sellerStatusOf } from '../models/User';
 import Notification from '../models/Notification';
-import sendEmail from '../sendEmail';
+import sendEmail, { sendEmailInBackground } from '../sendEmail';
+import { renderEmail } from '../emailTemplates';
+import { recordReferral } from '../referrals';
 import { generateToken, generateLoginTicket } from '../auth';
 import { staffRoleOf, areasOfUser, mustSetUp2fa } from '../staff';
 import { json, readBody, serverError } from '../http';
@@ -75,6 +77,13 @@ export const registerUser = async (request) => {
         })));
       }
     }
+    // Module 12: a referral link brought them here (the code is checked;
+    // nothing happens for an unknown one).
+    await recordReferral(user, body.ref).catch((err) => console.error('Referral failed:', err.message));
+    // Module 12: the editable welcome email, sent after replying.
+    renderEmail('welcome', { name, link: '/sites' }, { link: '/sites' })
+      .then((mail) => sendEmailInBackground({ email: address, subject: mail.subject, html: mail.html, text: mail.text }, 'Welcome email'))
+      .catch((err) => console.error('Welcome email failed:', err.message));
     return json(sessionPayload(user), 201);
   } catch (error) {
     return serverError(error);
@@ -147,11 +156,9 @@ export const forgotPassword = async (request) => {
     await user.save();
 
     try {
-      await sendEmail({
-        email: user.email,
-        subject: `${BRAND.name}: your password reset code`,
-        text: `Your password reset code is: ${otp}\n\nThis code is valid for 10 minutes. If you did not request this, please ignore this email.`,
-      });
+      // Module 12: the editable "password reset" template.
+      const mail = await renderEmail('password_reset', { name: user.name || '', code: otp });
+      await sendEmail({ email: user.email, subject: mail.subject, html: mail.html, text: mail.text });
     } catch (err) {
       console.error('Password reset email failed:', err.message);
       user.resetPasswordOtp = undefined;

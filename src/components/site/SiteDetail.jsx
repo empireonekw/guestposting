@@ -156,7 +156,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
                 {RESTRICTED_TOPICS.map((t) => (
                   <li key={t.key} className="flex items-center gap-2 text-sm">
                     {listing.allowed?.[t.key]
-                      ? <><Check size={15} className="text-success" /><span className="text-ink">{t.label}</span></>
+                      ? <><Check size={15} className="text-success" /><span className="text-ink">{t.label}{listing.topicPrices?.[t.key] > 0 ? <span className="text-ink-faint"> · +${listing.topicPrices[t.key]}</span> : null}</span></>
                       : <><X size={15} className="text-ink-faint" /><span className="text-ink-faint">{t.label}</span></>}
                   </li>
                 ))}

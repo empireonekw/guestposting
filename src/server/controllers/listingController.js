@@ -128,6 +128,14 @@ const readListingFields = async (body, { partial = false } = {}) => {
   });
   // Blocked topics are switched off on every save, clearing older ticks.
   BLOCKED_TOPICS.forEach((key) => { allowed[key] = false; });
+  // Module 10: an extra price per accepted topic. Empty clears it.
+  const pricesIn = body.topicPrices && typeof body.topicPrices === 'object' ? body.topicPrices : {};
+  const topicPrices = {};
+  RESTRICTED_TOPICS.forEach(({ key, label }) => {
+    if (!(key in pricesIn)) return;
+    const raw = pricesIn[key];
+    topicPrices[key] = raw === '' || raw === null ? null : num(raw, `topicPrices.${key}`, `${label} extra price`, { required: false, min: 0, max: MAX_PRICE });
+  });
 
   const address = partial ? undefined : urlField(body.url, 'url', 'Website URL');
   if (address && isIP(new URL(address).hostname.replace(/^\[|\]$/g, ''))) {
@@ -174,6 +182,7 @@ const readListingFields = async (body, { partial = false } = {}) => {
   }
   // Partial edits only touch the topics that were sent.
   Object.entries(allowed).forEach(([key, v]) => { cleaned[`allowed.${key}`] = v; });
+  Object.entries(topicPrices).forEach(([key, v]) => { if (v !== undefined) cleaned[`topicPrices.${key}`] = v; });
   return cleaned;
 };
 
@@ -258,6 +267,11 @@ const nest = (fields) => {
     if (key.startsWith('allowed.')) {
       out.allowed = out.allowed || {};
       out.allowed[key.slice(8)] = value;
+    } else if (key.startsWith('topicPrices.')) {
+      if (value !== null) {
+        out.topicPrices = out.topicPrices || {};
+        out.topicPrices[key.slice(12)] = value;
+      }
     } else {
       out[key] = value;
     }

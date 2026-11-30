@@ -15,6 +15,8 @@ import OrderDispute from '@/components/order/OrderDispute';
 import OrderChat from '@/components/order/OrderChat';
 import LinkCard from '@/components/order/LinkCard';
 import ArticleView from '@/components/order/ArticleView';
+import ContentCheckCard from '@/components/content/ContentFindings';
+import { RESTRICTED_TOPICS } from '@/data/listingOptions';
 import ReviewCard from '@/components/seller/ReviewCard';
 import { FileLink } from '@/components/order/OrderFiles';
 import { STATUS_LABEL, STATUS_TONE, WAITING_ON } from '@/data/orderStatus';
@@ -44,6 +46,7 @@ const EVENT_TEXT = {
   link_escalated: 'Link not fixed in time: passed to our team',
   link_resolved: 'Lost-link case settled',
   own_post: 'Post logged on your own site',
+  content_fix: 'Our team asked for changes to the article',
 };
 const WHO = { buyer: 'Buyer', seller: 'Publisher', admin: 'Our team', system: 'Automatic' };
 
@@ -214,6 +217,7 @@ const OrderDetails = () => {
           <OrderActions order={order} onAct={act} busy={busy} />
           <OrderDispute order={order} onAct={act} busy={busy} />
           <LinkCard order={order} onAct={act} busy={busy} />
+          <ContentCheckCard check={order.contentCheck} role={role} />
 
           {/* What was ordered and delivered */}
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
@@ -227,6 +231,7 @@ const OrderDetails = () => {
                   <ArticleView html={order.articleHtml} words={order.articleWords} domain={domain} />
                 </Row>
               )}
+              {order.topic && <Row label="Topic">{RESTRICTED_TOPICS.find((t) => t.key === order.topic)?.label || order.topic}{order.topicExtra > 0 ? ` (+${money(order.topicExtra)} included in the price)` : ''}</Row>}
               {order.insertPage && <Row label="Add the link to"><ExtLink href={order.insertPage} /></Row>}
               {order.targetUrl && <Row label="Target URL"><ExtLink href={order.targetUrl} /></Row>}
               {order.anchorText && <Row label="Anchor text">{order.anchorText}</Row>}

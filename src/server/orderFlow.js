@@ -1,5 +1,8 @@
 import Order from './models/Order';
 import User from './models/User';
+import Listing from './models/Listing';
+import { attachContentCheck } from './contentCheck';
+import { referralOnCompleted } from './referrals';
 import { notify, addEvent, site } from './orderEvents';
 import { ValidationError, str, url as urlField, num, oneOf } from './validate';
 import { ownFile } from './files';
@@ -198,6 +201,8 @@ export const completeOrder = async (order, { by, role, completedBy, note }) => {
   await order.save(); // optimistic concurrency: a second, parallel completion fails here
   if (order.paymentStatus === 'paid' && order.sellerEarning > 0) await User.updateOne({ _id: idOf(order.seller) }, { $inc: { balance: order.sellerEarning } });
   refreshSellerSoon(order.seller); // Module 7: rating, delivery record, badges
+  // Module 12: a referred friend's first paid order earns the referral reward.
+  await referralOnCompleted(order).catch((err) => console.error('Referral reward failed:', err.message));
 };
 
 export const cancelOrder = async (order, { by, role, reason, refund = true }) => {
@@ -257,6 +262,11 @@ export const runAction = async (order, user, role, body) => {
       });
       applyBrief(order, brief, now);
       addEvent(order, { ...who, type: 'brief' });
+      // Module 10: check a pasted article (warnings only).
+      if (order.articleHtml) {
+        const listing = await Listing.findById(order.listing?._id || order.listing).select('domain allowed topicPrices linksPerPost').lean();
+        await attachContentCheck(order, listing || {});
+      }
       await order.save();
       await notify(order, ['seller'], `${briefReadyText(order)} by ${order.dueAt.toDateString()}.`, { from: user.id, emailSubject: `Ready to publish: ${site(order)}` });
       return 'Brief sent. The publisher can start now.';

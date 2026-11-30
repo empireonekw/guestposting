@@ -3,6 +3,7 @@ import 'flag-icons/css/flag-icons.min.css';
 import './globals.css';
 import BRAND from '@/data/brand';
 import ThemeScript from '@/components/theme/ThemeScript';
+import RefCapture from '@/components/marketing/RefCapture';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 // Headings: an editorial serif.
@@ -47,7 +48,10 @@ export default function RootLayout({ children }) {
       <head>
         <ThemeScript />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <RefCapture />
+        {children}
+      </body>
     </html>
   );
 }

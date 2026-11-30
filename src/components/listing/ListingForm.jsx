@@ -18,7 +18,7 @@ const FIELD_STEP = {
   url: 0, niches: 0, language: 0, country: 0, description: 0,
   dr: 1, da: 1, authorityScore: 1, traffic: 1, keywords: 1, semrushTraffic: 1, topCountries: 1,
   linkType: 2, linkValidity: 2, linksPerPost: 2, googleNews: 2, markedSponsored: 2, acceptsSitewide: 2,
-  acceptsForeignLanguage: 2, sampleUrls: 2, contentRules: 2, casino: 2, cbd: 2, crypto: 2, pharmacy: 2, sports: 2,
+  acceptsForeignLanguage: 2, sampleUrls: 2, contentRules: 2, casino: 2, cbd: 2, crypto: 2, pharmacy: 2, sports: 2, 'topicPrices.crypto': 2, 'topicPrices.pharmacy': 2,
   price: 3, linkInsertionPrice: 3, turnaroundDays: 3,
 };
 
@@ -29,6 +29,7 @@ const EMPTY = {
   linkType: 'dofollow', linkValidity: 'permanent', linksPerPost: '1',
   googleNews: false, markedSponsored: false, acceptsSitewide: false, acceptsForeignLanguage: false,
   allowed: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, false])),
+  topicPrices: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, ''])),
   sampleUrls: [''], contentRules: '',
   price: '', linkInsertionPrice: '', turnaroundDays: '3',
 };
@@ -52,6 +53,7 @@ const fromListing = (l) => ({
   googleNews: !!l.googleNews, markedSponsored: !!l.markedSponsored,
   acceptsSitewide: !!l.acceptsSitewide, acceptsForeignLanguage: !!l.acceptsForeignLanguage,
   allowed: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, !!l.allowed?.[t.key]])),
+  topicPrices: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, str(l.topicPrices?.[t.key])])),
   sampleUrls: l.sampleUrls?.length ? l.sampleUrls : [''],
   contentRules: l.contentRules || '',
   price: str(l.price), linkInsertionPrice: str(l.linkInsertionPrice), turnaroundDays: str(l.turnaroundDays ?? 3),
@@ -75,6 +77,8 @@ const toPayload = (f, { includeUrl }) => ({
   acceptsSitewide: f.acceptsSitewide,
   acceptsForeignLanguage: f.acceptsForeignLanguage,
   allowed: f.allowed,
+  // Module 10: an extra price for an accepted topic (empty: no extra).
+  topicPrices: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, f.allowed[t.key] ? f.topicPrices[t.key] : ''])),
   sampleUrls: f.sampleUrls.map((u) => u.trim()).filter(Boolean),
   contentRules: f.contentRules,
   price: f.price,
@@ -418,6 +422,16 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
                   <Checkbox key={t.key} label={t.label} checked={!!form.allowed[t.key]} onChange={(e) => setAllowed(t.key, e.target.checked)} />
                 ))}
               </div>
+              {RESTRICTED_TOPICS.some((t) => form.allowed[t.key]) && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {RESTRICTED_TOPICS.filter((t) => form.allowed[t.key]).map((t) => (
+                    <Field key={t.key} label={`${t.label}: extra price`} htmlFor={`tp-${t.key}`} error={errors[`topicPrices.${t.key}`]} hint="Added to the price. Empty: no extra.">
+                      <Input id={`tp-${t.key}`} type="number" min="0" step="1" inputMode="decimal" prefix="$" value={form.topicPrices[t.key]}
+                        onChange={(e) => setForm((f) => ({ ...f, topicPrices: { ...f.topicPrices, [t.key]: e.target.value } }))} error={errors[`topicPrices.${t.key}`]} />
+                    </Field>
+                  ))}
+                </div>
+              )}
             </Field>
             <Field label="Sample posts" error={errors.sampleUrls} hint={`Up to ${MAX_SAMPLE_URLS} links to sponsored posts already on the site.`}>
               <div className="space-y-2">

@@ -6,7 +6,7 @@ import { rateLimit, MINUTE } from '../rateLimit';
 import { PUBLIC_FIELDS, toPlain, hiddenSellerIds, withPublicSellers } from '../listingSearch';
 import { SELLER_FIELDS } from '../reputation';
 import { findOption } from '../services';
-import { PRODUCTS, productPrice } from '@/data/products';
+import { PRODUCTS, productPrice, topicExtra } from '@/data/products';
 import { checkoutContext } from '../agency';
 import { placeOrders, checkListings, checkCoupon, couponSummary, cents, awayText, MAX_CHECKOUT } from '../buying';
 
@@ -208,7 +208,9 @@ export const previewCoupon = async (request, params, user) => {
       if (!ids.length) return json({ message: 'Add a website to your cart first.' }, 400);
       const productOf = product ? () => product : cart.productOf;
       const { ok } = await checkListings(ids, user, productOf);
-      subtotal = cents(ok.reduce((sum, l) => sum + productPrice(l, productOf(l._id)), 0));
+      // Module 10: the order form's restricted topic adds the site's extra price.
+      const topic = typeof body.topic === 'string' ? body.topic : '';
+      subtotal = cents(ok.reduce((sum, l) => sum + productPrice(l, productOf(l._id)) + topicExtra(l, topic), 0));
     }
     const { coupon, discount } = await checkCoupon(body.code, user, subtotal);
     return json({

@@ -45,10 +45,11 @@ const sections = [
             'Account details: your name, email address, password (stored only as a secure hash) and whether you buy or sell.',
             'Two-step login, if you turn it on: the key your authenticator app uses (stored encrypted) and your backup codes (stored only as hashes). For our team’s accounts, their role and when they last signed in.',
             'Seller details: the websites you list, their prices and metrics, and the proof that you own a domain (a DNS record or meta tag we check).',
-            'Orders: target URLs, anchor text, articles, briefs, live links and reviews.',
+            'Orders: target URLs, anchor text, articles, briefs, live links and reviews. Articles you paste are checked automatically on our own servers (length, links, topics, and whether they match an article already sent here); no outside service sees them.',
             'Packages and services: the business details you want listed (name, address, phone, email, opening hours) and the media contact for a press release.',
             'Agency accounts: the agency’s name, website, country, size and description, its logo and report details, its client projects, and the email addresses of people it invites.',
-            'Messages you send in the site’s chat, and messages sent through our contact form.',
+            'Messages you send in the site’s chat, and messages sent through our contact form (kept as a support ticket with our replies).',
+            'Referrals: who invited you, if you signed up with someone’s referral link, and the rewards earned. The person who invited you sees only your first name and whether a reward was earned.',
             'Payout details for sellers. Identity and bank details for payouts are given directly to Stripe, not to us.',
           ]}
         />
@@ -143,6 +144,8 @@ const sections = [
           items={[
             <><code>userInfo</code>: keeps you signed in. It is removed when you sign out.</>,
             <><code>sidebarCollapsed</code>: remembers whether you folded the dashboard menu.</>,
+            <><code>referral</code>: a referral code from a link you opened, kept for 30 days so the person who invited you is credited if you sign up.</>,
+            <><code>promo-dismissed-…</code>: remembers that you closed the announcement bar.</>,
           ]}
         />
         <P>Cloudflare may set strictly necessary security cookies, and Stripe sets its own cookies on its payment pages to prevent fraud.</P>
@@ -157,6 +160,7 @@ const sections = [
         items={[
           'Account, listing and message data: while your account is open. When you close it, we delete or anonymise it within 30 days.',
           `Order, payment and payout records: ${LEGAL.dataRetentionYears} years, because tax and accounting law requires it.`,
+          'Contact form messages: 2 years after the last reply, then deleted.',
           'Password reset codes: 10 minutes. Rate-limit and visitor counts: minutes, in memory only.',
           'Server logs: only as long as needed to run and secure the site, normally a few weeks.',
         ]}

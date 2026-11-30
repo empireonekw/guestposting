@@ -23,6 +23,8 @@ import { placeOrders } from '../buying';
 import { checkoutContext } from '../agency';
 import { viewerOf } from '../serviceFlow';
 import { PRODUCTS } from '@/data/products';
+import { RESTRICTED_TOPICS } from '@/data/listingOptions';
+import { checkArticle, publicCheck, isFlagged, levelOf } from '../contentCheck';
 
 // POST /api/orders { listingId, product?, couponCode?, clientName?, projectId?, ...brief }: the
 // one-form order. The brief (who writes, article, target URL, anchor text)
@@ -41,7 +43,8 @@ export const createOrder = async (request, params, user) => {
     const listing = product === 'link_insertion' ? await Listing.findById(listingId).select('domain').lean() : null;
     const brief = readBrief(body, { product, domain: (listing?.domain || '').toLowerCase() });
     const agency = await checkoutContext(user, body.projectId || undefined);
-    const { orders } = await placeOrders(user, [listingId], { couponCode, brief, clientName, productOf: () => product, agency });
+    const topic = oneOf(body.topic, 'topic', 'Topic', RESTRICTED_TOPICS.map((t) => t.key), { required: false }) || undefined;
+    const { orders } = await placeOrders(user, [listingId], { couponCode, brief, clientName, productOf: () => product, agency, topic });
     return json(orders[0], 201);
   } catch (error) {
     return serverError(error);
@@ -191,6 +194,8 @@ const detailView = (order, role) => {
     delete o.project;
     delete o.agencyDiscount;
   }
+  // Module 10: the article check, without other customers' orders.
+  o.contentCheck = publicCheck(o.contentCheck, role) || undefined;
   return {
     ...o,
     viewerRole: role,
@@ -224,7 +229,7 @@ const detailExtras = async (order, role) => {
 
 const loadOrder = (id) => Order.findById(id)
   .populate('project', 'name clientName')
-  .populate('listing', 'url domain category price turnaroundDays contentRules linkType')
+  .populate('listing', 'url domain category price turnaroundDays contentRules linkType linksPerPost allowed topicPrices')
   .populate('buyer', 'name email')
   .populate('seller', 'name email')
   .populate('events.by', 'name')
@@ -388,6 +393,39 @@ export const logOwnPost = async (request, params, user) => {
     addEvent(order, { by: user.id, role: 'seller', type: 'own_post', note: clientName ? `For ${clientName}` : undefined });
     await order.save();
     return json({ _id: order._id, verdict: check.verdict, problems: check.problems }, 201);
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
+// POST /api/content-check { listingId, articleHtml, anchorText?, targetUrl?, topic? }:
+// checks an article before ordering (Module 10). Nothing is saved; the same
+// check runs again when the order is placed.
+export const previewContentCheck = async (request, params, user) => {
+  try {
+    const limited = rateLimit('content-check', user.id, { limit: 30, windowMs: 10 * MINUTE });
+    if (limited) return limited;
+    const body = await readBody(request);
+    const listingId = objectId(body.listingId, 'listingId', 'Listing');
+    const listing = await Listing.findById(listingId).select('domain allowed topicPrices linksPerPost').lean();
+    if (!listing) return json({ message: 'This website is no longer available.' }, 404);
+    const html = cleanArticle(body.articleHtml, { required: true, minWords: 1 });
+    const topic = oneOf(body.topic, 'topic', 'Topic', RESTRICTED_TOPICS.map((t) => t.key), { required: false }) || undefined;
+    const result = await checkArticle({
+      html,
+      anchorText: str(body.anchorText, 'anchorText', 'Anchor text', { required: false, max: 200 }),
+      targetUrl: str(body.targetUrl, 'targetUrl', 'Target URL', { required: false, max: 2048 }),
+      listing,
+      topic,
+      buyerId: user.id,
+    });
+    return json({
+      level: levelOf(result.findings),
+      flagged: isFlagged(result.findings),
+      findings: result.findings,
+      topics: result.topics,
+      stats: result.stats,
+    });
   } catch (error) {
     return serverError(error);
   }

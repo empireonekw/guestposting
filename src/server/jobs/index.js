@@ -1,6 +1,7 @@
 import Listing from '../models/Listing';
 import User from '../models/User';
 import Notification from '../models/Notification';
+import ContactMessage from '../models/ContactMessage';
 import { ensureOwnerAdmin } from '../owner';
 import { checkOwnership } from '../verification';
 import {
@@ -117,6 +118,16 @@ const jobs = [
         { $unset: { resetPasswordOtp: 1, resetPasswordExpire: 1 }, $set: { resetPasswordAttempts: 0 } }
       );
       return `${res.modifiedCount} expired reset code(s) cleared`;
+    },
+  },
+  // Module 12: contact messages are kept 2 years after the last activity
+  // (Privacy Policy, "How long we keep it").
+  {
+    name: 'purge-old-contact-messages',
+    everyMs: DAY,
+    run: async () => {
+      const res = await ContactMessage.deleteMany({ lastActivityAt: { $lt: new Date(Date.now() - 730 * DAY) } });
+      return `${res.deletedCount} old contact message(s) deleted`;
     },
   },
 ];

@@ -99,6 +99,10 @@ const userSchema = new mongoose.Schema(
     // Module 11: our team. staffRole says which admin areas this admin opens
     // (src/data/staff.js); empty on older admins means super admin.
     staffRole: { type: String, enum: ['super_admin', 'manager', 'support', 'moderator', 'finance'] },
+    // Module 12: the referral program. Everyone gets a code on first use of
+    // the Refer a friend page; referredBy is who brought this person in.
+    referralCode: { type: String, uppercase: true, trim: true },
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     lastLoginAt: Date,
     // Two-step login with an authenticator app. The secret is encrypted
     // (src/server/twoFactor.js); backup codes are stored only as hashes.
@@ -142,5 +146,7 @@ export const vacationOf = (user, now = new Date()) => {
   if (!v?.on || (v.until && new Date(v.until) <= now)) return null;
   return { until: v.until || null, message: v.message || '' };
 };
+
+userSchema.index({ referralCode: 1 }, { unique: true, partialFilterExpression: { referralCode: { $type: 'string' } } });
 
 export default defineModel('User', userSchema);

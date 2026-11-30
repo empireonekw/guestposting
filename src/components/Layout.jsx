@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import {
-  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2, ShieldCheck, UserCog,
+  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2, ShieldCheck, UserCog, ShieldAlert, Inbox, Newspaper, FileText, Megaphone, Mail, Gift,
 } from 'lucide-react';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
@@ -20,6 +20,7 @@ const menuFor = (role) => {
       { title: 'General', items: [
         { name: 'Overview', icon: LayoutGrid, path: '/admin' },
         { name: 'Messages', icon: MessageSquare, path: '/messages', badge: 'messages', area: 'support' },
+        { name: 'Contact inbox', icon: Inbox, path: '/admin/inbox', badge: 'inbox', area: 'support' },
         { name: 'Metrics report', icon: ClipboardCheck, path: '/admin/metrics', area: 'catalog' },
       ] },
       { title: 'Catalog', items: [
@@ -38,10 +39,18 @@ const menuFor = (role) => {
         { name: 'My orders & client posts', icon: ClipboardList, path: '/orders' },
         { name: 'Site sheets', icon: FileSpreadsheet, path: '/sheets' },
         { name: 'Link monitor', icon: Link2, path: '/admin/links', area: 'orders' },
+        { name: 'Content checks', icon: ShieldAlert, path: '/admin/content', badge: 'content', area: 'content' },
         { name: 'Reviews', icon: Star, path: '/admin/reviews', area: 'reviews' },
         { name: 'Seller badges', icon: Award, path: '/admin/badges', area: 'reviews' },
         { name: 'Coupons', icon: TicketPercent, path: '/admin/coupons', area: 'money' },
         { name: 'Find sites', icon: Globe, path: '/sites' },
+      ] },
+      { title: 'Marketing', items: [
+        { name: 'Blog', icon: Newspaper, path: '/admin/blog', area: 'marketing' },
+        { name: 'Pages', icon: FileText, path: '/admin/pages', area: 'marketing' },
+        { name: 'Announcement bar', icon: Megaphone, path: '/admin/announcement', area: 'marketing' },
+        { name: 'Email templates', icon: Mail, path: '/admin/emails', area: 'marketing' },
+        { name: 'Referrals', icon: Gift, path: '/admin/referrals', area: 'marketing' },
       ] },
       { title: 'People', items: [
         { name: 'Users', icon: Users, path: '/admin/users', badge: 'sellers', area: 'people' },
@@ -79,6 +88,7 @@ const menuFor = (role) => {
       ] },
       { title: 'Account', items: [
         { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
+        { name: 'Refer a friend', icon: Gift, path: '/referrals' },
         { name: 'Settings', icon: Settings, path: '/profile' },
         { name: 'Security', icon: ShieldCheck, path: '/profile/security' },
       ] },
@@ -99,8 +109,9 @@ const menuFor = (role) => {
     ] },
     { title: 'Account', items: [
       { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
+      { name: 'Refer a friend', icon: Gift, path: '/referrals' },
       { name: 'Settings', icon: Settings, path: '/profile' },
-        { name: 'Security', icon: ShieldCheck, path: '/profile/security' },
+      { name: 'Security', icon: ShieldCheck, path: '/profile/security' },
     ] },
   ];
 };
@@ -126,6 +137,8 @@ const Layout = ({ children }) => {
   const [waitingSellers, setWaitingSellers] = useState(0);
   const [serviceCount, setServiceCount] = useState(0);
   const [agencyCount, setAgencyCount] = useState(0);
+  // Modules 10 and 12: flagged articles and new contact messages.
+  const [queueCounts, setQueueCounts] = useState({ content: 0, inbox: 0 });
   // Module 11: the admin areas this team member opens (null: not known yet,
   // show everything; the server checks every request anyway).
   const [areas, setAreas] = useState(() => {
@@ -194,6 +207,14 @@ const Layout = ({ children }) => {
             if (!stopped) setWaitingSellers(w.total || 0);
             const { data: ag } = await api.get('/admin/agencies?status=pending&limit=1');
             if (!stopped) setAgencyCount(ag.total || 0);
+          }
+          if (opens('content')) {
+            const { data: c } = await api.get('/admin/content?status=open&limit=1');
+            if (!stopped) setQueueCounts((x) => ({ ...x, content: c.total || 0 }));
+          }
+          if (opens('support')) {
+            const { data: m } = await api.get('/admin/inbox?status=new&limit=1');
+            if (!stopped) setQueueCounts((x) => ({ ...x, inbox: m.total || 0 }));
           }
           if (opens('orders')) {
             const { data: s } = await api.get('/admin/service-orders?status=action&limit=1');
@@ -339,6 +360,11 @@ const Layout = ({ children }) => {
                       {item.badge === 'agencies' && agencyCount > 0 && (
                         <span className={`rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${agencyCount} agency applications waiting`} title="Agency applications waiting">
                           {agencyCount}
+                        </span>
+                      )}
+                      {queueCounts[item.badge] > 0 && (
+                        <span className={`rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white ${wide ? '' : 'absolute right-1 top-1'}`} aria-label={`${queueCounts[item.badge]} waiting`} title={item.badge === 'content' ? 'Flagged articles waiting for review' : 'New contact messages'}>
+                          {queueCounts[item.badge]}
                         </span>
                       )}
                       {item.badge === 'sellers' && waitingSellers > 0 && (

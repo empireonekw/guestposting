@@ -1,8 +1,7 @@
 import User from './models/User';
 import Notification from './models/Notification';
 import { sendEmailInBackground } from './sendEmail';
-import { escapeHtml } from './escape';
-import BRAND from '@/data/brand';
+import { getTemplates, renderEmail } from './emailTemplates';
 
 // Telling buyers, sellers and our team about an order, and keeping its
 // history list. Shared by the order workflow, link monitoring and the jobs.
@@ -37,20 +36,13 @@ export const sendUpdate = async (people, { message, link, subject, from, button 
     link,
   })));
 
-  const base = (process.env.FRONTEND_URL || '').replace(/\/$/, '');
-  recipients.forEach((p) => {
+  // Module 12: the email frame is the editable "notification" template.
+  const templates = await getTemplates().catch(() => null);
+  await Promise.all(recipients.map(async (p) => {
     if (!p.email) return;
-    sendEmailInBackground({
-      email: p.email,
-      subject,
-      html: `<div style="font-family:sans-serif;max-width:560px">
-        <p>Hi ${escapeHtml(p.name || '')},</p>
-        <p>${escapeHtml(message)}</p>
-        <p><a href="${escapeHtml(base)}${link}" style="display:inline-block;background:#14110F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${escapeHtml(button)}</a></p>
-        <p style="color:#746A62;font-size:13px">${escapeHtml(BRAND.name)}</p>
-      </div>`,
-    }, 'Order email');
-  });
+    const mail = await renderEmail('notification', { name: p.name || '', message }, { button, link, subject, templates: templates || undefined });
+    sendEmailInBackground({ email: p.email, subject: mail.subject, html: mail.html, text: mail.text }, 'Order email');
+  }));
 };
 
 export const addEvent = (order, { by, role, type, note }) => {

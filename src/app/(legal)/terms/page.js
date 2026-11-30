@@ -119,6 +119,19 @@ const sections = [
     ),
   },
   {
+    id: 'referrals',
+    title: 'Referral program',
+    body: (
+      <List
+        items={[
+          'You can invite people with your personal referral link. When someone signs up with it and their first paid order is completed, you earn the reward shown on your Refer a friend page, added to your balance by our team.',
+          'One reward per person you refer. Referring yourself, creating extra accounts, or misleading people (for example with spam or fake offers) doesn’t count, and we may cancel such referrals and rewards.',
+          'We may change the reward or end the program at any time; rewards already earned are kept.',
+        ]}
+      />
+    ),
+  },
+  {
     id: 'payments',
     title: 'Prices and payments',
     body: (
@@ -153,6 +166,12 @@ const sections = [
         <P>
           Some listings accept sensitive topics such as crypto. Those orders are only allowed where the topic is legal for both the buyer and the seller,
           and the content must not offer investment advice or promise returns. We may remove content or cancel and refund orders that break these rules.
+        </P>
+        <P>
+          A publisher may charge an extra price for a sensitive topic; it is shown on the listing and added when you choose the topic on the order form.
+          Choose it whenever your article is about that topic. We check pasted articles automatically for length, links, keyword stuffing, topics, signs of
+          machine-written text and copies of articles already sent through the marketplace. These checks only warn: they never reject an order on their own.
+          Our team reviews flagged articles and may ask you to change one, or cancel the order (with a refund of anything paid) if it breaks these rules.
         </P>
       </>
     ),

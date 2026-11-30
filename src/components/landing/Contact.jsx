@@ -6,20 +6,23 @@ import api from '@/lib/api';
 import BRAND from '@/data/brand';
 
 const Contact = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle'); 
+  const [formData, setFormData] = useState({ name: '', email: '', topic: 'general', message: '' });
+  const [status, setStatus] = useState('idle');
+  // Module 12: each message becomes a ticket with a reference number.
+  const [ref, setRef] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus('loading');
     try {
-      await api.post('/contact', formData); 
+      const { data } = await api.post('/contact', formData);
+      setRef(data.ref || '');
       setStatus('success');
-      setFormData({ name: '', email: '', message: '' });
-      setTimeout(() => setStatus('idle'), 5000);
+      setFormData({ name: '', email: '', topic: 'general', message: '' });
     } catch (err) {
+      setError(err.response?.data?.message || 'Failed to send message. Try again.');
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 5000);
     }
   };
 
@@ -60,7 +63,9 @@ const Contact = () => {
                 <CheckCircle2 size={32} />
               </div>
               <h3 className="text-xl font-bold text-slate-900">Message Sent!</h3>
-              <p className="text-slate-500 mt-2">Thanks for reaching out. We'll be in touch soon.</p>
+              <p className="text-slate-500 mt-2">Thanks for reaching out. We&rsquo;ll reply by email soon.</p>
+              {ref && <p className="mt-3 text-sm font-semibold text-slate-700">Your reference: #{ref}</p>}
+              <button type="button" onClick={() => setStatus('idle')} className="mt-5 text-sm font-semibold text-brand-700 hover:underline">Send another message</button>
             </div>
           ) : (
             <>
@@ -95,6 +100,23 @@ const Contact = () => {
                 </div>
 
                 <div className="space-y-1.5">
+                  <label htmlFor="contact-topic" className="text-[13px] font-semibold text-slate-700 ml-1">What is it about?</label>
+                  <select
+                    id="contact-topic"
+                    value={formData.topic}
+                    onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3.5 font-medium outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                  >
+                    <option value="general">A general question</option>
+                    <option value="buying">Buying guest posts</option>
+                    <option value="selling">Selling on my sites</option>
+                    <option value="billing">Billing or a refund</option>
+                    <option value="partnership">Partnership or agency</option>
+                    <option value="other">Something else</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
                   <label className="text-[13px] font-semibold text-slate-700 ml-1">Message</label>
                   <textarea 
                     required
@@ -116,7 +138,7 @@ const Contact = () => {
                     <>Send Message <Send size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></>
                   )}
                 </button>
-                {status === 'error' && <p className="text-red-500 text-xs text-center">Failed to send message. Try again.</p>}
+                {status === 'error' && <p className="text-red-500 text-xs text-center">{error}</p>}
               </form>
             </>
           )}

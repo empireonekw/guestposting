@@ -8,6 +8,7 @@ import { Mail, Lock, User, Briefcase, ArrowLeft, ShieldCheck, TrendingUp, Loader
 import BRAND from '@/data/brand';
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import Logo from '@/components/ui/Logo';
+import { storedRef } from '@/components/marketing/RefCapture';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -26,7 +27,9 @@ const Register = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/register', formData);
+      // Module 12: a referral code from ?ref= (now or in the last 30 days).
+      const ref = new URLSearchParams(window.location.search).get('ref') || storedRef();
+      const { data } = await api.post('/auth/register', { ...formData, ...(ref ? { ref } : {}) });
       localStorage.setItem('userInfo', JSON.stringify(data));
       // Return to the page that sent the user here (only paths on this site),
       // for example an agency invite.

@@ -83,6 +83,35 @@ const orderSchema = new mongoose.Schema(
     agency: { type: ObjectId, ref: 'Agency' },
     project: { type: ObjectId, ref: 'Project' },
     agencyDiscount: { type: Number, default: 0 },
+    // Module 10: a restricted topic the buyer chose (crypto, pharmacy) and
+    // the site's extra price for it, already included in `price`.
+    topic: String,
+    topicExtra: { type: Number, default: 0 },
+    // Module 10: the automatic article check (server/contentCheck.js). Only
+    // warnings; flagged ones wait in Admin → Content for our team.
+    contentCheck: {
+      at: Date,
+      level: String, // ok | info | warn | high
+      flagged: Boolean,
+      findings: {
+        type: [new mongoose.Schema({ level: String, code: String, title: String, detail: String }, { _id: false })],
+        default: undefined,
+      },
+      topics: { type: [String], default: undefined },
+      stats: { words: Number, sentences: Number, links: Number, readingEase: Number, aiScore: Number },
+      copies: {
+        type: [new mongoose.Schema({ order: ObjectId, domain: String, score: Number, sameBuyer: Boolean }, { _id: false })],
+        default: undefined,
+      },
+      fingerprint: { type: [Number], default: undefined, select: false },
+      hasPrint: Boolean,
+      review: {
+        status: { type: String }, // open | cleared | asked | closed
+        note: { type: String, maxlength: 2000 },
+        by: { type: ObjectId, ref: 'User' },
+        at: Date,
+      },
+    },
 
     // Acceptance
     acceptBy: Date,
@@ -213,5 +242,8 @@ orderSchema.index({ project: 1, createdAt: -1 }, { partialFilterExpression: { pr
 orderSchema.index({ status: 1, 'link.nextCheckAt': 1 });
 orderSchema.index({ 'link.status': 1, 'link.guaranteeUntil': 1 });
 orderSchema.index({ 'link.case.status': 1 });
+// Module 10: the flagged content queue, and the copy search.
+orderSchema.index({ 'contentCheck.review.status': 1, createdAt: -1 }, { partialFilterExpression: { 'contentCheck.flagged': true } });
+orderSchema.index({ 'contentCheck.hasPrint': 1, createdAt: -1 }, { partialFilterExpression: { 'contentCheck.hasPrint': true } });
 
 export default defineModel('Order', orderSchema);

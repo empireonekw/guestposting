@@ -156,7 +156,7 @@ export const PUBLIC_FIELDS = [
   'price', 'linkInsertionPrice', 'da', 'dr', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords',
   'trafficHistory', 'language', 'country', 'topCountries',
   'linkType', 'linkValidity', 'linksPerPost', 'googleNews', 'markedSponsored', 'acceptsSitewide',
-  'acceptsForeignLanguage', 'allowed', 'turnaroundDays', 'sampleUrls', 'contentRules',
+  'acceptsForeignLanguage', 'allowed', 'topicPrices', 'turnaroundDays', 'sampleUrls', 'contentRules',
   'isVerified', 'isFeatured', 'seller', 'createdAt', 'updatedAt',
   'spamScore', 'metrics.source', 'metrics.updatedAt',
   'autoMetrics.dr', 'autoMetrics.drAt', 'autoMetrics.gpScore', 'autoMetrics.gpRank', 'autoMetrics.gpTotal',

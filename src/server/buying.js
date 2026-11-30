@@ -9,7 +9,9 @@ import { ValidationError } from './validate';
 import { addEvent, notify } from './orderEvents';
 import { applyBrief, briefReadyText } from './orderFlow';
 import { BLOCKED_NICHES } from '@/data/listingOptions';
-import { productPrice } from '@/data/products';
+import { productPrice, topicExtra } from '@/data/products';
+import { RESTRICTED_TOPICS } from '@/data/listingOptions';
+import { attachContentCheck } from './contentCheck';
 import ServiceOrder from './models/ServiceOrder';
 import { agencyDiscountOf, agencyFields, projectClientName } from './agency';
 
@@ -192,7 +194,9 @@ export const unreserveCoupon = (coupon, subtotal, discount) => Coupon.updateOne(
 // `agency`: from agency.checkoutContext() when the buyer is on an approved
 // agency's team (Module 9): the orders go under the agency (and project) and
 // get its volume discount on top of any coupon.
-export const placeOrders = async (user, listingIds, { couponCode, brief, clientName, productOf = () => 'guest_post', serviceOrder, agency } = {}) => {
+// `topic`: a restricted topic the buyer chose on the order form (crypto,
+// pharmacy); the site must accept it, and its extra price is added (Module 10).
+export const placeOrders = async (user, listingIds, { couponCode, brief, clientName, productOf = () => 'guest_post', serviceOrder, agency, topic } = {}) => {
   if (!listingIds.length) throw new ValidationError('Choose at least one website', 'listingIds');
   if (listingIds.length > MAX_CHECKOUT) {
     throw new ValidationError(`You can order at most ${MAX_CHECKOUT} websites at once`, 'listingIds');
@@ -202,7 +206,14 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
     throw new ValidationError(skipped.length === 1 ? skipped[0].message : 'None of these websites can be ordered right now.', 'listingIds');
   }
 
-  const prices = ok.map((l) => cents(productPrice(l, productOf(idOf(l)))));
+  if (topic) {
+    const label = RESTRICTED_TOPICS.find((t) => t.key === topic)?.label;
+    if (!label) throw new ValidationError('Choose a topic from the list', 'topic');
+    const refuses = ok.find((l) => !l.allowed?.[topic]);
+    if (refuses) throw new ValidationError(`${refuses.domain} doesn’t accept ${label.toLowerCase()} articles.`, 'topic');
+  }
+  const extras = ok.map((l) => cents(topicExtra(l, topic)));
+  const prices = ok.map((l, i) => cents(productPrice(l, productOf(idOf(l))) + extras[i]));
   const subtotal = cents(prices.reduce((a, b) => a + b, 0));
   let coupon = null;
   let discount = 0;
@@ -235,6 +246,7 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
       linkType: listing.linkType || 'dofollow',
       linkValidity: listing.linkValidity || 'permanent',
       status: 'awaiting_brief',
+      ...(topic ? { topic, topicExtra: extras[i] } : {}),
       ...(forClient ? { clientName: forClient } : {}),
     });
     const notes = [
@@ -248,6 +260,9 @@ export const placeOrders = async (user, listingIds, { couponCode, brief, clientN
     }
     return order;
   });
+
+  // Module 10: check pasted articles before saving (warnings only).
+  await Promise.all(orders.map((order, i) => (order.articleHtml ? attachContentCheck(order, ok[i]) : null)));
 
   try {
     await Order.insertMany(orders);
