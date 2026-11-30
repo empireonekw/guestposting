@@ -5,21 +5,7 @@ import { useRouter } from 'next/navigation';
 import { UploadCloud, AlertCircle, CheckCircle2, Loader2, X, FileSpreadsheet, Download } from 'lucide-react';
 import api from '@/lib/api';
 import ListingForm from '@/components/listing/ListingForm';
-
-const CSV_COLUMNS = [
-  ['url', 'Required. The website address.'],
-  ['niches', 'Required. Niche names or slugs, separated by | (e.g. SaaS|Business).'],
-  ['price', 'Required. Guest post price in USD.'],
-  ['language, country', 'Language code (en, de…) and 2-letter country code (us, gb…).'],
-  ['dr, da, as', 'Ahrefs DR, Moz DA, Semrush Authority Score (0–100).'],
-  ['ahrefs_traffic, keywords, semrush_traffic', 'Monthly organic traffic and keywords.'],
-  ['top_countries', 'Up to 3, as code:share, e.g. us:62|gb:9|ca:6.'],
-  ['link_type, link_validity, links_per_post', 'dofollow / nofollow; permanent, 24m, 12m or 6m; 1–5.'],
-  ['google_news, sponsored, sitewide, foreign_language', 'yes or no.'],
-  ['crypto, pharmacy', 'yes if you accept the topic. Gambling, betting and CBD sites can\u2019t be listed.'],
-  ['link_insertion_price, turnaround_days', 'Optional.'],
-  ['sample_urls, content_rules', 'Optional. Separate sample links with |.'],
-];
+import { TEMPLATE_COLUMNS, MAX_UPLOAD_ROWS } from '@/data/listingTemplate';
 
 const AddListing = () => {
   const router = useRouter();
@@ -38,7 +24,7 @@ const AddListing = () => {
   const handleBulkUpload = async (e) => {
     e.preventDefault();
     if (!file) {
-      setAlert({ type: 'error', message: 'Please select a CSV file to upload.' });
+      setAlert({ type: 'error', message: 'Choose your filled-in template (.xlsx or .csv) first.' });
       return;
     }
     const data = new FormData();
@@ -78,7 +64,7 @@ const AddListing = () => {
 
       <div className="mb-6 flex w-fit items-center gap-1 rounded-lg border border-line bg-line-soft p-1">
         {tab('manual', 'One website')}
-        {tab('bulk', 'Bulk CSV upload')}
+        {tab('bulk', 'Bulk upload')}
       </div>
 
       {activeTab === 'manual' ? (
@@ -93,6 +79,34 @@ const AddListing = () => {
             </div>
           )}
 
+          <div className="rounded-lg border border-line bg-canvas p-4">
+            <h2 className="text-[14px] font-medium text-ink">1. Download the template</h2>
+            <p className="mt-1 text-[13px] text-ink-soft">
+              One row per website. The Excel file has dropdowns, a “How to fill it in” tab and the lists of niches, countries and languages to copy from.
+              Row 2 is an example (example.com); it is skipped, so you can leave it.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href="/api/listings/template" download className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-[13px] font-semibold text-on-brand hover:bg-brand-700">
+                <Download size={14} /> Excel template (.xlsx)
+              </a>
+              <a href="/listing-template.csv" download className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-[13px] font-semibold text-ink hover:bg-line-soft">
+                <Download size={14} /> CSV template
+              </a>
+            </div>
+            <h2 className="mt-5 text-[14px] font-medium text-ink">2. Fill it in, then upload it below</h2>
+            <p className="mt-1 text-[13px] text-ink-soft">Type your numbers yourself (DR, DA, traffic…). Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
+            <details className="mt-3">
+              <summary className="cursor-pointer text-[13px] font-semibold text-brand-700">What goes in each column</summary>
+              <dl className="mt-3 space-y-1.5 text-[13px]">
+                {TEMPLATE_COLUMNS.map((c) => (
+                  <div key={c.key} className="grid gap-1 sm:grid-cols-[minmax(0,13rem)_1fr]">
+                    <dt><code className="rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink">{c.key}</code>{c.required && <span className="ml-1.5 text-[11px] font-semibold text-danger">required</span>}</dt>
+                    <dd className="text-ink-soft">{c.text}{c.example ? <span className="text-ink-faint"> e.g. {c.example}</span> : null}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          </div>
           <button
             type="button"
             onClick={() => document.getElementById('csvInput').click()}
@@ -101,27 +115,11 @@ const AddListing = () => {
             <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface shadow-sm">
               {file ? <FileSpreadsheet size={24} className="text-emerald-500" strokeWidth={1.5} /> : <UploadCloud size={24} className="text-brand-600" strokeWidth={1.5} />}
             </span>
-            <span className="mb-1 text-sm font-medium text-ink">{file ? file.name : 'Click to choose your .csv file'}</span>
-            <span className="text-[12px] text-ink-soft">Up to 1 MB and 1,000 rows</span>
+            <span className="mb-1 text-sm font-medium text-ink">{file ? file.name : 'Click to choose your filled-in template'}</span>
+            <span className="text-[12px] text-ink-soft">Excel (.xlsx) or CSV · up to 2 MB and {MAX_UPLOAD_ROWS.toLocaleString('en-US')} websites</span>
           </button>
-          <input id="csvInput" type="file" accept=".csv" className="hidden" onChange={(e) => setFile(e.target.files[0])} />
+          <input id="csvInput" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" className="hidden" onChange={(e) => setFile(e.target.files[0])} />
 
-          <div className="rounded-lg border border-line bg-canvas p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[13px] font-medium text-ink">Columns</h2>
-              <a href="/listing-template.csv" download className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-700 hover:underline">
-                <Download size={14} /> Download the template
-              </a>
-            </div>
-            <dl className="space-y-1.5 text-[13px]">
-              {CSV_COLUMNS.map(([cols, text]) => (
-                <div key={cols} className="grid gap-1 sm:grid-cols-[minmax(0,15rem)_1fr]">
-                  <dt><code className="rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink">{cols}</code></dt>
-                  <dd className="text-ink-soft">{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
 
           <button
             type="button"

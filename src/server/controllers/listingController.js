@@ -1,12 +1,12 @@
-import { Readable } from 'stream';
 import { isIP } from 'node:net';
-import csv from 'csv-parser';
 import Listing from '../models/Listing';
 import Order from '../models/Order';
 import User, { sellerStatusOf, vacationOf } from '../models/User';
 import logActivity from '../logger';
 import { json, readBody, serverError, queryParams, getPaging, pageInfo, escapeRegex } from '../http';
 import { str, url as urlField, num, oneOf, objectId, ValidationError } from '../validate';
+import { readUploadRows } from '../listingTemplate';
+import { EXAMPLE_DOMAINS, MAX_UPLOAD_ROWS } from '@/data/listingTemplate';
 import { reviewListings, REVIEW_STATUSES, NEEDS_NOTE, MAX_BULK } from '../listingReview';
 import { getTaxonomy, nicheIndex } from '../taxonomy';
 import { searchListings, buildListingQuery, parseSort, PUBLIC_FIELDS } from '../listingSearch';
@@ -210,6 +210,12 @@ const csvRowToBody = (row) => ({
   acceptsForeignLanguage: row.foreign_language,
   crypto: row.crypto,
   pharmacy: row.pharmacy,
+  // Module 10: extra prices for accepted topics (empty: none).
+  topicPrices: {
+    ...(row.crypto_extra_price ? { crypto: row.crypto_extra_price } : {}),
+    ...(row.pharmacy_extra_price ? { pharmacy: row.pharmacy_extra_price } : {}),
+  },
+  description: row.description,
   turnaroundDays: row.turnaround_days,
   sampleUrls: row.sample_urls,
   contentRules: row.content_rules,
@@ -457,47 +463,47 @@ export const bulkReviewListings = async (request, params, user) => {
   }
 };
 
-const MAX_CSV_BYTES = 1024 * 1024; // 1 MB
-const MAX_CSV_ROWS = 1000;
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
 
-// POST /api/listings/bulk: a CSV with url, category, price, da, traffic.
-// Good rows are saved; bad rows come back with their row number and reason.
+// POST /api/listings/bulk: the bulk template filled in, as Excel (.xlsx) or
+// CSV (see data/listingTemplate.js). Good rows are saved; bad rows come back
+// with their row number and reason. The template's example row is skipped.
 export const bulkUploadListings = async (request, params, user) => {
   try {
     let form;
     try {
       form = await request.formData();
     } catch {
-      return json({ message: 'Please upload a CSV file.' }, 400);
+      return json({ message: 'Please upload the filled-in template (.xlsx or .csv).' }, 400);
     }
     const file = form.get('file');
     if (!file || typeof file === 'string') {
-      return json({ message: 'Please upload a CSV file.' }, 400);
+      return json({ message: 'Please upload the filled-in template (.xlsx or .csv).' }, 400);
     }
-    if (file.size > MAX_CSV_BYTES) {
-      return json({ message: 'The CSV file is too large (max 1 MB).' }, 400);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return json({ message: 'The file is too large (max 2 MB).' }, 400);
     }
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    const rows = [];
-    await new Promise((resolve, reject) => {
-      Readable.from(buffer)
-        .pipe(csv({ mapHeaders: ({ header }) => header.trim().toLowerCase() }))
-        .on('data', (row) => rows.push(row))
-        .on('end', resolve)
-        .on('error', reject);
-    });
+    let all;
+    try {
+      all = await readUploadRows(buffer, file.name);
+    } catch {
+      return json({ message: 'We couldn’t read that file. Download the template again and fill it in, or save it as .xlsx or .csv.' }, 400);
+    }
+    // The example row (example.com) is left out.
+    const rows = all.filter((r) => !EXAMPLE_DOMAINS.includes(String(r.url || r.website || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')));
 
-    if (rows.length === 0) return json({ message: 'The CSV file has no rows.' }, 400);
-    if (rows.length > MAX_CSV_ROWS) {
-      return json({ message: `Please upload at most ${MAX_CSV_ROWS} rows at a time.` }, 400);
+    if (rows.length === 0) return json({ message: 'The file has no websites in it yet. Add one row per website below the example row.' }, 400);
+    if (rows.length > MAX_UPLOAD_ROWS) {
+      return json({ message: `Please upload at most ${MAX_UPLOAD_ROWS} websites at a time.` }, 400);
     }
 
     const valid = [];
     const errors = [];
     const seenHosts = new Set();
     for (let i = 0; i < rows.length; i += 1) {
-      const rowNumber = i + 2; // row 1 is the header
+      const rowNumber = rows[i].__row; // as the seller sees it (row 1 = the column names)
       try {
         const fields = protectMetrics(nest(await readListingFields(csvRowToBody(rows[i]))), { locked: false, nested: true });
         const host = hostOf(fields.url);
