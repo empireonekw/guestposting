@@ -17,8 +17,29 @@ export const metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description: 'Find real publishers by niche, country, DR and traffic, and buy guest posts and link insertions.',
-  icons: { icon: { url: BRAND.logo.favicon, type: 'image/png' }, apple: BRAND.logo.favicon },
+  applicationName: BRAND.name,
+  // favicon.ico in this folder is picked up by Next on its own.
+  icons: {
+    icon: [{ url: BRAND.logo.favicon, type: 'image/png', sizes: '192x192' }],
+    apple: [{ url: BRAND.logo.apple, sizes: '180x180' }],
+  },
+  // The preview shown when a link to the site is shared (WhatsApp, Facebook,
+  // LinkedIn, X, Slack…).
+  openGraph: {
+    type: 'website',
+    siteName: BRAND.name,
+    url: '/',
+    title: `${BRAND.name}: buy guest posts on real sites`,
+    description: 'Find real publishers by niche, country, DR and traffic, and buy guest posts and link insertions.',
+    images: [{ url: BRAND.logo.share, width: 1200, height: 630, alt: `${BRAND.name} logo` }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [BRAND.logo.share],
+  },
 };
+
+export const viewport = { themeColor: '#1f4d3a' };
 
 export default function RootLayout({ children }) {
   return (

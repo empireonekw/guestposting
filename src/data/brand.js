@@ -14,7 +14,9 @@ const BRAND = {
     // files are copies for places that need an image.
     mark: '/brand/logo-mark.svg', // icon only (square)
     full: '/brand/logo-full.png', // icon with the name (for sharing, documents)
-    favicon: '/brand/favicon.png', // browser tab icon (192 x 192)
+    favicon: '/brand/favicon.png', // browser tab icon (192 x 192); also src/app/favicon.ico
+    apple: '/brand/apple-icon.png', // iPhone home screen icon (180 x 180)
+    share: '/brand/og-image.png', // link preview image (1200 x 630)
   },
   // Logo colours (from the site palette): links/name, and the second link
   // plus ".live". On dark backgrounds: light green and brass.
