@@ -3,21 +3,22 @@
 const BRAND = {
   name: 'Guest Posting',
   // The wordmark is drawn in two colours, like the logo: first + second.
-  wordmark: ['Guest', 'Posting'],
+  wordmark: ['GuestPosting', '.live'],
   tagline: 'Buy guest posts. Build authority.',
   promise: 'Quality articles · Strong backlinks · Real growth',
   supportName: 'Guest Posting support',
   // Shown on the contact page, footer, policies and contact section.
   supportEmail: 'guestpost.lives@gmail.com',
   logo: {
-    mark: '/brand/logo-mark.png', // icon only (600 x 366), for headers and menus
-    full: '/brand/logo-full.webp', // full logo with name and tagline (square)
+    // The icon is drawn in code (src/components/ui/LogoMark.jsx); these
+    // files are copies for places that need an image.
+    mark: '/brand/logo-mark.svg', // icon only (square)
+    full: '/brand/logo-full.png', // icon with the name (for sharing, documents)
     favicon: '/brand/favicon.png', // browser tab icon (192 x 192)
-    markRatio: 600 / 366,
   },
-  // Wordmark colours (from the site palette): first word, second word, and
-  // the second word on dark backgrounds.
-  colors: { navy: '#111111', blue: '#1f4d3a', blueLight: '#8cc2a2' },
+  // Logo colours (from the site palette): links/name, and the second link
+  // plus ".live". On dark backgrounds: light green and brass.
+  colors: { green: '#1f4d3a', brass: '#957a3e', greenLight: '#84ac93', brassLight: '#d6c08a' },
 };
 
 export default BRAND;
