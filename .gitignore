@@ -35,3 +35,4 @@ Thumbs.db
 
 # GP Authority index built from Common Crawl (scripts/build-authority-index.mjs)
 /data/authority/
+/data/popularity/

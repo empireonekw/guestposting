@@ -10,6 +10,7 @@ import {
 } from './orderJobs';
 import { sendSavedSearchAlerts } from '../savedSearches';
 import { refreshDueSiteData } from '../sitedata';
+import { ensurePopularityIndex } from '../sitedata/popularity';
 import { refreshAllSellers } from '../reputation';
 import { autoApproveServices, warnLateServices, monitorServiceLinks } from '../serviceFlow';
 
@@ -120,6 +121,8 @@ const jobs = [
       return `${res.modifiedCount} expired reset code(s) cleared`;
     },
   },
+  // Free traffic band lists (Chrome top sites + Tranco), rebuilt monthly.
+  { name: 'refresh-popularity-index', everyMs: DAY, run: ensurePopularityIndex },
   // Module 12: contact messages are kept 2 years after the last activity
   // (Privacy Policy, "How long we keep it").
   {

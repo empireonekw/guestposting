@@ -160,7 +160,7 @@ export const PUBLIC_FIELDS = [
   'isVerified', 'isFeatured', 'seller', 'createdAt', 'updatedAt',
   'spamScore', 'metrics.source', 'metrics.updatedAt',
   'autoMetrics.dr', 'autoMetrics.drAt', 'autoMetrics.gpScore', 'autoMetrics.gpRank', 'autoMetrics.gpTotal',
-  'autoMetrics.domainCreatedAt', 'autoMetrics.https',
+  'autoMetrics.domainCreatedAt', 'autoMetrics.https', 'autoMetrics.trafficBand', 'autoMetrics.popAt', 'autoMetrics.adNetworks',
   'verification.verifiedAt',
 ].join(' ');
 

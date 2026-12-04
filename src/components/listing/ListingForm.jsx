@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Search, X, Plus, Loader2, ShieldCheck, Globe2, CalendarDays, Languages, AlertTriangle, BadgeCheck } from 'lucide-react';
+import { Check, Search, X, Plus, Loader2, ShieldCheck, Globe2, CalendarDays, Languages, AlertTriangle, BadgeCheck, TrendingUp, Megaphone, PenLine } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/Button';
 import Flag from '@/components/ui/Flag';
@@ -177,7 +177,14 @@ const SiteCheck = ({ state, onRetry }) => {
         {row(i.loads ? Check : AlertTriangle, 'Site', i.loads ? `Loads${i.https ? ' over HTTPS' : ' (no HTTPS)'}` : `Did not load: ${i.error || 'unknown error'}`, !!i.loads)}
         {row(Languages, 'Language', i.language ? i.language.toUpperCase() : 'Not detected', !!i.language)}
         {row(Globe2, 'Site name', i.title || 'Not found', !!i.title)}
+        {row(TrendingUp, 'Traffic size', d.popularity?.label || 'Not in the top 1M sites', !!d.popularity?.band)}
+        {row(Megaphone, 'Ad networks', i.adNetworks?.length ? i.adNetworks.join(', ') : i.hasAdsTxt ? 'ads.txt found' : 'None found', true)}
+        {row(PenLine, 'Guest post page', i.writeForUs ? 'Found' : 'Not found', !!i.writeForUs)}
       </div>
+      {(i.niches?.length > 0 || i.country) && (
+        <p className="mt-3 text-[12px] text-ink-soft">We filled in a suggested {i.niches?.length ? 'niche' : ''}{i.niches?.length && i.country ? ' and ' : ''}{i.country ? `country (from ${i.countrySource})` : ''}. Check them below.</p>
+      )}
+      {i.restrictedTopics?.length > 0 && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12.5px] text-red-800">The home page talks about gambling, betting or CBD. These sites can&apos;t be listed here.</p>}
       {d.dr != null && (
         <p className="mt-3 text-[11px] text-ink-faint">
           Domain Rating by{' '}<a href={d.attribution?.href || 'https://ahrefs.com/'} target="_blank" rel="noopener noreferrer" className="font-medium underline">Ahrefs</a>. DR is filled in for you and can&apos;t be changed.
@@ -210,6 +217,9 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
         dr: data.dr != null ? String(Math.round(data.dr)) : f.dr,
         language: data.info?.language || f.language,
         description: f.description || data.info?.description || '',
+        // Suggestions only fill empty fields; the seller can change them.
+        country: f.country || data.info?.country || '',
+        niches: f.niches.length ? f.niches : (data.info?.niches || []).slice(0, 3),
       }));
     } catch (err) {
       setCheck({ error: err.response?.data?.message || 'We could not check the site right now. You can still fill the form in.' });

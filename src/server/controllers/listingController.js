@@ -18,7 +18,8 @@ import {
 } from '@/data/listingOptions';
 import { slugify } from '@/data/niches';
 import { OPEN_STATUSES } from '@/data/orderStatus';
-import { refreshInBackground, refreshAutoFlags } from '../sitedata';
+import { refreshInBackground, refreshAutoFlags, lookupSite, normalizeDomain } from '../sitedata';
+import { rateLimit } from '../rateLimit';
 import { can } from '../staff';
 
 // Deleted listings are kept for order history but hidden everywhere else.
@@ -648,6 +649,115 @@ export const deleteListing = async (request, params, user) => {
 
     await logActivity(user.id, 'LISTING_DELETED', listing._id, `Deleted ${listing.url}`);
     return json({ message: 'Listing deleted' });
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
+// ---------- Add by domain (free site data) ----------
+// The seller types only the domains (and a price); we fetch what we can for
+// free (sitedata/), suggest the niche, language and country, and the seller
+// confirms. Numbers we can't fetch for free (DA, exact traffic) stay empty
+// for the seller or our team to add later.
+
+export const QUICK_BATCH = 10; // domains per preview request (the page sends several)
+
+const parseQuickLines = (text) => String(text || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+  const [rawDomain, rawPrice] = line.split(/[\s,;\t]+/);
+  return { input: line.slice(0, 200), domain: normalizeDomain(rawDomain), price: rawPrice ? Number(String(rawPrice).replace(/[$,]/g, '')) : null };
+});
+
+// POST /api/listings/quick/preview { domains: "site.com, 120\nother.com" }
+export const quickPreview = async (request, params, user) => {
+  try {
+    const body = await readBody(request);
+    const rows = parseQuickLines(str(body.domains, 'domains', 'Websites', { max: 5000 }));
+    if (!rows.length) throw new ValidationError('Add at least one website', 'domains');
+    if (rows.length > QUICK_BATCH) throw new ValidationError(`Send at most ${QUICK_BATCH} websites at a time`, 'domains');
+    const limited = rateLimit('quick-preview', user.id, { limit: 60, windowMs: 10 * 60 * 1000 });
+    if (limited) return limited;
+    const taxonomy = await getTaxonomy();
+    const nicheNames = new Map(taxonomy.niches.flatMap((n) => [n, ...n.children]).map((n) => [n.slug, n.name]));
+    const results = await Promise.all(rows.map(async (row) => {
+      if (!row.domain) return { input: row.input, ok: false, error: 'Not a website address' };
+      const url = `https://${row.domain}`;
+      if (await findOwnDuplicate(user.id, url)) return { input: row.input, domain: row.domain, ok: false, error: 'You have already listed this website' };
+      const data = await lookupSite(url).catch((err) => ({ error: err.message }));
+      if (!data || data.error) return { input: row.input, domain: row.domain, ok: false, error: data?.error || 'Could not check this website' };
+      const i = data.info || {};
+      const blocked = (i.restrictedTopics || []).length > 0;
+      return {
+        input: row.input,
+        domain: data.domain,
+        ok: true,
+        price: Number.isFinite(row.price) && row.price > 0 ? row.price : null,
+        loads: i.loads,
+        blocksBots: i.blocksBots,
+        title: i.title || '',
+        description: i.description || '',
+        language: i.language || '',
+        country: i.country || '',
+        countrySource: i.countrySource || '',
+        niches: (i.niches || []).filter((s) => nicheNames.has(s)),
+        nicheNames: (i.niches || []).filter((s) => nicheNames.has(s)).map((s) => nicheNames.get(s)),
+        ageYears: i.domainAgeYears,
+        https: i.https,
+        adNetworks: i.adNetworks || [],
+        writeForUs: i.writeForUs,
+        externalLinks: i.externalLinks,
+        dr: data.dr,
+        gpScore: data.authority?.ranked ? data.authority.score : null,
+        traffic: data.popularity?.label || null,
+        warning: blocked ? BLOCKED_REASON : i.loads === false ? `The site didn’t load: ${i.error || 'no answer'}` : null,
+      };
+    }));
+    return json({ results });
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
+// POST /api/listings/quick { sites: [{ domain, price, niches, language, country, linkType, linkInsertionPrice }] }
+export const quickCreate = async (request, params, user) => {
+  try {
+    const body = await readBody(request);
+    const sites = Array.isArray(body.sites) ? body.sites.slice(0, 200) : [];
+    if (!sites.length) throw new ValidationError('Choose at least one website', 'sites');
+    const valid = [];
+    const errors = [];
+    const seen = new Set();
+    for (const s of sites) {
+      try {
+        const fields = protectMetrics(nest(await readListingFields({
+          url: s.domain,
+          niches: s.niches,
+          price: s.price,
+          linkInsertionPrice: s.linkInsertionPrice,
+          language: s.language || undefined,
+          country: s.country || undefined,
+          linkType: s.linkType || 'dofollow',
+          description: s.description ? String(s.description).slice(0, 1000) : undefined,
+        })), { locked: false, nested: true });
+        const host = hostOf(fields.url);
+        if (seen.has(host)) throw new ValidationError('This website is in the list twice', 'url');
+        if (await findOwnDuplicate(user.id, fields.url)) throw new ValidationError('You have already listed this website', 'url');
+        seen.add(host);
+        valid.push(buildListing(fields, user));
+      } catch (error) {
+        if (!(error instanceof ValidationError)) throw error;
+        errors.push({ domain: String(s.domain || '').slice(0, 200), message: error.message, field: error.field });
+      }
+    }
+    if (valid.length) {
+      const inserted = await Listing.insertMany(valid);
+      refreshInBackground(inserted.map((l) => l._id));
+      await logActivity(user.id, 'LISTINGS_QUICK_ADDED', null, `${inserted.length} website(s) added by domain`);
+    }
+    return json({
+      inserted: valid.length,
+      errors,
+      message: errors.length ? `${valid.length} added, ${errors.length} need a fix.` : `${valid.length} website${valid.length === 1 ? '' : 's'} added. Our team reviews them before buyers see them.`,
+    }, valid.length ? 201 : 400);
   } catch (error) {
     return serverError(error);
   }

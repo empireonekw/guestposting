@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import { UploadCloud, AlertCircle, CheckCircle2, Loader2, X, FileSpreadsheet, Download } from 'lucide-react';
 import api from '@/lib/api';
 import ListingForm from '@/components/listing/ListingForm';
+import QuickAdd from '@/components/listing/QuickAdd';
 import { TEMPLATE_COLUMNS, MAX_UPLOAD_ROWS } from '@/data/listingTemplate';
 
 const AddListing = () => {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('manual');
+  const [activeTab, setActiveTab] = useState('quick');
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState(null);
@@ -56,18 +57,21 @@ const AddListing = () => {
   );
 
   return (
-    <div className="mx-auto max-w-3xl pb-16">
+    <div className={`mx-auto pb-16 ${activeTab === 'quick' ? 'max-w-5xl' : 'max-w-3xl'}`}>
       <div className="mb-6">
         <h1 className="text-2xl font-medium tracking-tight text-ink">Add a website</h1>
         <p className="mt-1 text-sm text-ink-soft">Our team reviews every website before buyers can see it.</p>
       </div>
 
-      <div className="mb-6 flex w-fit items-center gap-1 rounded-lg border border-line bg-line-soft p-1">
-        {tab('manual', 'One website')}
-        {tab('bulk', 'Bulk upload')}
+      <div className="mb-6 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border border-line bg-line-soft p-1">
+        {tab('quick', 'Add by domain')}
+        {tab('manual', 'One website, full form')}
+        {tab('bulk', 'Bulk upload (Excel)')}
       </div>
 
-      {activeTab === 'manual' ? (
+      {activeTab === 'quick' ? (
+        <QuickAdd />
+      ) : activeTab === 'manual' ? (
         <ListingForm mode="create" onSubmit={createListing} />
       ) : (
         <div className="space-y-6 rounded-2xl border border-line bg-surface p-6 sm:p-8">

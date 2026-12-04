@@ -1,5 +1,6 @@
 import { fetchOnce } from '../safeFetch';
 import { LANGUAGE_NAMES } from '@/data/languages';
+import { readAdsTxt, guessCountry, suggestNiches, readHomeSignals, probeWriteForUs } from './siteSignals';
 
 // Facts we can read about a website ourselves, for free and without limits:
 // does it load, over HTTPS, its name, description and language, and how old
@@ -76,13 +77,20 @@ export const domainAge = async (domain) => {
   }
 };
 
-export const readSiteInfo = async (domain, { registrable } = {}) => {
-  const [home, age] = await Promise.all([loadHome(domain), domainAge(registrable || domain)]);
+// `taxonomy` (optional): our niches and countries, for the niche and
+// country suggestions.
+export const readSiteInfo = async (domain, { registrable, taxonomy } = {}) => {
+  const [home, age, ads] = await Promise.all([loadHome(domain), domainAge(registrable || domain), readAdsTxt(registrable || domain)]);
   const html = home.html || '';
   const title = decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]).slice(0, 140) || metaContent(html, 'og:title').slice(0, 140);
   const description = (metaContent(html, 'description') || metaContent(html, 'og:description')).slice(0, 300);
   const langRaw = html.match(/<html\b[^>]*\blang\s*=\s*["']?([a-zA-Z-]+)/i)?.[1]?.toLowerCase() || '';
   const language = LANGUAGE_NAMES[langRaw.split('-')[0]] ? langRaw.split('-')[0] : null;
+  const signals = readHomeSignals(html, domain, home.finalUrl);
+  const writeForUs = signals.writeForUs || (home.ok && !home.blocked ? await probeWriteForUs(domain) : null);
+  const countryCodes = taxonomy?.countries ? new Set(taxonomy.countries.map((c) => c.code)) : null;
+  const country = guessCountry(registrable || domain, { langRaw, countryCodes });
+  const niches = suggestNiches({ title, description, headings: signals.headings, body: signals.body, domain: registrable || domain }, taxonomy?.niches || []);
   return {
     loads: home.ok,
     blocksBots: !!home.blocked,
@@ -95,5 +103,15 @@ export const readSiteInfo = async (domain, { registrable } = {}) => {
     language,
     domainCreatedAt: age?.createdAt || null,
     domainAgeYears: age?.years ?? null,
+    // Module "free site data" additions:
+    hasAdsTxt: ads.hasAdsTxt,
+    adNetworks: ads.networks,
+    country: country?.code || null,
+    countrySource: country?.source || null,
+    niches,
+    writeForUs,
+    externalLinks: html ? signals.externalLinks : null,
+    homeWords: html ? signals.words : null,
+    restrictedTopics: signals.restrictedTopics,
   };
 };

@@ -23,7 +23,7 @@ const FLAG_LABEL = { traffic_drop: 'Traffic drop', spam: 'High spam score', mism
 // Status of the free, automatic data sources (Ahrefs DR, GP Authority index).
 const SiteDataStatus = ({ status }) => {
   if (!status) return null;
-  const { ahrefs, authority } = status;
+  const { ahrefs, authority, popularity } = status;
   const pill = (ok, text) => (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-500' : 'bg-amber-500'}`} /> {text}
@@ -39,9 +39,12 @@ const SiteDataStatus = ({ status }) => {
         {authority?.ready
           ? pill(true, `GP Authority on · ${(authority.indexedDomains / 1e6).toFixed(1)}M domains · ${authority.release}`)
           : pill(false, 'GP Authority off: run npm run build:authority on the server')}
+        {popularity?.ready
+          ? pill(true, `Traffic bands on · ${(popularity.domains / 1e6).toFixed(1)}M domains (Chrome + Tranco) · ${fmt(popularity.builtAt)}`)
+          : pill(false, 'Traffic bands off: run npm run build:popularity (or wait for the daily job)')}
       </div>
       {ahrefs?.lastError && <p className="mt-2 text-[12px] text-red-700">Last Ahrefs error: {ahrefs.lastError}</p>}
-      <p className="mt-2 text-[12px] text-slate-500">DR, GP Authority, domain age and whether the site loads refresh automatically every week. Sites whose numbers look fake are flagged <strong>Looks fake</strong>.</p>
+      <p className="mt-2 text-[12px] text-slate-500">DR, GP Authority, traffic band, ad networks, domain age, guest post page and whether the site loads refresh automatically every week. Sites whose numbers look fake are flagged <strong>Looks fake</strong>.</p>
     </div>
   );
 };
@@ -203,6 +206,15 @@ const AdminMetrics = () => {
                           <a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="text-slate-300 hover:text-blue-600" aria-label={`Open ${r.domain}`}><ExternalLink size={12} /></a>
                         </div>
                         <p className="text-[12px] text-slate-500">{r.seller?.name} · <span className="capitalize">{r.status}</span></p>
+                        {r.autoMetrics?.popAt && (
+                          <p className="mt-0.5 text-[11.5px] text-slate-500">
+                            {r.autoMetrics.trafficBand ? `Top ${r.autoMetrics.trafficBand >= 1e6 ? '1M' : `${r.autoMetrics.trafficBand / 1000}K`} sites` : 'Not in top 1M'}
+                            {Number.isFinite(r.autoMetrics.gpScore) ? ` · GP ${r.autoMetrics.gpScore}` : ''}
+                            {r.autoMetrics.adNetworks?.length ? ` · ${r.autoMetrics.adNetworks.length} ad network${r.autoMetrics.adNetworks.length === 1 ? '' : 's'}` : ''}
+                            {r.autoMetrics.writeForUs ? <> · <a href={r.autoMetrics.writeForUs} target="_blank" rel="noopener noreferrer nofollow" className="underline">guest post page</a></> : ''}
+                            {Number.isFinite(r.autoMetrics.externalLinks) ? ` · ${r.autoMetrics.externalLinks} outside links on home` : ''}
+                          </p>
+                        )}
                       </td>
                       <td className="p-3"><Compare seller={r.sellerReported?.dr} real={r.dr} isReal={isReal} /></td>
                       <td className="p-3"><Compare seller={r.sellerReported?.da} real={r.da} isReal={isReal} /></td>

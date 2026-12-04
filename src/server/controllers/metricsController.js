@@ -80,7 +80,7 @@ export const getMetricsReport = async (request) => {
     const query = filters[view];
     const [rows, total] = await Promise.all([
       Listing.find(query)
-        .select('url domain status seller dr da authorityScore traffic semrushTraffic keywords spamScore topCountries sellerReported metrics flags isVerified')
+        .select('url domain status seller dr da authorityScore traffic semrushTraffic keywords spamScore topCountries sellerReported metrics flags isVerified autoMetrics.trafficBand autoMetrics.gpScore autoMetrics.adNetworks autoMetrics.writeForUs autoMetrics.externalLinks autoMetrics.popAt')
         .populate('seller', 'name email')
         .sort(view === 'flagged' ? { 'flags.at': -1 } : { 'metrics.updatedAt': 1, createdAt: -1 })
         .skip(paging.skip)

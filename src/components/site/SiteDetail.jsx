@@ -117,6 +117,17 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
                   note={`Registered ${fmtDate(listing.autoMetrics.domainCreatedAt)}`}
                 />
               )}
+              {listing.autoMetrics?.popAt && (
+                <Metric
+                  source="Chrome & Tranco · automatic"
+                  label="Traffic size"
+                  value={listing.autoMetrics.trafficBand ? `Top ${listing.autoMetrics.trafficBand >= 1e6 ? `${listing.autoMetrics.trafficBand / 1e6}M` : `${listing.autoMetrics.trafficBand / 1000}K`}` : 'Below 1M'}
+                  note="Its rank among all websites, from Chrome’s real-visitor data and the Tranco list"
+                />
+              )}
+              {listing.autoMetrics?.adNetworks?.length > 0 && (
+                <Metric source="ads.txt · automatic" label="Ad networks" value={listing.autoMetrics.adNetworks.length} note={listing.autoMetrics.adNetworks.join(', ')} />
+              )}
               <Metric source="Moz" label="Domain Authority" value={listing.da || '–'} date={mozDate} />
               <Metric source="Semrush" label="Authority Score" value={listing.authorityScore || '–'} date={semrushDate} />
               <Metric source="Ahrefs" label="Organic traffic" value={compact(listing.traffic)} date={ahrefsDate} />

@@ -122,6 +122,22 @@ const listingSchema = new mongoose.Schema(
       infoAt: Date,
       checkedAt: Date,
       lastError: { type: String, maxlength: 300 },
+      // Free traffic band (sitedata/popularity.js): Chrome's top-sites
+      // bucket and the Tranco rank; band = the better of the two.
+      trafficBand: Number,
+      chromeBand: Number,
+      trancoRank: Number,
+      popAt: Date,
+      // Read from the site itself (sitedata/siteSignals.js).
+      siteDescription: { type: String, maxlength: 300 },
+      hasAdsTxt: Boolean,
+      adNetworks: { type: [String], default: undefined },
+      countryGuess: String,
+      nicheGuess: { type: [String], default: undefined },
+      writeForUs: String,
+      externalLinks: Number,
+      homeWords: Number,
+      restrictedTopics: { type: [String], default: undefined },
     },
     // Problems the last metrics check found, for the admin report.
     flags: {
