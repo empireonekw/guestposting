@@ -3,6 +3,7 @@ import { getDomainRatings, getDomainRating, ahrefsEnabled, ahrefsStatus, normali
 import { lookupAuthority, authorityStatus } from './authority';
 import { readSiteInfo } from './siteInfo';
 import { lookupPopularity, popularityStatus, bandLabel } from './popularity';
+import { lookupRefDomains, refDomainsStatus } from './refdomains';
 import { getTaxonomy } from '../taxonomy';
 import { ALL_RESTRICTED_TOPICS } from '@/data/listingOptions';
 
@@ -62,6 +63,7 @@ export const autoFlags = (listing, at = new Date()) => {
     const names = a.restrictedTopics.map((k) => ALL_RESTRICTED_TOPICS.find((t) => t.key === k)?.label || k).join(', ');
     add(`The home page talks about ${names.toLowerCase()}, which can’t be sold here.`);
   }
+  if (a.indexable === false) add(`Google is told not to index the site (${a.notIndexableWhy || 'noindex'}). Links there are worth little.`);
   if (a.infoAt && a.loads === false) add(`The site did not load when we checked${a.lastError ? `: ${a.lastError}` : ''}.`);
   if (a.domainCreatedAt) {
     const months = (at - new Date(a.domainCreatedAt)) / (30.4 * DAY);
@@ -74,13 +76,52 @@ export const autoFlags = (listing, at = new Date()) => {
   return out;
 };
 
+// ---- Our own spam score ---------------------------------------------------
+
+// 0–100, lower is better, from the free signals only. Each reason adds
+// points; a person reads the reasons, so they are written for people.
+export const ourSpamScore = (listing, at = new Date()) => {
+  const a = listing.autoMetrics || {};
+  const s = listing.sellerReported || {};
+  const claimed = (k) => (Number.isFinite(s[k]) ? s[k] : listing[k]);
+  const reasons = [];
+  let score = 0;
+  const add = (points, why) => { score += points; reasons.push(why); };
+  if (a.indexable === false) add(30, `Google is told not to index the site (${a.notIndexableWhy || 'noindex'})`);
+  if (a.infoAt && a.loads === false) add(20, 'The site didn’t load when we checked');
+  else if (a.infoAt && a.https === false) add(5, 'No HTTPS');
+  if (a.domainCreatedAt) {
+    const months = (at - new Date(a.domainCreatedAt)) / (30.4 * DAY);
+    if (months < 6) add(25, 'Domain registered less than 6 months ago');
+    else if (months < 12) add(12, 'Domain registered less than a year ago');
+  }
+  if (a.restrictedTopics?.length) add(25, 'Home page talks about gambling, betting or CBD');
+  if (Number.isFinite(a.externalLinks)) {
+    if (a.externalLinks > 80) add(20, `Home page links to ${a.externalLinks} other websites`);
+    else if (a.externalLinks > 40) add(8, `Home page links to ${a.externalLinks} other websites`);
+  }
+  if (a.rdAt) {
+    if (!a.rd) add(20, 'Fewer than 3 websites link to it (Common Crawl)');
+    else if (a.rd < 10) add(10, `Only ${a.rd} websites link to it (Common Crawl)`);
+  }
+  if (a.popAt && !a.trafficBand) {
+    add(10, 'Not among the top 1 million websites');
+    const t = claimed('traffic');
+    if (Number.isFinite(t) && t >= 50000) add(10, `Claims ${t.toLocaleString()} monthly visitors but isn’t in the top 1 million`);
+  }
+  if (Number.isFinite(a.homeWords) && a.homeWords < 200 && a.loads && !a.lastError) add(8, 'Very little text on the home page');
+  const da = claimed('da');
+  if (Number.isFinite(da) && da >= 30 && ((a.rdAt && (a.rd || 0) < 10) || (Number.isFinite(a.dr) && a.dr < 5))) add(10, `Claims DA ${da}, but few sites link to it`);
+  return { score: Math.min(100, score), reasons };
+};
+
 // Re-check the fake-number alarm after a seller changes their numbers.
 export const refreshAutoFlags = (listing, at = new Date()) => {
   listing.flags = [...(listing.flags || []).filter((f) => !AUTO_FLAG_TYPES.includes(f.type)), ...autoFlags(listing, at)];
 };
 
 // Put fresh automatic data on a listing document (the caller saves it).
-export const applySiteData = (listing, { dr, authority, info, popularity, error }, at = new Date()) => {
+export const applySiteData = (listing, { dr, authority, info, popularity, refDomains, error }, at = new Date()) => {
   if (dr !== undefined && dr !== null) {
     // First Ahrefs value: keep what the seller typed for the comparison.
     if (!Number.isFinite(listing.sellerReported?.dr) && Number.isFinite(listing.dr) && listing.metrics?.source !== 'checked') {
@@ -116,6 +157,10 @@ export const applySiteData = (listing, { dr, authority, info, popularity, error 
       listing.set('autoMetrics.homeWords', info.homeWords ?? null);
       listing.set('autoMetrics.restrictedTopics', info.restrictedTopics?.length ? info.restrictedTopics : undefined);
       if (info.writeForUs || !listing.autoMetrics?.writeForUs) listing.set('autoMetrics.writeForUs', info.writeForUs || null);
+      if (info.indexable !== null && info.indexable !== undefined) {
+        listing.set('autoMetrics.indexable', info.indexable);
+        listing.set('autoMetrics.notIndexableWhy', info.notIndexableWhy || null);
+      }
     }
     if (info.hasAdsTxt !== undefined) {
       listing.set('autoMetrics.hasAdsTxt', !!info.hasAdsTxt);
@@ -126,6 +171,11 @@ export const applySiteData = (listing, { dr, authority, info, popularity, error 
     if (!listing.country && info.country) listing.country = info.country;
     if (!listing.description && info.description) listing.description = info.description.slice(0, 1000);
   }
+  if (refDomains) {
+    listing.set('autoMetrics.rd', refDomains.rd ?? null);
+    listing.set('autoMetrics.rdRelease', refDomains.release || null);
+    listing.set('autoMetrics.rdAt', at);
+  }
   if (popularity) {
     listing.set('autoMetrics.trafficBand', popularity.band || null);
     listing.set('autoMetrics.chromeBand', popularity.chromeBand || null);
@@ -134,6 +184,10 @@ export const applySiteData = (listing, { dr, authority, info, popularity, error 
   }
   if (error) listing.set('autoMetrics.lastError', String(error).slice(0, 300));
   listing.set('autoMetrics.checkedAt', at);
+  const spam = ourSpamScore(listing, at);
+  listing.set('autoMetrics.spamScore', spam.score);
+  listing.set('autoMetrics.spamReasons', spam.reasons.length ? spam.reasons : undefined);
+  listing.set('autoMetrics.spamAt', at);
   listing.flags = [...(listing.flags || []).filter((f) => !AUTO_FLAG_TYPES.includes(f.type)), ...autoFlags(listing, at)];
 };
 
@@ -159,6 +213,7 @@ export const lookupSite = async (rawUrl) => {
     attribution: ATTRIBUTION,
     authority: authority ? { score: authority.score, rank: authority.rank ?? null, total: authority.total ?? null, ranked: authority.ranked } : null,
     popularity: popularity ? { band: popularity.band, label: popularity.label, chromeBand: popularity.chromeBand, trancoRank: popularity.trancoRank } : null,
+    refDomains: lookupRefDomains(registrable),
     info,
   };
 };
@@ -181,7 +236,7 @@ export const refreshSiteData = async (listings, { infoLimit = 100 } = {}) => {
   const needInfo = listings
     .filter((l) => !l.autoMetrics?.infoAt || at - new Date(l.autoMetrics.infoAt) > INFO_DAYS * DAY
       // Checked before ads.txt, niche and country were added: read again.
-      || l.autoMetrics?.hasAdsTxt === undefined)
+      || l.autoMetrics?.hasAdsTxt === undefined || l.autoMetrics?.indexable === undefined)
     .slice(0, infoLimit);
   const infos = new Map();
   const taxonomy = await getTaxonomy().catch(() => null);
@@ -199,7 +254,9 @@ export const refreshSiteData = async (listings, { infoLimit = 100 } = {}) => {
     const d = normalizeDomain(l.domain || l.url);
     if (!d) continue; // eslint-disable-line no-continue
     const auth = lookupAuthority(d);
-    applySiteData(l, { dr: drMap.get(d), authority: auth, popularity: lookupPopularity(auth?.domain || d), info: infos.get(String(l._id)), error: drError }, at);
+    applySiteData(l, {
+      dr: drMap.get(d), authority: auth, popularity: lookupPopularity(auth?.domain || d), refDomains: lookupRefDomains(auth?.domain || d), info: infos.get(String(l._id)), error: drError,
+    }, at);
     // eslint-disable-next-line no-await-in-loop
     await l.save();
     refreshed += 1;
@@ -214,7 +271,7 @@ export const refreshDueSiteData = async ({ batch = 5000 } = {}) => {
   const due = await Listing.find({
     isDeleted: { $ne: true },
     status: { $in: ['approved', 'pending', 'changes_requested'] },
-    $or: [{ 'autoMetrics.checkedAt': { $exists: false } }, { 'autoMetrics.checkedAt': null }, { 'autoMetrics.checkedAt': { $lt: cutoff } }, { 'autoMetrics.popAt': { $exists: false } }],
+    $or: [{ 'autoMetrics.checkedAt': { $exists: false } }, { 'autoMetrics.checkedAt': null }, { 'autoMetrics.checkedAt': { $lt: cutoff } }, { 'autoMetrics.popAt': { $exists: false } }, { 'autoMetrics.spamAt': { $exists: false } }],
   }).sort({ 'autoMetrics.checkedAt': 1 }).limit(batch);
   const r = await refreshSiteData(due);
   return `${r.refreshed} listing(s) refreshed · DR for ${r.withDr || 0} · site details for ${r.withInfo || 0}${r.drError ? ` · Ahrefs error: ${r.drError}` : ''}`;
@@ -228,4 +285,4 @@ export const refreshInBackground = (ids) => {
     .catch((error) => console.error('[sitedata] refresh failed:', error.message));
 };
 
-export const siteDataStatus = () => ({ ahrefs: ahrefsStatus(), authority: authorityStatus(), popularity: popularityStatus() });
+export const siteDataStatus = () => ({ ahrefs: ahrefsStatus(), authority: authorityStatus(), popularity: popularityStatus(), refDomains: refDomainsStatus() });

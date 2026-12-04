@@ -8,7 +8,7 @@
 // the public numbers change only when our team checks again.
 
 // Public metric fields.
-export const METRIC_KEYS = ['dr', 'da', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords'];
+export const METRIC_KEYS = ['dr', 'da', 'pa', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords', 'backlinks'];
 
 // A check older than this shows as "out of date" in the admin report.
 export const STALE_AFTER_DAYS = 30;
@@ -75,7 +75,7 @@ export const applyCheckedMetrics = (listing, values, { userId, checkedAt = new D
   // Keep what the seller typed before our numbers replace it.
   if (!isChecked(listing) && !listing.sellerReported?.at) {
     listing.sellerReported = {
-      dr: listing.dr, da: listing.da, authorityScore: listing.authorityScore,
+      dr: listing.dr, da: listing.da, pa: listing.pa, backlinks: listing.backlinks, authorityScore: listing.authorityScore,
       traffic: listing.traffic, semrushTraffic: listing.semrushTraffic, keywords: listing.keywords,
       at: listing.updatedAt || new Date(),
     };

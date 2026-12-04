@@ -153,14 +153,14 @@ export const buildListingQuery = async (q) => {
 // The fields buyers may see. Seller emails and internal flags stay private.
 export const PUBLIC_FIELDS = [
   'url', 'domain', 'category', 'niches', 'description',
-  'price', 'linkInsertionPrice', 'da', 'dr', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords',
+  'price', 'linkInsertionPrice', 'da', 'pa', 'backlinks', 'dr', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords',
   'trafficHistory', 'language', 'country', 'topCountries',
   'linkType', 'linkValidity', 'linksPerPost', 'googleNews', 'markedSponsored', 'acceptsSitewide',
   'acceptsForeignLanguage', 'allowed', 'topicPrices', 'turnaroundDays', 'sampleUrls', 'contentRules',
   'isVerified', 'isFeatured', 'seller', 'createdAt', 'updatedAt',
   'spamScore', 'metrics.source', 'metrics.updatedAt',
   'autoMetrics.dr', 'autoMetrics.drAt', 'autoMetrics.gpScore', 'autoMetrics.gpRank', 'autoMetrics.gpTotal',
-  'autoMetrics.domainCreatedAt', 'autoMetrics.https', 'autoMetrics.trafficBand', 'autoMetrics.popAt', 'autoMetrics.adNetworks',
+  'autoMetrics.domainCreatedAt', 'autoMetrics.https', 'autoMetrics.trafficBand', 'autoMetrics.popAt', 'autoMetrics.adNetworks', 'autoMetrics.rd', 'autoMetrics.rdRelease', 'autoMetrics.rdAt', 'autoMetrics.spamScore', 'autoMetrics.spamAt', 'autoMetrics.indexable', 'gsc.connected', 'gsc.clicks', 'gsc.impressions', 'gsc.fetchedAt', 'gsc.periodTo',
   'verification.verifiedAt',
 ].join(' ');
 

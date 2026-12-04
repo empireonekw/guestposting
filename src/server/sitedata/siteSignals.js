@@ -70,6 +70,46 @@ export const readAdsTxt = async (domain) => {
   return { hasAdsTxt: false, networks: [], sellers: 0 };
 };
 
+// ---------- robots.txt ----------
+
+// Does robots.txt block Google from the whole site ("Disallow: /" for
+// Googlebot or for every robot)? A missing file blocks nothing.
+export const readRobotsTxt = async (domain) => {
+  try {
+    const res = await fetchOnce(new URL(`https://${domain}/robots.txt`), { userAgent: UA, timeoutMs: 6000, maxBytes: 200 * 1024, accept: 'text/plain' });
+    if (res.status !== 200 || /<html|<!doctype/i.test(String(res.body || '').slice(0, 300))) return { blocksGoogle: false };
+    return parseRobots(res.body);
+  } catch {
+    return { blocksGoogle: false };
+  }
+};
+
+export const parseRobots = (text) => {
+  {
+    const groups = [];
+    let cur = null;
+    let lastWasAgent = false;
+    String(text || '').split(/\r?\n/).map((l) => l.replace(/#.*/, '').trim()).filter(Boolean).forEach((line) => {
+      const [k, ...v] = line.split(':');
+      const key = k.trim().toLowerCase();
+      const val = v.join(':').trim();
+      if (key === 'user-agent') {
+        if (!cur || !lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+        cur.agents.push(val.toLowerCase());
+        lastWasAgent = true;
+      } else {
+        lastWasAgent = false;
+        if (cur && (key === 'disallow' || key === 'allow')) cur.rules.push({ key, val });
+      }
+    });
+    const pick = groups.find((g) => g.agents.some((a) => a === 'googlebot')) || groups.find((g) => g.agents.includes('*'));
+    if (!pick) return { blocksGoogle: false };
+    const blocksAll = pick.rules.some((r) => r.key === 'disallow' && r.val === '/');
+    const allowsRoot = pick.rules.some((r) => r.key === 'allow' && (r.val === '/' || r.val === '/$'));
+    return { blocksGoogle: blocksAll && !allowsRoot };
+  }
+};
+
 // ---------- country ----------
 
 // Country-code endings used worldwide as generic names (.io, .co, .ai…).

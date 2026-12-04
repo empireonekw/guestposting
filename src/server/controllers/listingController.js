@@ -20,6 +20,7 @@ import { slugify } from '@/data/niches';
 import { OPEN_STATUSES } from '@/data/orderStatus';
 import { refreshInBackground, refreshAutoFlags, lookupSite, normalizeDomain } from '../sitedata';
 import { rateLimit } from '../rateLimit';
+import { gscConfigured, connectUrl as gscConnectUrl, finishConnect as gscFinish, disconnectGsc } from '../gsc';
 import { can } from '../staff';
 
 // Deleted listings are kept for order history but hidden everywhere else.
@@ -152,6 +153,8 @@ const readListingFields = async (body, { partial = false } = {}) => {
     price: num(body.price, 'price', 'Guest post price', { required, min: 1, max: MAX_PRICE }),
     linkInsertionPrice: num(body.linkInsertionPrice, 'linkInsertionPrice', 'Link insertion price', { required: false, min: 0, max: MAX_PRICE }),
     da: num(body.da, 'da', 'DA', { required: false, min: 0, max: 100, integer: true }),
+    pa: num(body.pa, 'pa', 'PA', { required: false, min: 0, max: 100, integer: true }),
+    backlinks: intField(body.backlinks, 'backlinks', 'Backlinks', 100000000000),
     dr: num(body.dr, 'dr', 'DR', { required: false, min: 0, max: 100, integer: true }),
     authorityScore: num(body.authorityScore ?? body.as, 'authorityScore', 'Authority Score', { required: false, min: 0, max: 100, integer: true }),
     traffic: intField(body.traffic, 'traffic', 'Ahrefs traffic'),
@@ -194,6 +197,8 @@ const csvRowToBody = (row) => ({
   price: row.price || row.guest_post_price,
   linkInsertionPrice: row.link_insertion_price,
   da: row.da,
+  pa: row.pa,
+  backlinks: row.backlinks || row.bl,
   dr: row.dr,
   authorityScore: row.as || row.authority_score,
   traffic: row.ahrefs_traffic || row.traffic,
@@ -708,7 +713,9 @@ export const quickPreview = async (request, params, user) => {
         dr: data.dr,
         gpScore: data.authority?.ranked ? data.authority.score : null,
         traffic: data.popularity?.label || null,
-        warning: blocked ? BLOCKED_REASON : i.loads === false ? `The site didn’t load: ${i.error || 'no answer'}` : null,
+        rd: data.refDomains?.rd ?? null,
+        indexable: i.indexable,
+        warning: blocked ? BLOCKED_REASON : i.loads === false ? `The site didn’t load: ${i.error || 'no answer'}` : i.indexable === false ? `Google is told not to index this site (${i.notIndexableWhy}). Fix that before listing it.` : null,
       };
     }));
     return json({ results });
@@ -762,3 +769,49 @@ export const quickCreate = async (request, params, user) => {
     return serverError(error);
   }
 };
+
+// ---------- Google Search Console ----------
+
+const ownListing = async (user, id) => Listing.findOne({ _id: objectId(id, 'id', 'Listing'), seller: user.id, isDeleted: { $ne: true } }).select('+gsc.refreshToken');
+
+// POST /api/listings/:id/gsc: the Google sign-in address to connect it.
+export const gscConnect = async (request, params, user) => {
+  try {
+    if (!gscConfigured()) return json({ message: 'Search Console isn’t set up on this site yet.' }, 503);
+    const listing = await ownListing(user, params.id);
+    if (!listing) return json({ message: 'Website not found' }, 404);
+    return json({ url: gscConnectUrl(user, listing) });
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
+// DELETE /api/listings/:id/gsc
+export const gscDisconnect = async (request, params, user) => {
+  try {
+    const listing = await ownListing(user, params.id);
+    if (!listing) return json({ message: 'Website not found' }, 404);
+    await disconnectGsc(listing);
+    await listing.save();
+    return json({ message: 'Search Console disconnected.' });
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
+// GET /api/gsc/callback?code&state: Google sends the seller back here.
+export const gscCallback = async (request) => {
+  const q = queryParams(request);
+  const back = (params) => Response.redirect(`${(process.env.FRONTEND_URL || '').replace(/\/$/, '')}/my-listings?${new URLSearchParams(params)}`, 302);
+  if (q.error) return back({ gsc: 'cancelled' });
+  try {
+    const { listing, traffic } = await gscFinish({ code: q.code, state: q.state });
+    await logActivity(listing.seller, 'GSC_CONNECTED', listing._id, `Search Console connected for ${listing.domain}`);
+    return back({ gsc: 'ok', site: listing.domain, clicks: String(traffic.clicks) });
+  } catch (error) {
+    return back({ gsc: 'error', message: String(error.message).slice(0, 200) });
+  }
+};
+
+// GET /api/gsc/status
+export const gscStatus = async () => json({ configured: gscConfigured() });

@@ -12,6 +12,8 @@ import { DEFAULT_COUNTRIES } from '@/data/countries';
 const FIELDS = [
   ['dr', 'DR', 'Ahrefs Domain Rating, 0–100'],
   ['da', 'DA', 'Moz Domain Authority, 0–100'],
+  ['pa', 'PA', 'Moz Page Authority of the home page, 0–100'],
+  ['backlinks', 'Backlinks', 'Total backlinks (Moz or Ahrefs)'],
   ['authorityScore', 'AS', 'Semrush Authority Score, 0–100'],
   ['traffic', 'Organic traffic', 'Monthly visitors (Ahrefs)'],
   ['keywords', 'Organic keywords', 'Ahrefs'],

@@ -13,7 +13,8 @@
     "migrate:module1": "node scripts/migrate-module1.mjs",
     "seed:demo": "node scripts/seed-demo-listings.mjs",
     "build:authority": "node scripts/build-authority-index.mjs",
-    "build:popularity": "node scripts/build-popularity-index.mjs"
+    "build:popularity": "node scripts/build-popularity-index.mjs",
+    "build:refdomains": "node scripts/build-refdomains-index.mjs"
   },
   "dependencies": {
     "@tiptap/extensions": "3.32.3",

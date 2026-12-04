@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { 
   Plus, TrendingUp, Shield, Edit3, Trash2, ExternalLink, 
-  Loader2, CheckCircle2, AlertCircle, X, Globe, BadgeCheck, ShieldQuestion
+  Loader2, CheckCircle2, AlertCircle, X, Globe, BadgeCheck, ShieldQuestion, LineChart
 } from 'lucide-react';
 import VerifyDomainDialog from '@/components/listing/VerifyDomainDialog';
 import BRAND from '@/data/brand';
@@ -54,6 +54,40 @@ const MyListings = () => {
   };
 
   useEffect(() => { fetchMyInventory(); }, []);
+
+  // Google Search Console (free, verified traffic): whether it's set up,
+  // and the result when Google sends the seller back here.
+  const [gscReady, setGscReady] = useState(false);
+  useEffect(() => {
+    fetch('/api/gsc/status').then((r) => r.json()).then((d) => setGscReady(!!d.configured)).catch(() => {});
+    const q = new URLSearchParams(window.location.search);
+    const g = q.get('gsc');
+    if (g === 'ok') showNotification('success', `Search Console connected for ${q.get('site')}: ${Number(q.get('clicks') || 0).toLocaleString()} Google clicks in the last 28 days.`);
+    if (g === 'error') showNotification('error', q.get('message') || 'Could not connect Search Console.');
+    if (g === 'cancelled') showNotification('error', 'Search Console was not connected.');
+    if (g) window.history.replaceState(null, '', '/my-listings');
+  }, []);
+  const connectGsc = async (id) => {
+    setProcessingId(id);
+    try {
+      const { data } = await api.post(`/listings/${id}/gsc`);
+      window.location.href = data.url;
+    } catch (err) {
+      showNotification('error', err.response?.data?.message || 'Could not start the connection.');
+      setProcessingId(null);
+    }
+  };
+  const disconnectGsc = async (id) => {
+    if (!window.confirm('Disconnect Search Console? Buyers will no longer see your verified Google clicks.')) return;
+    setProcessingId(id);
+    try {
+      await api.delete(`/listings/${id}/gsc`);
+      fetchMyInventory(true);
+    } catch (err) {
+      showNotification('error', err.response?.data?.message || 'Could not disconnect.');
+    }
+    setProcessingId(null);
+  };
 
   const handleDelete = async (id) => {
     setProcessingId(id);
@@ -174,6 +208,18 @@ const MyListings = () => {
                         )}
                       </div>
                       <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-tight">{site.category}</span>
+                      <div className="mt-1.5 text-[11.5px]">
+                        {site.gsc?.connected ? (
+                          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                            <LineChart size={12} /> {Number(site.gsc.clicks || 0).toLocaleString()} Google clicks / 28 days (Search Console)
+                            <button type="button" onClick={() => disconnectGsc(site._id)} disabled={processingId === site._id} className="font-normal text-slate-400 underline hover:text-slate-600">Disconnect</button>
+                          </span>
+                        ) : gscReady ? (
+                          <button type="button" onClick={() => connectGsc(site._id)} disabled={processingId === site._id} className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 hover:bg-emerald-100" title="Free: show buyers your real Google traffic, read-only">
+                            <LineChart size={12} /> Show verified traffic (Search Console)
+                          </button>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="p-4 text-[13px]">
                       <div className="flex items-center gap-4">

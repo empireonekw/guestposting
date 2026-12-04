@@ -90,6 +90,11 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
                 <p className="inline-flex items-center gap-1.5 text-[12px] text-amber-700"><Info size={13} /> Reported by the seller, not yet checked by our team</p>
               )}
             </div>
+            {listing.autoMetrics?.indexable === false && (
+              <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] text-red-800">
+                When we last checked, this site told Google not to index its home page. Ask the publisher before ordering.
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {Number.isFinite(listing.autoMetrics?.dr) ? (
                 <Metric
@@ -117,18 +122,44 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
                   note={`Registered ${fmtDate(listing.autoMetrics.domainCreatedAt)}`}
                 />
               )}
+              {listing.gsc?.connected && Number.isFinite(listing.gsc.clicks) && (
+                <Metric
+                  source="Google Search Console · verified"
+                  label="Google clicks (28 days)"
+                  value={compact(listing.gsc.clicks)}
+                  note={`Real Google visitors${listing.gsc.periodTo ? ` to ${fmtDate(listing.gsc.periodTo)}` : ''}`}
+                />
+              )}
+              {listing.autoMetrics?.rdAt && (
+                <Metric
+                  source="Common Crawl · automatic"
+                  label="Referring domains"
+                  value={listing.autoMetrics.rd ? compact(listing.autoMetrics.rd) : 'Under 3'}
+                  note="Websites linking to it (often lower than Moz or Ahrefs)"
+                />
+              )}
+              {Number.isFinite(listing.autoMetrics?.spamScore) && (
+                <Metric
+                  source={`${BRAND.name} · automatic`}
+                  label="Spam score (ours)"
+                  value={`${listing.autoMetrics.spamScore}/100`}
+                  note="Lower is better"
+                />
+              )}
               {listing.autoMetrics?.popAt && (
                 <Metric
                   source="Chrome & Tranco · automatic"
                   label="Traffic size"
                   value={listing.autoMetrics.trafficBand ? `Top ${listing.autoMetrics.trafficBand >= 1e6 ? `${listing.autoMetrics.trafficBand / 1e6}M` : `${listing.autoMetrics.trafficBand / 1000}K`}` : 'Below 1M'}
-                  note="Its rank among all websites, from Chrome’s real-visitor data and the Tranco list"
+                  note="Rank among all websites"
                 />
               )}
               {listing.autoMetrics?.adNetworks?.length > 0 && (
                 <Metric source="ads.txt · automatic" label="Ad networks" value={listing.autoMetrics.adNetworks.length} note={listing.autoMetrics.adNetworks.join(', ')} />
               )}
               <Metric source="Moz" label="Domain Authority" value={listing.da || '–'} date={mozDate} />
+              <Metric source="Moz" label="Page Authority" value={listing.pa || '–'} date={mozDate} />
+              <Metric source="Moz / Ahrefs" label="Backlinks" value={listing.backlinks ? compact(listing.backlinks) : '–'} date={mozDate} />
               <Metric source="Semrush" label="Authority Score" value={listing.authorityScore || '–'} date={semrushDate} />
               <Metric source="Ahrefs" label="Organic traffic" value={compact(listing.traffic)} date={ahrefsDate} />
               <Metric source="Ahrefs" label="Organic keywords" value={compact(listing.keywords)} date={ahrefsDate} />

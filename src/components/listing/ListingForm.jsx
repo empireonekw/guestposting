@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Search, X, Plus, Loader2, ShieldCheck, Globe2, CalendarDays, Languages, AlertTriangle, BadgeCheck, TrendingUp, Megaphone, PenLine } from 'lucide-react';
+import { Check, Search, X, Plus, Loader2, ShieldCheck, Globe2, CalendarDays, Languages, AlertTriangle, BadgeCheck, TrendingUp, Megaphone, PenLine, Link2 } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/Button';
 import Flag from '@/components/ui/Flag';
@@ -16,7 +16,7 @@ const STEPS = ['Site', 'Metrics', 'Link rules', 'Prices'];
 // Which step each server field error belongs to.
 const FIELD_STEP = {
   url: 0, niches: 0, language: 0, country: 0, description: 0,
-  dr: 1, da: 1, authorityScore: 1, traffic: 1, keywords: 1, semrushTraffic: 1, topCountries: 1,
+  dr: 1, da: 1, pa: 1, backlinks: 1, authorityScore: 1, traffic: 1, keywords: 1, semrushTraffic: 1, topCountries: 1,
   linkType: 2, linkValidity: 2, linksPerPost: 2, googleNews: 2, markedSponsored: 2, acceptsSitewide: 2,
   acceptsForeignLanguage: 2, sampleUrls: 2, contentRules: 2, casino: 2, cbd: 2, crypto: 2, pharmacy: 2, sports: 2, 'topicPrices.crypto': 2, 'topicPrices.pharmacy': 2,
   price: 3, linkInsertionPrice: 3, turnaroundDays: 3,
@@ -24,7 +24,7 @@ const FIELD_STEP = {
 
 const EMPTY = {
   url: '', niches: [], language: 'en', country: '', description: '',
-  dr: '', da: '', authorityScore: '', traffic: '', keywords: '', semrushTraffic: '',
+  dr: '', da: '', pa: '', backlinks: '', authorityScore: '', traffic: '', keywords: '', semrushTraffic: '',
   topCountries: [{ code: '', share: '' }],
   linkType: 'dofollow', linkValidity: 'permanent', linksPerPost: '1',
   googleNews: false, markedSponsored: false, acceptsSitewide: false, acceptsForeignLanguage: false,
@@ -46,6 +46,7 @@ const fromListing = (l) => ({
   description: l.description || '',
   dr: str(l.dr), da: str(l.da), authorityScore: str(l.authorityScore),
   traffic: str(l.traffic), keywords: str(l.keywords), semrushTraffic: str(l.semrushTraffic),
+  pa: str(l.pa || ''), backlinks: str(l.backlinks || ''),
   topCountries: l.topCountries?.length ? l.topCountries.map((c) => ({ code: c.code, share: str(c.share) })) : EMPTY.topCountries,
   linkType: l.linkType || 'dofollow',
   linkValidity: l.linkValidity || 'permanent',
@@ -68,6 +69,7 @@ const toPayload = (f, { includeUrl }) => ({
   description: f.description,
   dr: f.dr, da: f.da, authorityScore: f.authorityScore,
   traffic: f.traffic, keywords: f.keywords, semrushTraffic: f.semrushTraffic,
+  pa: f.pa, backlinks: f.backlinks,
   topCountries: f.topCountries.filter((c) => c.code).map((c) => ({ code: c.code, share: c.share || 0 })),
   linkType: f.linkType,
   linkValidity: f.linkValidity,
@@ -180,6 +182,8 @@ const SiteCheck = ({ state, onRetry }) => {
         {row(TrendingUp, 'Traffic size', d.popularity?.label || 'Not in the top 1M sites', !!d.popularity?.band)}
         {row(Megaphone, 'Ad networks', i.adNetworks?.length ? i.adNetworks.join(', ') : i.hasAdsTxt ? 'ads.txt found' : 'None found', true)}
         {row(PenLine, 'Guest post page', i.writeForUs ? 'Found' : 'Not found', !!i.writeForUs)}
+        {row(Link2, 'Referring domains', d.refDomains ? (d.refDomains.rd ? `${d.refDomains.rd.toLocaleString()} (Common Crawl)` : 'Under 3 (Common Crawl)') : 'Not available yet', !!d.refDomains?.rd)}
+        {row(i.indexable === false ? AlertTriangle : Check, 'Indexable', i.indexable === false ? `No: ${i.notIndexableWhy}` : i.indexable ? 'Yes' : 'Unknown', i.indexable !== false)}
       </div>
       {(i.niches?.length > 0 || i.country) && (
         <p className="mt-3 text-[12px] text-ink-soft">We filled in a suggested {i.niches?.length ? 'niche' : ''}{i.niches?.length && i.country ? ' and ' : ''}{i.country ? `country (from ${i.countrySource})` : ''}. Check them below.</p>
@@ -248,7 +252,7 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
       if (form.niches.length === 0) e.niches = 'Choose at least one niche';
     }
     if (s === 1) {
-      ['dr', 'da', 'authorityScore'].forEach((k) => {
+      ['dr', 'da', 'pa', 'authorityScore'].forEach((k) => {
         if (form[k] !== '' && (Number(form[k]) < 0 || Number(form[k]) > 100)) e[k] = 'Use a number from 0 to 100';
       });
       const sum = form.topCountries.reduce((t, c) => t + (Number(c.share) || 0), 0);
@@ -368,6 +372,8 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
                 <Input id="dr" type="number" min="0" max="100" value={autoDr != null ? String(Math.round(autoDr)) : form.dr} onChange={(e) => set('dr', e.target.value)} readOnly={autoDr != null} disabled={autoDr != null} error={errors.dr} />
               </Field>
               <Field label="DA (Moz)" htmlFor="da" error={errors.da}><Input id="da" type="number" min="0" max="100" value={form.da} onChange={(e) => set('da', e.target.value)} error={errors.da} /></Field>
+              <Field label="PA (Moz)" htmlFor="pa" error={errors.pa} hint="Home page"><Input id="pa" type="number" min="0" max="100" value={form.pa} onChange={(e) => set('pa', e.target.value)} error={errors.pa} /></Field>
+              <Field label="Backlinks" htmlFor="backlinks" error={errors.backlinks} hint="Total, from Moz or Ahrefs"><Input id="backlinks" type="number" min="0" value={form.backlinks} onChange={(e) => set('backlinks', e.target.value)} error={errors.backlinks} /></Field>
               <Field label="AS (Semrush)" htmlFor="as" error={errors.authorityScore}><Input id="as" type="number" min="0" max="100" value={form.authorityScore} onChange={(e) => set('authorityScore', e.target.value)} error={errors.authorityScore} /></Field>
               <Field label="Organic traffic (Ahrefs)" htmlFor="traffic" error={errors.traffic} hint="Monthly visitors"><Input id="traffic" type="number" min="0" value={form.traffic} onChange={(e) => set('traffic', e.target.value)} error={errors.traffic} /></Field>
               <Field label="Organic keywords (Ahrefs)" htmlFor="keywords" error={errors.keywords}><Input id="keywords" type="number" min="0" value={form.keywords} onChange={(e) => set('keywords', e.target.value)} error={errors.keywords} /></Field>

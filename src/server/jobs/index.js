@@ -11,6 +11,7 @@ import {
 import { sendSavedSearchAlerts } from '../savedSearches';
 import { refreshDueSiteData } from '../sitedata';
 import { ensurePopularityIndex } from '../sitedata/popularity';
+import { refreshAllGsc } from '../gsc';
 import { refreshAllSellers } from '../reputation';
 import { autoApproveServices, warnLateServices, monitorServiceLinks } from '../serviceFlow';
 
@@ -123,6 +124,8 @@ const jobs = [
   },
   // Free traffic band lists (Chrome top sites + Tranco), rebuilt monthly.
   { name: 'refresh-popularity-index', everyMs: DAY, run: ensurePopularityIndex },
+  // Verified Google clicks for sites connected to Search Console.
+  { name: 'refresh-search-console', everyMs: DAY, run: refreshAllGsc },
   // Module 12: contact messages are kept 2 years after the last activity
   // (Privacy Policy, "How long we keep it").
   {

@@ -1,6 +1,6 @@
 import { fetchOnce } from '../safeFetch';
 import { LANGUAGE_NAMES } from '@/data/languages';
-import { readAdsTxt, guessCountry, suggestNiches, readHomeSignals, probeWriteForUs } from './siteSignals';
+import { readAdsTxt, guessCountry, suggestNiches, readHomeSignals, probeWriteForUs, readRobotsTxt } from './siteSignals';
 
 // Facts we can read about a website ourselves, for free and without limits:
 // does it load, over HTTPS, its name, description and language, and how old
@@ -48,6 +48,7 @@ const loadHome = async (domain) => {
           finalUrl: url.toString(),
           https: url.protocol === 'https:',
           html: blocked ? '' : res.body || '',
+          robotsHeader: String(res.headers?.['x-robots-tag'] || ''),
         };
       }
       return { ok: false, error: 'too many redirects' };
@@ -80,7 +81,7 @@ export const domainAge = async (domain) => {
 // `taxonomy` (optional): our niches and countries, for the niche and
 // country suggestions.
 export const readSiteInfo = async (domain, { registrable, taxonomy } = {}) => {
-  const [home, age, ads] = await Promise.all([loadHome(domain), domainAge(registrable || domain), readAdsTxt(registrable || domain)]);
+  const [home, age, ads, robots] = await Promise.all([loadHome(domain), domainAge(registrable || domain), readAdsTxt(registrable || domain), readRobotsTxt(domain)]);
   const html = home.html || '';
   const title = decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]).slice(0, 140) || metaContent(html, 'og:title').slice(0, 140);
   const description = (metaContent(html, 'description') || metaContent(html, 'og:description')).slice(0, 300);
@@ -90,6 +91,12 @@ export const readSiteInfo = async (domain, { registrable, taxonomy } = {}) => {
   const writeForUs = signals.writeForUs || (home.ok && !home.blocked ? await probeWriteForUs(domain) : null);
   const countryCodes = taxonomy?.countries ? new Set(taxonomy.countries.map((c) => c.code)) : null;
   const country = guessCountry(registrable || domain, { langRaw, countryCodes });
+  // Indexable: the home page doesn't ask search engines to skip it, and
+  // robots.txt doesn't block Google from the whole site.
+  const metaNoindex = (html.match(/<meta\b[^>]*>/gi) || []).some((tag) => /\bname\s*=\s*["']?(robots|googlebot)\b/i.test(tag) && /noindex/i.test(tag));
+  const noindex = metaNoindex || /noindex/i.test(home.robotsHeader || '');
+  const indexable = home.ok && !home.blocked ? !(noindex || robots.blocksGoogle) : null;
+  const notIndexableWhy = [noindex && 'a noindex tag', robots.blocksGoogle && 'robots.txt blocks Google'].filter(Boolean).join(' and ') || null;
   const niches = suggestNiches({ title, description, headings: signals.headings, body: signals.body, domain: registrable || domain }, taxonomy?.niches || []);
   return {
     loads: home.ok,
@@ -113,5 +120,7 @@ export const readSiteInfo = async (domain, { registrable, taxonomy } = {}) => {
     externalLinks: html ? signals.externalLinks : null,
     homeWords: html ? signals.words : null,
     restrictedTopics: signals.restrictedTopics,
+    indexable,
+    notIndexableWhy,
   };
 };

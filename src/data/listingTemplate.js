@@ -18,6 +18,8 @@ export const TEMPLATE_COLUMNS = [
   { key: 'pharmacy_extra_price', label: 'Pharmacy extra price (USD)', example: '', text: 'Optional. Added to the price for pharmacy articles.' },
   { key: 'dr', label: 'DR (Ahrefs)', example: '55', text: 'Domain Rating from Ahrefs, 0–100, whole numbers. Our team checks it.' },
   { key: 'da', label: 'DA (Moz)', example: '48', text: 'Domain Authority from Moz, 0–100.' },
+  { key: 'pa', label: 'PA (Moz)', example: '41', text: 'Page Authority of the home page from Moz, 0–100.' },
+  { key: 'backlinks', label: 'Backlinks', example: '15400', text: 'Total backlinks (Moz or Ahrefs). Numbers only, no commas.' },
   { key: 'as', label: 'AS (Semrush)', example: '40', text: 'Authority Score from Semrush, 0–100.' },
   { key: 'ahrefs_traffic', label: 'Monthly traffic (Ahrefs)', example: '12000', text: 'Monthly organic traffic from Ahrefs. Numbers only, no commas.' },
   { key: 'keywords', label: 'Organic keywords', example: '3400', text: 'Number of ranking keywords (Ahrefs).' },

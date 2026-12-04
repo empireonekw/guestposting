@@ -39,6 +39,9 @@ const SiteDataStatus = ({ status }) => {
         {authority?.ready
           ? pill(true, `GP Authority on · ${(authority.indexedDomains / 1e6).toFixed(1)}M domains · ${authority.release}`)
           : pill(false, 'GP Authority off: run npm run build:authority on the server')}
+        {status.refDomains?.ready
+          ? pill(true, `Referring domains on · ${(status.refDomains.domains / 1e6).toFixed(1)}M domains · ${status.refDomains.release}${status.refDomains.partial ? ' (partial test build)' : ''}`)
+          : pill(false, 'Referring domains off: run npm run build:refdomains on the server')}
         {popularity?.ready
           ? pill(true, `Traffic bands on · ${(popularity.domains / 1e6).toFixed(1)}M domains (Chrome + Tranco) · ${fmt(popularity.builtAt)}`)
           : pill(false, 'Traffic bands off: run npm run build:popularity (or wait for the daily job)')}
@@ -213,6 +216,13 @@ const AdminMetrics = () => {
                             {r.autoMetrics.adNetworks?.length ? ` · ${r.autoMetrics.adNetworks.length} ad network${r.autoMetrics.adNetworks.length === 1 ? '' : 's'}` : ''}
                             {r.autoMetrics.writeForUs ? <> · <a href={r.autoMetrics.writeForUs} target="_blank" rel="noopener noreferrer nofollow" className="underline">guest post page</a></> : ''}
                             {Number.isFinite(r.autoMetrics.externalLinks) ? ` · ${r.autoMetrics.externalLinks} outside links on home` : ''}
+                            {r.autoMetrics.rdAt ? ` · RD ${r.autoMetrics.rd ? r.autoMetrics.rd.toLocaleString() : '<3'}` : ''}
+                            {r.gsc?.connected ? ` · ${Number(r.gsc.clicks || 0).toLocaleString()} Google clicks (verified)` : ''}
+                          </p>
+                        )}
+                        {Number.isFinite(r.autoMetrics?.spamScore) && (
+                          <p className={`mt-0.5 text-[11.5px] ${r.autoMetrics.spamScore >= 40 ? 'text-red-700' : r.autoMetrics.spamScore >= 20 ? 'text-amber-700' : 'text-slate-500'}`} title={(r.autoMetrics.spamReasons || []).join('\n')}>
+                            Our spam score {r.autoMetrics.spamScore}/100{r.autoMetrics.indexable === false ? ` · NOT INDEXABLE (${r.autoMetrics.notIndexableWhy})` : ''}{r.autoMetrics.spamReasons?.length ? ` · ${r.autoMetrics.spamReasons.slice(0, 2).join('; ')}` : ''}
                           </p>
                         )}
                       </td>

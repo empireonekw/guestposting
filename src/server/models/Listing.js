@@ -41,6 +41,10 @@ const listingSchema = new mongoose.Schema(
     // Metrics
     price: { type: Number, required: true },
     da: { type: Number, default: 0 },
+    // Moz Page Authority of the home page, and total backlinks: typed by the
+    // seller (checked by our team) until a paid API fills them in.
+    pa: { type: Number, default: 0 },
+    backlinks: { type: Number, default: 0 },
     dr: { type: Number, default: 0 },
     authorityScore: { type: Number, default: 0 },
     traffic: { type: Number, default: 0 },
@@ -88,6 +92,8 @@ const listingSchema = new mongoose.Schema(
     sellerReported: {
       dr: Number,
       da: Number,
+      pa: Number,
+      backlinks: Number,
       authorityScore: Number,
       traffic: Number,
       semrushTraffic: Number,
@@ -138,7 +144,35 @@ const listingSchema = new mongoose.Schema(
       externalLinks: Number,
       homeWords: Number,
       restrictedTopics: { type: [String], default: undefined },
+      // Free referring domains from Common Crawl (sitedata/refdomains.js).
+      rd: Number,
+      rdRelease: String,
+      rdAt: Date,
+      // Indexable: no noindex tag and robots.txt doesn't block Google.
+      indexable: Boolean,
+      notIndexableWhy: String,
+      // Our own 0–100 spam score from the free signals (lower is better),
+      // and the reasons behind it. Moz's spam score stays in `spamScore`.
+      spamScore: Number,
+      spamReasons: { type: [String], default: undefined },
+      spamAt: Date,
     },
+    // Google Search Console (server/gsc.js): verified Google search clicks
+    // over the last 28 days, when the seller connects the site they own.
+    gsc: {
+      connected: Boolean,
+      property: String,
+      refreshToken: { type: String, select: false },
+      connectedAt: Date,
+      clicks: Number,
+      impressions: Number,
+      topCountries: { type: [new mongoose.Schema({ code: String, share: Number }, { _id: false })], default: undefined },
+      periodFrom: Date,
+      periodTo: Date,
+      fetchedAt: Date,
+      error: String,
+    },
+
     // Problems the last metrics check found, for the admin report.
     flags: {
       type: [

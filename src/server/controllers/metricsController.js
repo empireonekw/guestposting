@@ -80,7 +80,7 @@ export const getMetricsReport = async (request) => {
     const query = filters[view];
     const [rows, total] = await Promise.all([
       Listing.find(query)
-        .select('url domain status seller dr da authorityScore traffic semrushTraffic keywords spamScore topCountries sellerReported metrics flags isVerified autoMetrics.trafficBand autoMetrics.gpScore autoMetrics.adNetworks autoMetrics.writeForUs autoMetrics.externalLinks autoMetrics.popAt')
+        .select('url domain status seller dr da authorityScore traffic semrushTraffic keywords spamScore topCountries sellerReported metrics flags isVerified autoMetrics.trafficBand autoMetrics.gpScore autoMetrics.adNetworks autoMetrics.writeForUs autoMetrics.externalLinks autoMetrics.popAt autoMetrics.rd autoMetrics.rdAt autoMetrics.spamScore autoMetrics.spamReasons autoMetrics.indexable autoMetrics.notIndexableWhy pa backlinks gsc.connected gsc.clicks')
         .populate('seller', 'name email')
         .sort(view === 'flagged' ? { 'flags.at': -1 } : { 'metrics.updatedAt': 1, createdAt: -1 })
         .skip(paging.skip)
@@ -109,6 +109,8 @@ export const updateCheckedMetrics = async (request, params, user) => {
     const values = {
       dr: score('dr', 'DR'),
       da: score('da', 'DA'),
+      pa: score('pa', 'PA'),
+      backlinks: num(body.backlinks, 'backlinks', 'Backlinks', { required: false, min: 0, max: 100000000000, integer: true }),
       authorityScore: score('authorityScore', 'AS'),
       spamScore: score('spamScore', 'Spam score'),
       traffic: big('traffic', 'Traffic'),
