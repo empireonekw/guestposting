@@ -32,7 +32,7 @@ export const siteMetrics = (l = {}) => {
     rd: a.rdAt ? { text: a.rd ? compact(a.rd) : '<3', note: 'Referring domains counted by Common Crawl' } : { text: '–' },
     bl: { text: has(l.backlinks) ? compact(l.backlinks) : '–' },
     ss,
-    age: { text: years === null ? '–' : `${years}y`, note: a.domainCreatedAt ? `Registered ${new Date(a.domainCreatedAt).getFullYear()}` : undefined },
+    age: { text: years === null ? '–' : `${years}y`, note: a.domainCreatedAt ? `${a.ageSource === 'wayback' ? 'First seen online (Wayback Machine)' : 'Registered'} ${new Date(a.domainCreatedAt).getFullYear()}` : undefined },
     notIndexable: a.indexable === false,
   };
 };

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import https from 'node:https';
+import { Readable } from 'node:stream';
 import { spawnSync } from 'node:child_process';
 
 // Free referring domains: how many different websites link to a site,
@@ -97,12 +98,45 @@ export const refDomainsStatus = () => (open()
 
 // ---------- building ----------
 
-const get = (url) => new Promise((resolve, reject) => {
-  https.get(url, { headers: { 'User-Agent': UA } }, (res) => {
-    if (res.statusCode !== 200) { res.resume(); reject(new Error(`${url} answered ${res.statusCode}`)); return; }
+const get = (url, from = 0) => new Promise((resolve, reject) => {
+  const headers = { 'User-Agent': UA, ...(from ? { Range: `bytes=${from}-` } : {}) };
+  const req = https.get(url, { headers }, (res) => {
+    const okStatus = from ? res.statusCode === 206 : res.statusCode === 200;
+    if (!okStatus) { res.resume(); reject(new Error(`${url} answered ${res.statusCode}`)); return; }
     resolve(res);
-  }).on('error', reject);
+  });
+  req.on('error', reject);
+  // No data for a minute: treat it as a dropped connection and resume.
+  req.setTimeout(60000, () => req.destroy(Object.assign(new Error('no data for 60 s'), { code: 'STALLED' })));
 });
+
+// The file's bytes, picking up where it stopped when the connection drops
+// (Common Crawl's 10 GB files often do): up to 50 tries, waiting a little
+// longer each time. `stopAfter` ends early (partial test builds).
+async function* download(url, { stopAfter = Infinity, log = () => {} } = {}) {
+  let at = 0;
+  let tries = 0;
+  while (at < stopAfter) {
+    let res;
+    try {
+      res = await get(url, at); // eslint-disable-line no-await-in-loop
+      for await (const chunk of res) { // eslint-disable-line no-restricted-syntax
+        at += chunk.length;
+        tries = 0;
+        yield chunk;
+        if (at >= stopAfter) { res.destroy(); return; }
+      }
+      return; // the whole file arrived
+    } catch (error) {
+      res?.destroy();
+      tries += 1;
+      if (tries > 50) throw error;
+      const wait = Math.min(60, 2 * tries);
+      log(`  connection dropped at ${(at / 1073741824).toFixed(2)} GB (${error.code || error.message}); resuming in ${wait} s…`);
+      await new Promise((r) => setTimeout(r, wait * 1000)); // eslint-disable-line no-await-in-loop
+    }
+  }
+}
 
 const releaseName = () => {
   if (process.env.CC_RELEASE) return process.env.CC_RELEASE;
@@ -120,20 +154,14 @@ export const buildRefDomainsIndex = async ({ maxMb = 0, log = () => {} } = {}) =
 
   // 1. Count links per target domain: lines "fromId<TAB>toId".
   log(`Counting links in ${release} (about 10.5 GB to download)…`);
-  const edges = await get(`${base}-domain-edges.txt.gz`);
+  const limit = maxMb ? maxMb * 1048576 : Infinity;
+  const stopped = Number.isFinite(limit);
   const gunzip = zlib.createGunzip();
   let read = 0;
   let lines = 0;
   let inTo = false;
   let num = 0;
-  let stopped = false;
-  const limit = maxMb ? maxMb * 1048576 : Infinity;
-  await new Promise((resolve, reject) => {
-    edges.on('data', (c) => {
-      read += c.length;
-      if (read > limit && !stopped) { stopped = true; edges.destroy(); gunzip.end(); }
-    });
-    edges.on('error', (e) => (stopped ? resolve() : reject(e)));
+  const counting = new Promise((resolve, reject) => {
     gunzip.on('data', (chunk) => {
       for (let i = 0; i < chunk.length; i += 1) {
         const b = chunk[i];
@@ -145,14 +173,20 @@ export const buildRefDomainsIndex = async ({ maxMb = 0, log = () => {} } = {}) =
       }
     });
     gunzip.on('end', resolve);
+    // A partial test stops mid-file, so the gzip stream ends unfinished.
     gunzip.on('error', (e) => (stopped ? resolve() : reject(e)));
-    edges.pipe(gunzip);
   });
+  for await (const chunk of download(`${base}-domain-edges.txt.gz`, { stopAfter: limit, log })) { // eslint-disable-line no-restricted-syntax
+    read += chunk.length;
+    if (!gunzip.write(chunk)) await new Promise((r) => gunzip.once('drain', r)); // eslint-disable-line no-await-in-loop
+  }
+  gunzip.end();
+  await counting;
   log(`  ${lines.toLocaleString()} links counted${stopped ? ' (partial test)' : ''}`);
 
   // 2. Write "reversed.domain<TAB>count" for domains with enough links.
   log('Matching domain names (about 0.9 GB to download)…');
-  const vertices = await get(`${base}-domain-vertices.txt.gz`);
+
   const tmp = path.join(dir, `.domains-${process.pid}.tsv`);
   const out = fs.createWriteStream(tmp);
   let written = 0;
@@ -172,7 +206,7 @@ export const buildRefDomainsIndex = async ({ maxMb = 0, log = () => {} } = {}) =
     written += 1;
     if (!out.write(`${key}\t${c}\n`)) await new Promise((r) => out.once('drain', r));
   };
-  const vz = vertices.pipe(zlib.createGunzip());
+  const vz = Readable.from(download(`${base}-domain-vertices.txt.gz`, { log })).pipe(zlib.createGunzip());
   for await (const chunk of vz) {
     const text = rest + chunk.toString('utf8');
     const parts = text.split('\n');

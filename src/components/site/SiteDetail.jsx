@@ -116,10 +116,10 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
               )}
               {listing.autoMetrics?.domainCreatedAt && (
                 <Metric
-                  source="Domain registry · automatic"
+                  source={listing.autoMetrics.ageSource === 'wayback' ? 'Wayback Machine · automatic' : 'Domain registry · automatic'}
                   label="Domain age"
                   value={`${Math.max(0, Math.floor((Date.now() - new Date(listing.autoMetrics.domainCreatedAt).getTime()) / (365.25 * 86400000)))} yrs`}
-                  note={`Registered ${fmtDate(listing.autoMetrics.domainCreatedAt)}`}
+                  note={`${listing.autoMetrics.ageSource === 'wayback' ? 'First seen online' : 'Registered'} ${fmtDate(listing.autoMetrics.domainCreatedAt)}`}
                 />
               )}
               {listing.gsc?.connected && Number.isFinite(listing.gsc.clicks) && (

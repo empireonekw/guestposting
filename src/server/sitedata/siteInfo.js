@@ -80,8 +80,29 @@ export const domainAge = async (domain) => {
 
 // `taxonomy` (optional): our niches and countries, for the niche and
 // country suggestions.
+// When the registry doesn't publish a registration date (Germany's .de
+// and some other country endings don't), the date the Internet Archive's
+// Wayback Machine first saved the site is the next best free answer.
+export const waybackFirstSeen = async (domain) => {
+  try {
+    const res = await fetch(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(domain)}/*&limit=1&output=json&fl=timestamp`, {
+      headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const t = rows?.[1]?.[0];
+    if (!/^\d{8}/.test(t || '')) return null;
+    const d = new Date(`${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return null;
+    return { createdAt: d, years: Math.floor((Date.now() - d.getTime()) / (365.25 * 86400000)), source: 'wayback' };
+  } catch {
+    return null;
+  }
+};
+
 export const readSiteInfo = async (domain, { registrable, taxonomy } = {}) => {
-  const [home, age, ads, robots] = await Promise.all([loadHome(domain), domainAge(registrable || domain), readAdsTxt(registrable || domain), readRobotsTxt(domain)]);
+  const [home, registryAge, ads, robots] = await Promise.all([loadHome(domain), domainAge(registrable || domain), readAdsTxt(registrable || domain), readRobotsTxt(domain)]);
+  const age = registryAge ? { ...registryAge, source: 'registry' } : await waybackFirstSeen(registrable || domain);
   const html = home.html || '';
   const title = decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]).slice(0, 140) || metaContent(html, 'og:title').slice(0, 140);
   const description = (metaContent(html, 'description') || metaContent(html, 'og:description')).slice(0, 300);
@@ -110,6 +131,7 @@ export const readSiteInfo = async (domain, { registrable, taxonomy } = {}) => {
     language,
     domainCreatedAt: age?.createdAt || null,
     domainAgeYears: age?.years ?? null,
+    ageSource: age?.source || null,
     // Module "free site data" additions:
     hasAdsTxt: ads.hasAdsTxt,
     adNetworks: ads.networks,

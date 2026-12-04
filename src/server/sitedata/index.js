@@ -92,8 +92,9 @@ export const ourSpamScore = (listing, at = new Date()) => {
   else if (a.infoAt && a.https === false) add(5, 'No HTTPS');
   if (a.domainCreatedAt) {
     const months = (at - new Date(a.domainCreatedAt)) / (30.4 * DAY);
-    if (months < 6) add(25, 'Domain registered less than 6 months ago');
-    else if (months < 12) add(12, 'Domain registered less than a year ago');
+    const what = a.ageSource === 'wayback' ? 'First seen online' : 'Domain registered';
+    if (months < 6) add(25, `${what} less than 6 months ago`);
+    else if (months < 12) add(12, `${what} less than a year ago`);
   }
   if (a.restrictedTopics?.length) add(25, 'Home page talks about gambling, betting or CBD');
   if (Number.isFinite(a.externalLinks)) {
@@ -145,7 +146,11 @@ export const applySiteData = (listing, { dr, authority, info, popularity, refDom
     listing.set('autoMetrics.https', info.https);
     listing.set('autoMetrics.siteTitle', info.title || null);
     listing.set('autoMetrics.siteLanguage', info.language || null);
-    listing.set('autoMetrics.domainCreatedAt', info.domainCreatedAt || null);
+    // Keep a known age if this check couldn't find one.
+    if (info.domainCreatedAt || !listing.autoMetrics?.domainCreatedAt) {
+      listing.set('autoMetrics.domainCreatedAt', info.domainCreatedAt || null);
+      listing.set('autoMetrics.ageSource', info.ageSource || 'none');
+    }
     listing.set('autoMetrics.infoAt', at);
     listing.set('autoMetrics.lastError', info.loads ? null : info.error || null);
     // Only replaced when the home page could be read this time.
@@ -237,7 +242,8 @@ export const refreshSiteData = async (listings, { infoLimit = 100 } = {}) => {
   const needInfo = listings
     .filter((l) => !l.autoMetrics?.infoAt || at - new Date(l.autoMetrics.infoAt) > INFO_DAYS * DAY
       // Checked before ads.txt, niche and country were added: read again.
-      || l.autoMetrics?.hasAdsTxt === undefined || l.autoMetrics?.indexable === undefined)
+      || l.autoMetrics?.hasAdsTxt === undefined || l.autoMetrics?.indexable === undefined
+      || l.autoMetrics?.ageSource === undefined)
     .slice(0, infoLimit);
   const infos = new Map();
   const taxonomy = await getTaxonomy().catch(() => null);
@@ -255,17 +261,35 @@ export const refreshSiteData = async (listings, { infoLimit = 100 } = {}) => {
     const d = normalizeDomain(l.domain || l.url);
     if (!d) continue; // eslint-disable-line no-continue
     const auth = lookupAuthority(d);
-    const hadNiches = !!l.niches?.length;
-    applySiteData(l, {
+    const data = {
       dr: drMap.get(d), authority: auth, popularity: lookupPopularity(auth?.domain || d), refDomains: lookupRefDomains(auth?.domain || d), info: infos.get(String(l._id)), error: drError,
-    }, at);
-    // A suggested niche also names the old single category.
-    if (!hadNiches && l.niches?.length && !l.category && taxonomy) {
-      const all = taxonomy.niches.flatMap((n) => [n, ...n.children]);
-      l.category = all.find((n) => n.slug === l.niches[0])?.name;
+    };
+    const apply = (doc) => {
+      const hadNiches = !!doc.niches?.length;
+      applySiteData(doc, data, at);
+      // A suggested niche also names the old single category.
+      if (!hadNiches && doc.niches?.length && !doc.category && taxonomy) {
+        const all = taxonomy.niches.flatMap((n) => [n, ...n.children]);
+        doc.category = all.find((n) => n.slug === doc.niches[0])?.name;
+      }
+    };
+    apply(l);
+    // The site may have been edited while its data was being fetched (a
+    // seller's change, a team check): then load the newest copy, put the
+    // fetched data on it again and save that, so neither is lost.
+    let doc = l;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await doc.save(); // eslint-disable-line no-await-in-loop
+        break;
+      } catch (error) {
+        if (attempt >= 2 || !['VersionError', 'DocumentNotFoundError'].includes(error.name)) throw error;
+        doc = await Listing.findById(l._id); // eslint-disable-line no-await-in-loop
+        if (!doc) break;
+        apply(doc);
+      }
     }
-    // eslint-disable-next-line no-await-in-loop
-    await l.save();
+    if (!doc) continue; // eslint-disable-line no-continue
     refreshed += 1;
   }
   return { refreshed, withDr: drMap.size, withInfo: infos.size, drError };
@@ -278,7 +302,7 @@ export const refreshDueSiteData = async ({ batch = 5000 } = {}) => {
   const due = await Listing.find({
     isDeleted: { $ne: true },
     status: { $in: ['approved', 'pending', 'changes_requested'] },
-    $or: [{ 'autoMetrics.checkedAt': { $exists: false } }, { 'autoMetrics.checkedAt': null }, { 'autoMetrics.checkedAt': { $lt: cutoff } }, { 'autoMetrics.popAt': { $exists: false } }, { 'autoMetrics.spamAt': { $exists: false } }],
+    $or: [{ 'autoMetrics.checkedAt': { $exists: false } }, { 'autoMetrics.checkedAt': null }, { 'autoMetrics.checkedAt': { $lt: cutoff } }, { 'autoMetrics.popAt': { $exists: false } }, { 'autoMetrics.spamAt': { $exists: false } }, { 'autoMetrics.ageSource': { $exists: false } }],
   }).sort({ 'autoMetrics.checkedAt': 1 }).limit(batch);
   const r = await refreshSiteData(due);
   return `${r.refreshed} listing(s) refreshed · DR for ${r.withDr || 0} · site details for ${r.withInfo || 0}${r.drError ? ` · Ahrefs error: ${r.drError}` : ''}`;

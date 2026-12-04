@@ -125,6 +125,8 @@ const listingSchema = new mongoose.Schema(
       siteTitle: { type: String, maxlength: 140 },
       siteLanguage: String,
       domainCreatedAt: Date,
+      // registry (RDAP registration date) or wayback (first saved copy).
+      ageSource: String,
       infoAt: Date,
       checkedAt: Date,
       lastError: { type: String, maxlength: 300 },
