@@ -98,7 +98,7 @@ const AddListing = () => {
               </a>
             </div>
             <h2 className="mt-5 text-[14px] font-medium text-ink">2. Fill it in, then upload it below</h2>
-            <p className="mt-1 text-[13px] text-ink-soft">Type your numbers yourself (DR, DA, traffic…). Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
+            <p className="mt-1 text-[13px] text-ink-soft">Only <strong>website</strong> and <strong>price</strong> are required. We fill in the niche, language, country, DR, traffic size, referring domains, spam score and domain age for free. Add DA, PA and backlinks yourself if you have them. Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
             <details className="mt-3">
               <summary className="cursor-pointer text-[13px] font-semibold text-brand-700">What goes in each column</summary>
               <dl className="mt-3 space-y-1.5 text-[13px]">

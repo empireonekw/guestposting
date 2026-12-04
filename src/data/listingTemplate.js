@@ -6,7 +6,7 @@
 
 export const TEMPLATE_COLUMNS = [
   { key: 'url', label: 'Website', required: true, example: 'example.com', text: 'The home page of the site, e.g. mysite.com or https://www.mysite.com.' },
-  { key: 'niches', label: 'Niches', required: true, example: 'Technology & Gadgets|SaaS', text: 'Up to 6 niche names from the Niches tab, separated by | (a vertical bar).' },
+  { key: 'niches', label: 'Niches', example: 'Technology & Gadgets|SaaS', text: 'Up to 6 niche names from the Niches tab, separated by | (a vertical bar). Leave empty and we suggest one from the site.' },
   { key: 'price', label: 'Guest post price (USD)', required: true, example: '150', text: 'What you charge for one guest post, in US dollars. Numbers only.' },
   { key: 'description', label: 'Description', example: 'Daily tech news and reviews for small businesses.', text: 'A short description of the site (up to 1,000 characters).' },
   { key: 'language', label: 'Language', example: 'en', text: 'The language code from the Languages tab: en, de, es…' },

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import VerifyDomainDialog from '@/components/listing/VerifyDomainDialog';
 import BRAND from '@/data/brand';
+import { siteMetrics } from '@/lib/siteMetrics';
 
 const STATUS_LABEL = {
   approved: 'Live',
@@ -222,11 +223,24 @@ const MyListings = () => {
                       </div>
                     </td>
                     <td className="p-4 text-[13px]">
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1.5 font-medium text-slate-600"><TrendingUp size={14} className="text-emerald-500" /> {site.traffic.toLocaleString()}</div>
-                        <div className="flex items-center gap-1.5 font-medium text-slate-600"><Shield size={14} className="text-blue-500" /> DA {site.da}</div>
-                        <div className="font-medium text-slate-600">DR {site.dr || 0}</div>
-                      </div>
+                      {(() => {
+                        const m = siteMetrics(site);
+                        const cell = (k, v, title) => <span title={title} className="whitespace-nowrap"><span className="text-slate-400">{k}</span> <span className="font-semibold text-slate-700">{v}</span></span>;
+                        return (
+                          <div className="grid grid-cols-4 gap-x-4 gap-y-1">
+                            {cell('DR', m.dr.text)}
+                            {cell('DA', m.da.text)}
+                            {cell('PA', m.pa.text)}
+                            {cell('SS', m.ss.text, m.ss.note)}
+                            {cell('Traffic', m.traffic.text, m.traffic.note)}
+                            {cell('RD', m.rd.text, m.rd.note)}
+                            {cell('BL', m.bl.text)}
+                            {cell('Age', m.age.text, m.age.note)}
+                          </div>
+                        );
+                      })()}
+                      {site.autoMetrics?.indexable === false && <p className="mt-1 text-[11px] font-semibold text-red-700">Google is told not to index this site ({site.autoMetrics.notIndexableWhy}). Fix it so buyers can order.</p>}
+                      {!site.autoMetrics?.checkedAt && <p className="mt-1 text-[11px] text-slate-400">Fetching free data (DR, traffic size, RD, spam score, age)…</p>}
                       <p className="mt-1 text-[11px] text-slate-400">
                         {site.metrics?.source === 'checked'
                           ? `Checked by ${BRAND.name} · ${new Date(site.metrics.updatedAt).toLocaleDateString()}`

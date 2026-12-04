@@ -22,6 +22,7 @@ import SaveSearchButton from '@/components/buying/SaveSearchButton';
 import Sparkline from '@/components/ui/Sparkline';
 import { Checkbox } from '@/components/ui/Field';
 import Pagination from '@/components/Pagination';
+import { siteMetrics, ssTone } from '@/lib/siteMetrics';
 import { LINK_TYPES, LINK_VALIDITY, RESTRICTED_TOPICS } from '@/data/listingOptions';
 import {
   RANGE_FILTERS, YES_NO, LINKS_OPTIONS, TAT_OPTIONS, SORTS, splitList, activeChips, rangeText, FILTER_KEYS,
@@ -422,7 +423,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
             value={params.sort || ''}
             onChange={(e) => update({ sort: e.target.value })}
             aria-label="Sort by"
-            className="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-brand-500 lg:flex-none"
+            className="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-brand-500 lg:w-48 lg:flex-none"
           >
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
@@ -456,15 +457,15 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                 <thead className="border-b-2 border-brand-600 bg-canvas">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-left text-[12px] font-semibold text-ink-soft">Website</th>
-                    <SortHeader label="AS" sub="Semrush" sortKey="as" sort={params.sort} onSort={onSort} />
-                    <SortHeader label="DA" sub="Moz" sortKey="da" sort={params.sort} onSort={onSort} />
                     <SortHeader label="DR" sub="Ahrefs" sortKey="dr" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="DA" sub="Moz" sortKey="da" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="PA" sub="Moz" sortKey="pa" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="Traffic" sortKey="traffic" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="RD" sub="Ref. domains" sortKey="rd" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="BL" sub="Backlinks" sortKey="bl" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="SS" sub="Spam" sortKey="ss" sort={params.sort} onSort={onSort} />
+                    <SortHeader label="Age" sortKey="age" sort={params.sort} onSort={onSort} />
                     <th scope="col" className="px-3 py-3 text-left text-[12px] font-semibold text-ink-soft">Niche</th>
-                    <th scope="col" className="px-3 py-3 text-left text-[12px] font-semibold text-ink-soft">Language</th>
-                    <SortHeader label="Traffic" sub="Ahrefs" sortKey="traffic" sort={params.sort} onSort={onSort} />
-                    <SortHeader label="Keywords" sub="Ahrefs" sortKey="keywords" sort={params.sort} onSort={onSort} />
-                    <th scope="col" className="px-3 py-3 text-right text-[12px] font-semibold text-ink-soft">Top countries</th>
-                    <SortHeader label="Traffic" sub="Semrush" sortKey="semrush" sort={params.sort} onSort={onSort} />
                     <SortHeader label="Price" sortKey="price" sort={params.sort} onSort={onSort} />
                     <th scope="col" className="px-4 py-3"><span className="sr-only">Order</span></th>
                   </tr>
@@ -492,20 +493,28 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                         <SellerBadges badges={l.seller?.badges} compact className="mt-1" />
                         <CompareToggle listing={l} className="mt-1.5" />
                       </td>
-                      <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{l.authorityScore || '–'}</td>
-                      <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{l.da || '–'}</td>
-                      <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{l.dr || '–'}</td>
-                      <td className="max-w-52 px-3 py-3.5"><NicheList slugs={l.niches} niches={niches} /></td>
-                      <td className="px-3 py-3.5 text-ink-soft">{taxonomy.languages.find((x) => x.code === l.language)?.name || '–'}</td>
-                      <td className="px-3 py-3.5 text-right">
-                        <Sparkline values={history(l, 'ahrefs')} className="ml-auto" />
-                        <span className="font-semibold tabular-nums">{compact(l.traffic)}</span>
-                      </td>
-                      <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{compact(l.keywords)}</td>
-                      <td className="px-3 py-3.5"><TopCountries list={l.topCountries} countries={taxonomy.countries} /></td>
-                      <td className="px-3 py-3.5 text-right">
-                        <Sparkline values={history(l, 'semrush')} className="ml-auto" />
-                        <span className="font-semibold tabular-nums">{compact(l.semrushTraffic)}</span>
+                      {(() => {
+                        const m = siteMetrics(l);
+                        return (
+                          <>
+                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{m.dr.text}</td>
+                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{m.da.text}</td>
+                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{m.pa.text}</td>
+                            <td className="px-3 py-3.5 text-right" title={m.traffic.note}>
+                              {!m.traffic.band && !m.traffic.verified && <Sparkline values={history(l, 'ahrefs')} className="ml-auto" />}
+                              <span className={`whitespace-nowrap font-semibold tabular-nums ${m.traffic.band ? 'text-[12.5px] text-ink-soft' : ''}`}>{m.traffic.text}</span>
+                              {m.traffic.verified && <BadgeCheck size={13} className="ml-1 inline text-brand-600" aria-label="Verified with Search Console" />}
+                            </td>
+                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums" title={m.rd.note}>{m.rd.text}</td>
+                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{m.bl.text}</td>
+                            <td className={`px-3 py-3.5 text-right font-semibold tabular-nums ${ssTone(m.ss)}`} title={m.ss.note}>{m.ss.text}</td>
+                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums" title={m.age.note}>{m.age.text}</td>
+                          </>
+                        );
+                      })()}
+                      <td className="max-w-52 px-3 py-3.5">
+                        <NicheList slugs={l.niches} niches={niches} />
+                        {siteMetrics(l).notIndexable && <span className="mt-1 block text-[11px] font-semibold text-danger">Not indexable</span>}
                       </td>
                       <td className="px-3 py-3.5 text-right">
                         <span className="font-bold tabular-nums text-ink">{mainPrice(l)}</span>
@@ -547,7 +556,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                     </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-4 gap-2 rounded-lg bg-canvas p-2.5 text-center">
-                    {[['DR', l.dr], ['DA', l.da], ['AS', l.authorityScore], ['Traffic', compact(l.traffic)]].map(([k, v]) => (
+                    {(() => { const m = siteMetrics(l); return [['DR', m.dr.text], ['DA', m.da.text], ['PA', m.pa.text], ['SS', m.ss.text], ['Traffic', m.traffic.text], ['RD', m.rd.text], ['BL', m.bl.text], ['Age', m.age.text]]; })().map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-[10px] font-semibold uppercase text-ink-faint">{k}</dt>
                         <dd className="text-sm font-semibold tabular-nums text-ink">{v || '–'}</dd>

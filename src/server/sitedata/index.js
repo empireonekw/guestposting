@@ -167,6 +167,7 @@ export const applySiteData = (listing, { dr, authority, info, popularity, refDom
       listing.set('autoMetrics.adNetworks', info.adNetworks?.length ? info.adNetworks : undefined);
     }
     // Fill what the seller left empty (they can still change it).
+    if (!listing.niches?.length && info.niches?.length) listing.niches = info.niches.slice(0, 3);
     if (!listing.language && info.language) listing.language = info.language;
     if (!listing.country && info.country) listing.country = info.country;
     if (!listing.description && info.description) listing.description = info.description.slice(0, 1000);
@@ -254,9 +255,15 @@ export const refreshSiteData = async (listings, { infoLimit = 100 } = {}) => {
     const d = normalizeDomain(l.domain || l.url);
     if (!d) continue; // eslint-disable-line no-continue
     const auth = lookupAuthority(d);
+    const hadNiches = !!l.niches?.length;
     applySiteData(l, {
       dr: drMap.get(d), authority: auth, popularity: lookupPopularity(auth?.domain || d), refDomains: lookupRefDomains(auth?.domain || d), info: infos.get(String(l._id)), error: drError,
     }, at);
+    // A suggested niche also names the old single category.
+    if (!hadNiches && l.niches?.length && !l.category && taxonomy) {
+      const all = taxonomy.niches.flatMap((n) => [n, ...n.children]);
+      l.category = all.find((n) => n.slug === l.niches[0])?.name;
+    }
     // eslint-disable-next-line no-await-in-loop
     await l.save();
     refreshed += 1;

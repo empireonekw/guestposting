@@ -22,6 +22,12 @@ const SORT_FIELDS = {
   keywords: 'keywords',
   semrush: 'semrushTraffic',
   tat: 'turnaroundDays',
+  pa: 'pa',
+  bl: 'backlinks',
+  rd: 'autoMetrics.rd',
+  ss: 'autoMetrics.spamScore',
+  // Older domains first for "age: high to low" (the date runs the other way).
+  age: 'autoMetrics.domainCreatedAt',
 };
 
 export const parseSort = (value) => {
@@ -30,7 +36,8 @@ export const parseSort = (value) => {
   const [key, dir] = String(value).split('_');
   const field = SORT_FIELDS[key];
   if (!field) return { isFeatured: -1, createdAt: -1 };
-  return { [field]: dir === 'asc' ? 1 : -1, _id: 1 };
+  const up = dir === 'asc' ? 1 : -1;
+  return { [field]: key === 'age' ? -up : up, _id: 1 };
 };
 
 // Numeric range filters: URL name -> listing field.

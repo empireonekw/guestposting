@@ -111,12 +111,14 @@ const enumField = (value, field, label, options) => {
 
 // The fields a seller sends for one listing, checked and cleaned. With
 // `partial`, missing fields are left out (for edits).
-const readListingFields = async (body, { partial = false } = {}) => {
+// `allowNoNiche` (bulk upload): niches may be left empty; we then suggest
+// them from the site once its data is fetched (sitedata/applySiteData).
+const readListingFields = async (body, { partial = false, allowNoNiche = false } = {}) => {
   const required = !partial;
   const taxonomy = await getTaxonomy();
   const niches = nicheIndex(taxonomy);
 
-  const nicheSlugs = readNiches(body.niches ?? body.category, niches, { required });
+  const nicheSlugs = readNiches(body.niches ?? body.category, niches, { required: required && !allowNoNiche });
   const language = str(body.language, 'language', 'Language', { required: false, max: 5 })?.toLowerCase();
   if (language && !LANGUAGE_NAMES[language]) throw new ValidationError('Choose a language from the list', 'language');
   const country = str(body.country, 'country', 'Main country', { required: false, max: 2 })?.toLowerCase();
@@ -193,7 +195,7 @@ const readListingFields = async (body, { partial = false } = {}) => {
 // A CSV row (lower-case headers) in the shape readListingFields expects.
 const csvRowToBody = (row) => ({
   url: row.url || row.website,
-  niches: row.niches || row.niche || row.category || 'General',
+  niches: row.niches || row.niche || row.category || undefined,
   price: row.price || row.guest_post_price,
   linkInsertionPrice: row.link_insertion_price,
   da: row.da,
@@ -345,12 +347,18 @@ export const exportListings = async (request) => {
     const q = queryParams(request);
     const query = await buildListingQuery(q);
     const rows = await Listing.find(query).select(PUBLIC_FIELDS).sort(parseSort(q.sort)).limit(EXPORT_LIMIT).lean();
-    const header = ['Website', 'Niches', 'Language', 'Country', 'DR', 'DA', 'AS', 'Ahrefs traffic', 'Ahrefs keywords',
-      'Semrush traffic', 'Top countries', 'Link type', 'Link validity', 'Links per post', 'Google News',
+    const header = ['Website', 'Niches', 'Language', 'Country', 'DR', 'DA', 'PA', 'Traffic', 'Traffic band', 'Referring domains (Common Crawl)',
+      'Backlinks', 'Spam score', 'Domain age (years)', 'AS', 'Ahrefs keywords', 'Semrush traffic', 'Top countries', 'Link type', 'Link validity', 'Links per post', 'Google News',
       'Marked sponsored', 'Turnaround days', 'Guest post price', 'Link insertion price'];
     const lines = rows.map((l) => [
-      l.domain || l.url, (l.niches || []).join(' | '), l.language, l.country, l.dr, l.da, l.authorityScore,
-      l.traffic, l.keywords, l.semrushTraffic,
+      l.domain || l.url, (l.niches || []).join(' | '), l.language, l.country,
+      l.dr || (Number.isFinite(l.autoMetrics?.dr) ? Math.round(l.autoMetrics.dr) : ''), l.da || '', l.pa || '',
+      l.traffic || (l.gsc?.connected ? l.gsc.clicks : ''),
+      l.autoMetrics?.trafficBand ? `Top ${l.autoMetrics.trafficBand.toLocaleString('en-US')}` : '',
+      l.autoMetrics?.rdAt ? (l.autoMetrics.rd || '<3') : '', l.backlinks || '',
+      Number.isFinite(l.spamScore) ? `${l.spamScore}% (Moz)` : Number.isFinite(l.autoMetrics?.spamScore) ? `${l.autoMetrics.spamScore} (ours)` : '',
+      l.autoMetrics?.domainCreatedAt ? Math.floor((Date.now() - new Date(l.autoMetrics.domainCreatedAt).getTime()) / (365.25 * 864e5)) : '',
+      l.authorityScore, l.keywords, l.semrushTraffic,
       (l.topCountries || []).map((c) => `${c.code.toUpperCase()} ${c.share}%`).join(' | '),
       l.linkType, l.linkValidity, l.linksPerPost, l.googleNews ? 'yes' : 'no', l.markedSponsored ? 'yes' : 'no',
       l.turnaroundDays, l.price, l.linkInsertionPrice ?? '',
@@ -511,7 +519,7 @@ export const bulkUploadListings = async (request, params, user) => {
     for (let i = 0; i < rows.length; i += 1) {
       const rowNumber = rows[i].__row; // as the seller sees it (row 1 = the column names)
       try {
-        const fields = protectMetrics(nest(await readListingFields(csvRowToBody(rows[i]))), { locked: false, nested: true });
+        const fields = protectMetrics(nest(await readListingFields(csvRowToBody(rows[i]), { allowNoNiche: true })), { locked: false, nested: true });
         const host = hostOf(fields.url);
         if (seenHosts.has(host)) throw new ValidationError('This website appears twice in the file', 'url');
         if (await findOwnDuplicate(user.id, fields.url)) throw new ValidationError('You have already listed this website', 'url');
