@@ -7,7 +7,7 @@ import {
   Star, TrendingUp, Search, Link2, Newspaper, Dices, Leaf, Bitcoin, PanelsTopLeft, Zap,
   Menu, X, ChevronDown, ChevronRight, LayoutGrid, User, LogOut, ShoppingBag, Layers, ShieldCheck,
   ShoppingCart, Heart, BellRing, Boxes, FileText, Megaphone, MapPin, ScanSearch, GitCompareArrows,
-  Gauge, ArrowRight, Sparkles, Bitcoin as Crypto, BadgeDollarSign, Trophy,
+  Gauge, ArrowRight, Sparkles, Bitcoin as Crypto, BadgeDollarSign, Trophy, Store,
 } from 'lucide-react';
 import Flag from '@/components/ui/Flag';
 import Badge from '@/components/ui/Badge';
@@ -255,6 +255,7 @@ const accountLinks = (user) => {
   if (user.role === 'seller' || user.role === 'admin') {
     links.push({ label: 'My websites', href: '/my-listings', icon: Layers });
   }
+  if (user.role === 'buyer') links.push({ label: 'Start selling', href: '/start-selling', icon: Store });
   links.push({ label: 'Account settings', href: '/profile', icon: User });
   if (user.role === 'admin') links.push({ label: 'Admin', href: '/admin', icon: ShieldCheck });
   return links;

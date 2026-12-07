@@ -13,11 +13,13 @@ import {
   ArrowRight,
   Loader2,
   TrendingUp,
-  Clock
+  Clock,
+  Store
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import BRAND from '@/data/brand';
+import Button from '@/components/ui/Button';
 
 const Profile = () => {
   const [profileData, setProfileData] = useState(null);
@@ -151,6 +153,19 @@ const Profile = () => {
         {/* Right Column: Key Metrics & History */}
         <div className="lg:col-span-8 space-y-6">
           
+          {user.role === 'buyer' && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Store size={17} /></span>
+                <div>
+                  <p className="text-[14.5px] font-semibold text-ink">Own a website? Start selling</p>
+                  <p className="text-[13px] text-ink-soft">Turn this account into a seller account. Your orders and everything else stay.</p>
+                </div>
+              </div>
+              <Button href="/start-selling" className="shrink-0">Start selling <ArrowRight size={15} /></Button>
+            </div>
+          )}
+
           {/* Stats Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-surface p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-blue-200 transition-all">

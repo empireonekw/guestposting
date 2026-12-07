@@ -41,6 +41,19 @@ export const finishLogin = async (user) => {
   return { ...sessionPayload(user), ...((await mustSetUp2fa(user)) ? { mustSetUp2fa: true } : {}) };
 };
 
+// Tells every active admin that a seller is waiting for approval.
+const tellAdminsNewSeller = async (user, message) => {
+  const admins = await User.find({ role: 'admin', isSuspended: { $ne: true } }).distinct('_id');
+  if (!admins.length) return;
+  await Notification.insertMany(admins.map((id) => ({
+    recipient: id,
+    sender: user._id,
+    type: 'seller_signup',
+    message,
+    link: '/admin/users?seller=pending',
+  })));
+};
+
 export const registerUser = async (request) => {
   try {
     const body = await readBody(request);
@@ -65,18 +78,7 @@ export const registerUser = async (request) => {
       // New sellers wait for an admin to approve them.
       ...(role === 'seller' ? { sellerStatus: 'pending' } : {}),
     });
-    if (role === 'seller') {
-      const admins = await User.find({ role: 'admin', isSuspended: { $ne: true } }).distinct('_id');
-      if (admins.length) {
-        await Notification.insertMany(admins.map((id) => ({
-          recipient: id,
-          sender: user._id,
-          type: 'seller_signup',
-          message: `New seller waiting for approval: ${name}`,
-          link: '/admin/users?seller=pending',
-        })));
-      }
-    }
+    if (role === 'seller') await tellAdminsNewSeller(user, `New seller waiting for approval: ${name}`);
     // Module 12: a referral link brought them here (the code is checked;
     // nothing happens for an unknown one).
     await recordReferral(user, body.ref).catch((err) => console.error('Referral failed:', err.message));
@@ -214,6 +216,29 @@ export const resetPassword = async (request) => {
     await user.save();
 
     return json({ message: 'Password has been updated successfully' });
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
+// POST /api/users/become-seller: a buyer turns their account into a seller
+// account. Nothing is lost: sellers can still buy, so their orders, cart,
+// saved sites, messages and balance stay. Like a new seller sign-up, they
+// wait for an admin to approve them (they can add websites meanwhile).
+export const becomeSeller = async (request, params, authUser) => {
+  try {
+    if (authUser.role === 'seller') return json({ message: 'Your account is already a seller account.' }, 400);
+    if (authUser.role !== 'buyer') return json({ message: 'Only buyer accounts can switch to selling.' }, 400);
+    // Only a buyer is switched, so two clicks at once can't do it twice.
+    const user = await User.findOneAndUpdate(
+      { _id: authUser._id, role: 'buyer' },
+      { $set: { role: 'seller', sellerStatus: 'pending' }, $unset: { sellerStatusReason: 1 } },
+      { new: true },
+    );
+    if (!user) return json({ message: 'Your account is already a seller account.' }, 400);
+    await tellAdminsNewSeller(user, `A buyer switched to selling and is waiting for approval: ${user.name}`)
+      .catch((err) => console.error('Seller notification failed:', err.message));
+    return json(sessionPayload(user));
   } catch (error) {
     return serverError(error);
   }

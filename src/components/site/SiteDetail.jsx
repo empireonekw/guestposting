@@ -118,7 +118,11 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
                 <Metric
                   source={listing.autoMetrics.ageSource === 'wayback' ? 'Wayback Machine · automatic' : 'Domain registry · automatic'}
                   label="Domain age"
-                  value={`${Math.max(0, Math.floor((Date.now() - new Date(listing.autoMetrics.domainCreatedAt).getTime()) / (365.25 * 86400000)))} yrs`}
+                  value={(() => {
+                    const ms = Date.now() - new Date(listing.autoMetrics.domainCreatedAt).getTime();
+                    const y = Math.floor(ms / (365.25 * 86400000));
+                    return y >= 1 ? `${y} yrs` : `${Math.max(0, Math.floor(ms / (30.44 * 86400000)))} months`;
+                  })()}
                   note={`${listing.autoMetrics.ageSource === 'wayback' ? 'First seen online' : 'Registered'} ${fmtDate(listing.autoMetrics.domainCreatedAt)}`}
                 />
               )}

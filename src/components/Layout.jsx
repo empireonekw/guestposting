@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import {
-  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2, ShieldCheck, UserCog, ShieldAlert, Inbox, Newspaper, FileText, Megaphone, Mail, Gift,
+  LayoutGrid, History, Layers, PlusSquare, Globe, ShoppingBag, Users, Settings, LogOut, Bell, Info, CheckCircle2, X, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, ArrowUpRight, Plus, ClipboardCheck, MessageSquare, Code2, Tags, Link2, ShoppingCart, Heart, BellRing, TicketPercent, ScanSearch, ClipboardList, FileSpreadsheet, PenLine, Star, Award, Boxes, PackageCheck, Building2, ShieldCheck, UserCog, ShieldAlert, Inbox, Newspaper, FileText, Megaphone, Mail, Gift, Store,
 } from 'lucide-react';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
@@ -108,6 +108,7 @@ const menuFor = (role) => {
       { name: 'Domain checker', icon: ScanSearch, path: '/tools/domain-checker' },
     ] },
     { title: 'Account', items: [
+      { name: 'Start selling', icon: Store, path: '/start-selling' },
       { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
       { name: 'Refer a friend', icon: Gift, path: '/referrals' },
       { name: 'Settings', icon: Settings, path: '/profile' },
