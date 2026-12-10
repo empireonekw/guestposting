@@ -134,14 +134,6 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
                   note={`Real Google visitors${listing.gsc.periodTo ? ` to ${fmtDate(listing.gsc.periodTo)}` : ''}`}
                 />
               )}
-              {listing.autoMetrics?.rdAt && (
-                <Metric
-                  source="Common Crawl · automatic"
-                  label="Referring domains"
-                  value={listing.autoMetrics.rd ? compact(listing.autoMetrics.rd) : 'Under 3'}
-                  note="Websites linking to it (often lower than Moz or Ahrefs)"
-                />
-              )}
               {Number.isFinite(listing.autoMetrics?.spamScore) && (
                 <Metric
                   source={`${BRAND.name} · automatic`}

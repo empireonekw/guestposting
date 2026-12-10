@@ -115,7 +115,6 @@ const QuickAdd = () => {
                         {r.dr != null && <span>DR {Math.round(r.dr)}</span>}
                         <span>GP Authority {r.gpScore ?? '–'}</span>
                         <span>{r.traffic || 'Not in the top 1M sites'}</span>
-                        {r.rd != null && <span>{r.rd.toLocaleString()} referring domains</span>}
                         {r.ageYears != null && <span>{r.ageYears} yr old</span>}
                         {r.language && <span>{r.language.toUpperCase()}</span>}
                         {r.adNetworks?.length > 0 && <span>Ads: {r.adNetworks.join(', ')}</span>}

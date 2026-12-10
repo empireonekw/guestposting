@@ -39,7 +39,6 @@ export const SORTS = [
   { value: 'dr_desc', label: 'DR: high to low' },
   { value: 'da_desc', label: 'DA: high to low' },
   { value: 'pa_desc', label: 'PA: high to low' },
-  { value: 'rd_desc', label: 'Referring domains: high to low' },
   { value: 'ss_asc', label: 'Spam score: low to high' },
   { value: 'age_desc', label: 'Oldest domains first' },
   { value: 'as_desc', label: 'AS: high to low' },

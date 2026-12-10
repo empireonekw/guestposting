@@ -55,7 +55,7 @@ export const buildTemplateWorkbook = async () => {
   [
     'How it works',
     '1. Fill in one row per website on the Sites tab, from row 3 down. Row 2 is an example (example.com) and is skipped when you upload, so you can leave it.',
-    '2. Only Website and Guest post price are required. Add up to 2 sample posts if you have them: buyers see them on your site’s page. Everything else is filled in automatically: niche, language, country, DR, DA, PA, traffic size, referring domains, spam score and domain age. Keep the first row (the column names) as it is.',
+    '2. Only Website and Guest post price are required. Add up to 2 sample posts if you have them: buyers see them in the site list and on your site’s page. Everything else is filled in automatically: niche, language, country, DR, DA, PA, traffic size, spam score and domain age. Keep the first row (the column names) as it is.',
     `3. Upload the file in Add website → Bulk upload. Up to ${MAX_UPLOAD_ROWS} websites per file. Excel (.xlsx) or CSV both work.`,
     '4. Rows with a problem are listed with their row number and the reason. The other rows are added. Fix the listed rows and upload only those again.',
     '5. Every website is reviewed by our team before buyers see it. You can change the niche, country and other details later in My websites.',

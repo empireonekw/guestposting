@@ -1,7 +1,7 @@
 import { compact } from '@/lib/format';
 
-// The 7 numbers buyers look at for a guest post (DR, DA, PA, traffic, RD,
-// SS, age), each from the best source we have: a number our team
+// The numbers buyers look at for a guest post (DR, DA, PA, traffic, SS,
+// age), each from the best source we have: a number our team
 // checked or the seller typed, otherwise the free automatic data
 // (sitedata/). Used by the publisher list, My websites and cards.
 
@@ -29,7 +29,6 @@ export const siteMetrics = (l = {}) => {
     da: { text: Number.isFinite(a.da) ? a.da : has(l.da) ? l.da : '–' },
     pa: { text: Number.isFinite(a.pa) ? a.pa : has(l.pa) ? l.pa : '–' },
     traffic,
-    rd: a.rdAt ? { text: a.rd ? compact(a.rd) : '<3', note: 'Referring domains counted by Common Crawl' } : { text: '–' },
     ss,
     age: { text: years === null ? '–' : years >= 1 ? `${years}y` : `${Math.max(0, Math.floor((Date.now() - new Date(a.domainCreatedAt).getTime()) / (30.44 * 864e5)))}mo`, note: a.domainCreatedAt ? `${a.ageSource === 'wayback' ? 'First seen online (Wayback Machine)' : 'Registered'} ${new Date(a.domainCreatedAt).getFullYear()}` : undefined },
     notIndexable: a.indexable === false,

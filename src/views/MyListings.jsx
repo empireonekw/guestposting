@@ -233,13 +233,13 @@ const MyListings = () => {
                             {cell('PA', m.pa.text)}
                             {cell('SS', m.ss.text, m.ss.note)}
                             {cell('Traffic', m.traffic.text, m.traffic.note)}
-                            {cell('RD', m.rd.text, m.rd.note)}
+                            {cell('Samples', String(site.sampleUrls?.length || 0), 'Sample posts buyers see')}
                             {cell('Age', m.age.text, m.age.note)}
                           </div>
                         );
                       })()}
                       {site.autoMetrics?.indexable === false && <p className="mt-1 text-[11px] font-semibold text-red-700">Google is told not to index this site ({site.autoMetrics.notIndexableWhy}). Fix it so buyers can order.</p>}
-                      {!site.autoMetrics?.checkedAt && <p className="mt-1 text-[11px] text-slate-400">Fetching free data (DR, traffic size, RD, spam score, age)…</p>}
+                      {!site.autoMetrics?.checkedAt && <p className="mt-1 text-[11px] text-slate-400">Fetching data (DR, DA, PA, traffic size, spam score, age)…</p>}
                       <p className="mt-1 text-[11px] text-slate-400">
                         {site.metrics?.source === 'checked'
                           ? `Checked by ${BRAND.name} · ${new Date(site.metrics.updatedAt).toLocaleDateString()}`

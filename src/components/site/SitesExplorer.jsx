@@ -28,6 +28,23 @@ import {
   RANGE_FILTERS, YES_NO, LINKS_OPTIONS, TAT_OPTIONS, SORTS, splitList, activeChips, rangeText, FILTER_KEYS,
 } from './filters';
 
+
+// The seller's sample guest posts on the site (up to 2 shown), opened in a
+// new tab.
+const SampleLinks = ({ urls, inline = false }) => {
+  const list = (urls || []).slice(0, 2);
+  if (!list.length) return <span className="text-ink-faint">–</span>;
+  return (
+    <span className={inline ? 'inline-flex gap-3' : 'flex flex-col gap-0.5'}>
+      {list.map((u, i) => (
+        <a key={u} href={u} target="_blank" rel="noopener noreferrer nofollow" title={u} className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium text-brand-700 hover:underline">
+          Sample {i + 1} <ExternalLink size={12} />
+        </a>
+      ))}
+    </span>
+  );
+};
+
 const PAGE_SIZES = [25, 50, 100];
 
 // ---------- filter panels ----------
@@ -461,7 +478,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                     <SortHeader label="DA" sub="Moz" sortKey="da" sort={params.sort} onSort={onSort} />
                     <SortHeader label="PA" sub="Moz" sortKey="pa" sort={params.sort} onSort={onSort} />
                     <SortHeader label="Traffic" sortKey="traffic" sort={params.sort} onSort={onSort} />
-                    <SortHeader label="RD" sub="Ref. domains" sortKey="rd" sort={params.sort} onSort={onSort} />
+                    <th scope="col" className="px-3 py-3 text-left text-[12px] font-semibold text-ink-soft">Sample posts</th>
                     <SortHeader label="SS" sub="Spam" sortKey="ss" sort={params.sort} onSort={onSort} />
                     <SortHeader label="Age" sortKey="age" sort={params.sort} onSort={onSort} />
                     <th scope="col" className="px-3 py-3 text-left text-[12px] font-semibold text-ink-soft">Niche</th>
@@ -504,7 +521,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                               <span className={`whitespace-nowrap font-semibold tabular-nums ${m.traffic.band ? 'text-[12.5px] text-ink-soft' : ''}`}>{m.traffic.text}</span>
                               {m.traffic.verified && <BadgeCheck size={13} className="ml-1 inline text-brand-600" aria-label="Verified with Search Console" />}
                             </td>
-                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums" title={m.rd.note}>{m.rd.text}</td>
+                            <td className="px-3 py-3.5"><SampleLinks urls={l.sampleUrls} /></td>
                             <td className={`px-3 py-3.5 text-right font-semibold tabular-nums ${ssTone(m.ss)}`} title={m.ss.note}>{m.ss.text}</td>
                             <td className="px-3 py-3.5 text-right font-semibold tabular-nums" title={m.age.note}>{m.age.text}</td>
                           </>
@@ -554,13 +571,14 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                     </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-4 gap-2 rounded-lg bg-canvas p-2.5 text-center">
-                    {(() => { const m = siteMetrics(l); return [['DR', m.dr.text], ['DA', m.da.text], ['PA', m.pa.text], ['SS', m.ss.text], ['Traffic', m.traffic.text], ['RD', m.rd.text], ['Age', m.age.text]]; })().map(([k, v]) => (
+                    {(() => { const m = siteMetrics(l); return [['DR', m.dr.text], ['DA', m.da.text], ['PA', m.pa.text], ['SS', m.ss.text], ['Traffic', m.traffic.text], ['Age', m.age.text]]; })().map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-[10px] font-semibold uppercase text-ink-faint">{k}</dt>
                         <dd className="text-sm font-semibold tabular-nums text-ink">{v || '–'}</dd>
                       </div>
                     ))}
                   </dl>
+                  {l.sampleUrls?.length > 0 && <div className="mt-2 flex items-center gap-2 text-[12px] text-ink-soft">Sample posts: <SampleLinks urls={l.sampleUrls} inline /></div>}
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-[12px] text-ink-soft">
                       {(l.topCountries || []).slice(0, 3).map((c) => (
