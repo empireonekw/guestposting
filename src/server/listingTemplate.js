@@ -4,8 +4,8 @@ import csv from 'csv-parser';
 import BRAND from '@/data/brand';
 import { TEMPLATE_COLUMNS, MAX_UPLOAD_ROWS } from '@/data/listingTemplate';
 
-// The bulk listing template as an Excel workbook (built from the live niche
-// and country lists), and reading an uploaded CSV or Excel file into rows.
+// The bulk listing template as an Excel workbook, and reading an uploaded
+// CSV or Excel file into rows.
 
 const GREEN = 'FF1F4D3A';
 const IVORY = 'FFF7F3EA';
@@ -18,16 +18,15 @@ const colLetter = (n) => {
   return s;
 };
 
-const langPairs = (languages) => (languages || []).map((l) => (Array.isArray(l) ? { code: l[0], name: l[1] } : l));
 
-export const buildTemplateWorkbook = async (taxonomy) => {
+export const buildTemplateWorkbook = async () => {
   const book = new ExcelJS.Workbook();
   book.creator = BRAND.name;
   book.created = new Date();
 
   // 1. Sites: one row per website.
   const sites = book.addWorksheet('Sites', { views: [{ state: 'frozen', ySplit: 1, xSplit: 1 }] });
-  sites.columns = TEMPLATE_COLUMNS.map((c) => ({ header: c.key, key: c.key, width: Math.max(14, Math.min(34, c.label.length + 6)) }));
+  sites.columns = TEMPLATE_COLUMNS.map((c) => ({ header: c.key, key: c.key, width: c.key.startsWith('sample') ? 44 : 24 }));
   const head = sites.getRow(1);
   head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
   head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GREEN } };
@@ -38,50 +37,15 @@ export const buildTemplateWorkbook = async (taxonomy) => {
   const example = sites.addRow(Object.fromEntries(TEMPLATE_COLUMNS.map((c) => [c.key, c.example])));
   example.font = { italic: true, color: { argb: 'FF7A746A' } };
 
-  // Tabs in this order: Sites, How to fill it in, then the lists.
   const help = book.addWorksheet('How to fill it in');
-  // 2. Lists used by the dropdowns (and to look things up).
-  const niches = book.addWorksheet('Niches');
-  niches.columns = [{ header: 'Niche (copy this name)', width: 36 }, { header: 'Part of', width: 30 }];
-  (taxonomy.niches || []).forEach((n) => {
-    niches.addRow([n.name, '']);
-    (n.children || []).forEach((ch) => niches.addRow([ch.name, n.name]));
-  });
-  const countries = book.addWorksheet('Countries');
-  countries.columns = [{ header: 'Code', width: 8 }, { header: 'Country', width: 32 }];
-  (taxonomy.countries || []).forEach((c) => countries.addRow([c.code, c.name]));
-  const languages = book.addWorksheet('Languages');
-  languages.columns = [{ header: 'Code', width: 8 }, { header: 'Language', width: 24 }];
-  langPairs(taxonomy.languages).forEach((l) => languages.addRow([l.code, l.name]));
-  [niches, countries, languages].forEach((ws) => {
-    const r = ws.getRow(1);
-    r.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    r.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GREEN } };
-  });
 
-  // Dropdowns and number checks on the Sites tab.
+  // Number check on the price column.
   const at = (key) => colLetter(TEMPLATE_COLUMNS.findIndex((c) => c.key === key) + 1);
-  const range = (key) => `${at(key)}2:${at(key)}${LAST_ROW}`;
-  const list = (key, formula, prompt) => sites.dataValidations.add(range(key), {
-    type: 'list', allowBlank: true, formulae: [formula], showErrorMessage: true, errorTitle: 'Not in the list', error: prompt,
+  sites.dataValidations.add(`${at('price')}2:${at('price')}${LAST_ROW}`, {
+    type: 'decimal', operator: 'between', allowBlank: true, formulae: [0, 100000], showErrorMessage: true, errorTitle: 'Check the price', error: 'A price in US dollars, numbers only.',
   });
-  TEMPLATE_COLUMNS.filter((c) => c.yesNo).forEach((c) => list(c.key, '"yes,no"', 'Choose yes or no.'));
-  TEMPLATE_COLUMNS.filter((c) => c.options).forEach((c) => list(c.key, `"${c.options.join(',')}"`, `Choose one of: ${c.options.join(', ')}.`));
-  if (countries.rowCount > 1) list('country', `Countries!$A$2:$A$${countries.rowCount}`, 'Use a 2-letter code from the Countries tab.');
-  if (languages.rowCount > 1) list('language', `Languages!$A$2:$A$${languages.rowCount}`, 'Use a code from the Languages tab.');
-  const whole = (key, min, max, msg) => sites.dataValidations.add(range(key), {
-    type: 'whole', operator: 'between', allowBlank: true, formulae: [min, max], showErrorMessage: true, errorTitle: 'Check the number', error: msg,
-  });
-  const decimal = (key, msg) => sites.dataValidations.add(range(key), {
-    type: 'decimal', operator: 'between', allowBlank: true, formulae: [0, 100000], showErrorMessage: true, errorTitle: 'Check the price', error: msg,
-  });
-  ['dr', 'da', 'pa', 'as'].forEach((k) => whole(k, 0, 100, 'A whole number from 0 to 100.'));
-  whole('links_per_post', 1, 5, 'A whole number from 1 to 5.');
-  whole('turnaround_days', 0, 60, 'A whole number of days from 0 to 60.');
-  ['ahrefs_traffic', 'keywords', 'semrush_traffic'].forEach((k) => whole(k, 0, 2000000000, 'A whole number, no commas.'));
-  ['price', 'link_insertion_price', 'crypto_extra_price', 'pharmacy_extra_price'].forEach((k) => decimal(k, 'A price in US dollars, numbers only.'));
 
-  // 3. How to fill it in.
+  // 2. How to fill it in.
   help.columns = [{ header: 'Column', width: 24 }, { header: 'Name', width: 28 }, { header: 'Required', width: 10 }, { header: 'What to write', width: 80 }, { header: 'Example', width: 34 }];
   const hr = help.getRow(1);
   hr.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -91,10 +55,10 @@ export const buildTemplateWorkbook = async (taxonomy) => {
   [
     'How it works',
     '1. Fill in one row per website on the Sites tab, from row 3 down. Row 2 is an example (example.com) and is skipped when you upload, so you can leave it.',
-    '2. Only Website and Guest post price are required. Leave the rest empty and we fill in what we can for free: niche, language, country, DR (Ahrefs), traffic size, referring domains, spam score and domain age. Keep the first row (the column names) as it is.',
+    '2. Only Website and Guest post price are required. Add up to 2 sample posts if you have them: buyers see them on your site’s page. Everything else is filled in automatically: niche, language, country, DR, DA, PA, traffic size, referring domains, spam score and domain age. Keep the first row (the column names) as it is.',
     `3. Upload the file in Add website → Bulk upload. Up to ${MAX_UPLOAD_ROWS} websites per file. Excel (.xlsx) or CSV both work.`,
     '4. Rows with a problem are listed with their row number and the reason. The other rows are added. Fix the listed rows and upload only those again.',
-    '5. Every website is reviewed by our team before buyers see it. We check DR, DA, traffic and the other numbers ourselves.',
+    '5. Every website is reviewed by our team before buyers see it. You can change the niche, country and other details later in My websites.',
     'Gambling, betting and CBD sites can’t be listed, because our payment provider doesn’t support them.',
   ].forEach((t, i) => {
     const r = help.addRow([t]);

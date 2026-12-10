@@ -132,7 +132,7 @@ const AddListingForms = () => {
           <div className="rounded-lg border border-line bg-canvas p-4">
             <h2 className="text-[14px] font-medium text-ink">1. Download the template</h2>
             <p className="mt-1 text-[13px] text-ink-soft">
-              One row per website. The Excel file has dropdowns, a “How to fill it in” tab and the lists of niches, countries and languages to copy from.
+              One row per website, with just 4 columns: website, price and up to 2 sample posts.
               Row 2 is an example (example.com); it is skipped, so you can leave it.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ const AddListingForms = () => {
               </a>
             </div>
             <h2 className="mt-5 text-[14px] font-medium text-ink">2. Fill it in, then upload it below</h2>
-            <p className="mt-1 text-[13px] text-ink-soft">Only <strong>website</strong> and <strong>price</strong> are required. We fill in the niche, language, country, DR, traffic size, referring domains, spam score and domain age for free. DA, PA and Moz spam score are filled in automatically too. Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
+            <p className="mt-1 text-[13px] text-ink-soft">Only <strong>website</strong> and <strong>price</strong> are required; sample posts are shown to buyers on your site’s page. Everything else is filled in automatically: niche, language, country, DR, DA, PA, traffic size, referring domains, spam score and domain age. Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
             <details className="mt-3">
               <summary className="cursor-pointer text-[13px] font-semibold text-brand-700">What goes in each column</summary>
               <dl className="mt-3 space-y-1.5 text-[13px]">

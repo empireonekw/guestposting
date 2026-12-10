@@ -225,7 +225,11 @@ const csvRowToBody = (row) => ({
   },
   description: row.description,
   turnaroundDays: row.turnaround_days,
-  sampleUrls: row.sample_urls,
+  // Template columns sample_url_1 and sample_url_2; older files: sample_urls
+  // separated by |.
+  sampleUrls: [row.sample_url_1, row.sample_url_2].some(Boolean)
+    ? [row.sample_url_1, row.sample_url_2, ...String(row.sample_urls || '').split('|')].map((u) => (u || '').trim()).filter(Boolean)
+    : row.sample_urls,
   contentRules: row.content_rules,
 });
 
