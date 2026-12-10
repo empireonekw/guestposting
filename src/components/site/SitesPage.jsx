@@ -5,6 +5,8 @@ import { getTaxonomy } from '@/server/taxonomy';
 import { searchListings, pagingFrom } from '@/server/listingSearch';
 import { ValidationError } from '@/server/validate';
 import SitesExplorer from './SitesExplorer';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbLd, abs } from '@/lib/seo';
 
 // URL search params as plain strings (the first value of repeated keys).
 export const readParams = (searchParams) =>
@@ -36,8 +38,30 @@ const SitesPage = async ({ searchParams, fixed = {}, title, intro, basePath, cru
     }
   }
 
+  // For search engines: where this page sits, and the websites it lists.
+  const ld = [
+    breadcrumbLd([
+      { name: 'Home', path: '/' },
+      { name: 'Publishers', path: '/sites' },
+      ...crumbs.map((c) => ({ name: c.label, path: c.href || basePath })),
+    ].filter((c, i, all) => all.findIndex((x) => x.path === c.path) === i)),
+    data.listings.length > 0 && {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: title,
+      numberOfItems: data.total,
+      itemListElement: data.listings.slice(0, 50).map((l, i) => ({
+        '@type': 'ListItem',
+        position: (data.page - 1) * data.limit + i + 1,
+        url: abs(`/sites/${l.domain}`),
+        name: l.domain,
+      })),
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <JsonLd data={ld} />
       <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-[13px] text-ink-faint">
         <Link href="/" className="hover:text-ink">Home</Link>
         <ChevronRight size={12} />

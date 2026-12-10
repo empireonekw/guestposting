@@ -10,6 +10,9 @@ import { getService, countMatching } from '@/server/services';
 import { getTaxonomy } from '@/server/taxonomy';
 import { money } from '@/lib/format';
 import { KIND_INFO } from '@/data/services';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbLd, abs } from '@/lib/seo';
+import BRAND from '@/data/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,8 +42,27 @@ export default async function Page({ params, searchParams }) {
   const isPackage = service.kind === 'link_package';
   const matching = isPackage ? await countMatching(service.criteria).catch(() => 0) : 0;
   const countries = taxonomy.countries.filter((c) => service.countries.includes(c.code)).map(({ code, name }) => ({ code, name }));
+  const url = abs(`/packages/${service.slug}`);
+  const prices = service.options.map((o) => o.price);
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: service.name,
+      description: service.summary,
+      sku: service.slug,
+      category: info.label,
+      brand: { '@type': 'Brand', name: BRAND.name },
+      url,
+      offers: prices.length > 1
+        ? { '@type': 'AggregateOffer', priceCurrency: 'USD', lowPrice: String(Math.min(...prices)), highPrice: String(Math.max(...prices)), offerCount: prices.length, url, availability: 'https://schema.org/InStock' }
+        : { '@type': 'Offer', priceCurrency: 'USD', price: String(service.priceFrom), url, availability: 'https://schema.org/InStock' },
+    },
+    breadcrumbLd([{ name: 'Home', path: '/' }, ...(isPackage ? [] : [{ name: 'Services', path: '/services' }]), { name: info.plural, path: info.path }, { name: service.name, path: `/packages/${service.slug}` }]),
+  ];
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <JsonLd data={ld} />
       <Crumbs items={[...(isPackage ? [] : [{ label: 'Services', href: '/services' }]), { label: info.plural, href: info.path }, { label: service.name }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-8">

@@ -4,6 +4,8 @@ import './globals.css';
 import BRAND from '@/data/brand';
 import ThemeScript from '@/components/theme/ThemeScript';
 import RefCapture from '@/components/marketing/RefCapture';
+import JsonLd from '@/components/seo/JsonLd';
+import { organizationLd, websiteLd } from '@/lib/seo';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 // Headings: an editorial serif.
@@ -19,6 +21,9 @@ export const metadata = {
   },
   description: 'Find real publishers by niche, country, DR and traffic, and buy guest posts and link insertions.',
   applicationName: BRAND.name,
+  // Full-size previews in Google (Discover, image results).
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
+  formatDetection: { telephone: false, email: false, address: false },
   // favicon.ico in this folder is picked up by Next on its own.
   icons: {
     icon: [{ url: BRAND.logo.favicon, type: 'image/png', sizes: '192x192' }],
@@ -49,6 +54,7 @@ export default function RootLayout({ children }) {
         <ThemeScript />
       </head>
       <body className="font-sans">
+        <JsonLd data={[organizationLd(), websiteLd()]} />
         <RefCapture />
         {children}
       </body>

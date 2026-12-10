@@ -10,6 +10,8 @@ import { countByNicheAndCountry, searchListings } from '@/server/listingSearch';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
+  title: { absolute: 'Buy Guest Posts on Real Sites | Guest Posting Marketplace' },
+  description: 'Buy guest posts and link insertions on real, checked publisher sites. Compare DR, DA, traffic, spam score and sample posts by niche and country, then order in minutes.',
   alternates: { canonical: '/' },
 };
 
