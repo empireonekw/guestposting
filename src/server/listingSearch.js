@@ -166,7 +166,7 @@ export const PUBLIC_FIELDS = [
   'acceptsForeignLanguage', 'allowed', 'topicPrices', 'turnaroundDays', 'sampleUrls', 'contentRules',
   'isVerified', 'isFeatured', 'seller', 'createdAt', 'updatedAt',
   'spamScore', 'metrics.source', 'metrics.updatedAt',
-  'autoMetrics.dr', 'autoMetrics.drAt', 'autoMetrics.gpScore', 'autoMetrics.gpRank', 'autoMetrics.gpTotal',
+  'autoMetrics.dr', 'autoMetrics.drAt', 'autoMetrics.da', 'autoMetrics.pa', 'autoMetrics.dapaAt', 'autoMetrics.gpScore', 'autoMetrics.gpRank', 'autoMetrics.gpTotal',
   'autoMetrics.domainCreatedAt', 'autoMetrics.ageSource', 'autoMetrics.https', 'autoMetrics.trafficBand', 'autoMetrics.popAt', 'autoMetrics.adNetworks', 'autoMetrics.rd', 'autoMetrics.rdRelease', 'autoMetrics.rdAt', 'autoMetrics.spamScore', 'autoMetrics.spamAt', 'autoMetrics.indexable', 'gsc.connected', 'gsc.clicks', 'gsc.impressions', 'gsc.fetchedAt', 'gsc.periodTo',
   'verification.verifiedAt',
 ].join(' ');

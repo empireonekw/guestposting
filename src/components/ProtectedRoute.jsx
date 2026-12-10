@@ -9,8 +9,9 @@ const allowedRolesFor = (pathname) => {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return ['admin'];
   // Module 9: agencies are for buyers and sellers (not our team's accounts).
   if (pathname === '/agency' || pathname.startsWith('/agency/') || pathname.startsWith('/agency-report/')) return ['buyer', 'seller'];
+  // Buyers may open Add website: it offers them the one-click switch to selling.
+  if (pathname === '/add-listing') return ['buyer', 'seller', 'admin'];
   if (
-    pathname === '/add-listing' ||
     pathname === '/my-listings' ||
     pathname === '/orders/own/new' ||
     pathname === '/sheets' ||

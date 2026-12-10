@@ -453,7 +453,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
             </p>
             {/* Desktop table */}
             <div className="hidden overflow-x-auto rounded-xl border border-line md:block">
-              <table className="w-full min-w-[1160px] border-collapse text-sm">
+              <table className="w-full min-w-[1080px] border-collapse text-sm">
                 <thead className="border-b-2 border-brand-600 bg-canvas">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-left text-[12px] font-semibold text-ink-soft">Website</th>
@@ -462,7 +462,6 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                     <SortHeader label="PA" sub="Moz" sortKey="pa" sort={params.sort} onSort={onSort} />
                     <SortHeader label="Traffic" sortKey="traffic" sort={params.sort} onSort={onSort} />
                     <SortHeader label="RD" sub="Ref. domains" sortKey="rd" sort={params.sort} onSort={onSort} />
-                    <SortHeader label="BL" sub="Backlinks" sortKey="bl" sort={params.sort} onSort={onSort} />
                     <SortHeader label="SS" sub="Spam" sortKey="ss" sort={params.sort} onSort={onSort} />
                     <SortHeader label="Age" sortKey="age" sort={params.sort} onSort={onSort} />
                     <th scope="col" className="px-3 py-3 text-left text-[12px] font-semibold text-ink-soft">Niche</th>
@@ -506,7 +505,6 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                               {m.traffic.verified && <BadgeCheck size={13} className="ml-1 inline text-brand-600" aria-label="Verified with Search Console" />}
                             </td>
                             <td className="px-3 py-3.5 text-right font-semibold tabular-nums" title={m.rd.note}>{m.rd.text}</td>
-                            <td className="px-3 py-3.5 text-right font-semibold tabular-nums">{m.bl.text}</td>
                             <td className={`px-3 py-3.5 text-right font-semibold tabular-nums ${ssTone(m.ss)}`} title={m.ss.note}>{m.ss.text}</td>
                             <td className="px-3 py-3.5 text-right font-semibold tabular-nums" title={m.age.note}>{m.age.text}</td>
                           </>
@@ -556,7 +554,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                     </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-4 gap-2 rounded-lg bg-canvas p-2.5 text-center">
-                    {(() => { const m = siteMetrics(l); return [['DR', m.dr.text], ['DA', m.da.text], ['PA', m.pa.text], ['SS', m.ss.text], ['Traffic', m.traffic.text], ['RD', m.rd.text], ['BL', m.bl.text], ['Age', m.age.text]]; })().map(([k, v]) => (
+                    {(() => { const m = siteMetrics(l); return [['DR', m.dr.text], ['DA', m.da.text], ['PA', m.pa.text], ['SS', m.ss.text], ['Traffic', m.traffic.text], ['RD', m.rd.text], ['Age', m.age.text]]; })().map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-[10px] font-semibold uppercase text-ink-faint">{k}</dt>
                         <dd className="text-sm font-semibold tabular-nums text-ink">{v || '–'}</dd>

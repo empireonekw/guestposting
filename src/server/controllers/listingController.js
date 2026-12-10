@@ -18,7 +18,7 @@ import {
 } from '@/data/listingOptions';
 import { slugify } from '@/data/niches';
 import { OPEN_STATUSES } from '@/data/orderStatus';
-import { refreshInBackground, refreshAutoFlags, lookupSite, normalizeDomain } from '../sitedata';
+import { refreshInBackground, refreshAutoFlags, lookupSite, normalizeDomain, autoMetricKeys } from '../sitedata';
 import { rateLimit } from '../rateLimit';
 import { gscConfigured, connectUrl as gscConnectUrl, finishConnect as gscFinish, disconnectGsc } from '../gsc';
 import { can } from '../staff';
@@ -582,8 +582,9 @@ export const updateListing = async (request, params, user) => {
     if (can(user, 'catalog')) {
       // An admin changing the numbers counts as a dated check by our team.
       const values = metricValues(fields);
-      // DR comes from Ahrefs once we have it; nobody types over it.
-      if (Number.isFinite(listing.autoMetrics?.dr)) delete values.dr;
+      // DR (Ahrefs) and DA, PA, spam score (DA PA Checker) come
+      // automatically once we have them; nobody types over them.
+      autoMetricKeys(listing).forEach((k) => { delete values[k]; });
       METRIC_KEYS.forEach((k) => { delete fields[k]; });
       delete fields.topCountries;
       listing.set(fields);
@@ -594,9 +595,9 @@ export const updateListing = async (request, params, user) => {
     } else {
       // Sellers only update their own reported numbers once we've checked.
       const own = protectMetrics(fields, { locked: isChecked(listing), nested: false });
-      // DR comes from Ahrefs once we have it: the seller's figure is only kept
-      // for comparison.
-      if (Number.isFinite(listing.autoMetrics?.dr)) delete own.dr;
+      // Automatic numbers (DR, DA, PA, spam score): the seller's figure is
+      // only kept for comparison.
+      autoMetricKeys(listing).forEach((k) => { delete own[k]; });
       listing.set(own);
       refreshAutoFlags(listing);
       // A seller's edit goes back to "pending" so an admin reviews it. The

@@ -209,6 +209,8 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
   const [check, setCheck] = useState(null);
   // DR comes from Ahrefs when we have it: locked in the form.
   const autoDr = check?.data?.dr ?? (Number.isFinite(initial?.autoMetrics?.dr) ? initial.autoMetrics.dr : null);
+  // DA and PA come from DA PA Checker (Moz's numbers) once looked up: locked.
+  const autoDa = Number.isFinite(initial?.autoMetrics?.da) ? initial.autoMetrics : null;
 
   const runCheck = async (address = form.url) => {
     if (mode === 'edit' || !/\.[a-z]{2,}/i.test(address || '')) return;
@@ -371,9 +373,8 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
               >
                 <Input id="dr" type="number" min="0" max="100" value={autoDr != null ? String(Math.round(autoDr)) : form.dr} onChange={(e) => set('dr', e.target.value)} readOnly={autoDr != null} disabled={autoDr != null} error={errors.dr} />
               </Field>
-              <Field label="DA (Moz)" htmlFor="da" error={errors.da}><Input id="da" type="number" min="0" max="100" value={form.da} onChange={(e) => set('da', e.target.value)} error={errors.da} /></Field>
-              <Field label="PA (Moz)" htmlFor="pa" error={errors.pa} hint="Home page"><Input id="pa" type="number" min="0" max="100" value={form.pa} onChange={(e) => set('pa', e.target.value)} error={errors.pa} /></Field>
-              <Field label="Backlinks" htmlFor="backlinks" error={errors.backlinks} hint="Total, from Moz or Ahrefs"><Input id="backlinks" type="number" min="0" value={form.backlinks} onChange={(e) => set('backlinks', e.target.value)} error={errors.backlinks} /></Field>
+              <Field label="DA (Moz)" htmlFor="da" error={errors.da} hint={autoDa ? 'From Moz, checked automatically' : undefined}><Input id="da" type="number" min="0" max="100" value={autoDa ? String(autoDa.da) : form.da} onChange={(e) => set('da', e.target.value)} readOnly={!!autoDa} disabled={!!autoDa} error={errors.da} /></Field>
+              <Field label="PA (Moz)" htmlFor="pa" error={errors.pa} hint={autoDa ? 'Home page · checked automatically' : 'Home page'}><Input id="pa" type="number" min="0" max="100" value={autoDa && Number.isFinite(autoDa.pa) ? String(autoDa.pa) : form.pa} onChange={(e) => set('pa', e.target.value)} readOnly={!!autoDa} disabled={!!autoDa} error={errors.pa} /></Field>
               <Field label="AS (Semrush)" htmlFor="as" error={errors.authorityScore}><Input id="as" type="number" min="0" max="100" value={form.authorityScore} onChange={(e) => set('authorityScore', e.target.value)} error={errors.authorityScore} /></Field>
               <Field label="Organic traffic (Ahrefs)" htmlFor="traffic" error={errors.traffic} hint="Monthly visitors"><Input id="traffic" type="number" min="0" value={form.traffic} onChange={(e) => set('traffic', e.target.value)} error={errors.traffic} /></Field>
               <Field label="Organic keywords (Ahrefs)" htmlFor="keywords" error={errors.keywords}><Input id="keywords" type="number" min="0" value={form.keywords} onChange={(e) => set('keywords', e.target.value)} error={errors.keywords} /></Field>

@@ -33,6 +33,9 @@ const SiteDataStatus = ({ status }) => {
     <div className="mb-6 rounded-xl border border-slate-200 bg-surface p-4 text-[13px] text-slate-600">
       <p className="mb-2 font-semibold text-slate-900">Automatic site data (free)</p>
       <div className="flex flex-wrap items-center gap-2">
+        {status.dapa?.enabled
+          ? pill(!status.dapa.lastError || (status.dapa.lastOkAt && status.dapa.lastOkAt > status.dapa.lastErrorAt), `DA, PA, spam score on (DA PA Checker) · ${(status.dapa.left ?? 0).toLocaleString()} of ${(status.dapa.limit ?? 0).toLocaleString()} credits left this month · refreshed every ${status.dapa.refreshDays} days`)
+          : pill(false, 'DA, PA, spam score off: add DAPA_API_KEY to .env')}
         {ahrefs?.enabled
           ? pill(!ahrefs.lastError || (ahrefs.lastOkAt && ahrefs.lastOkAt > ahrefs.lastErrorAt), `Ahrefs DR on · ${ahrefs.domains.toLocaleString()} domains looked up · ${ahrefs.batchSize} per request, ${ahrefs.gapSeconds} s apart`)
           : pill(false, 'Ahrefs DR off: add AHREFS_API_KEY to .env')}
@@ -46,7 +49,8 @@ const SiteDataStatus = ({ status }) => {
           ? pill(true, `Traffic bands on · ${(popularity.domains / 1e6).toFixed(1)}M domains (Chrome + Tranco) · ${fmt(popularity.builtAt)}`)
           : pill(false, 'Traffic bands off: run npm run build:popularity (or wait for the daily job)')}
       </div>
-      {ahrefs?.lastError && <p className="mt-2 text-[12px] text-red-700">Last Ahrefs error: {ahrefs.lastError}</p>}
+{status.dapa?.lastError && <p className="mt-2 text-[12px] text-red-700">Last DA PA Checker error: {status.dapa.lastError}</p>}
+            {ahrefs?.lastError && <p className="mt-2 text-[12px] text-red-700">Last Ahrefs error: {ahrefs.lastError}</p>}
       <p className="mt-2 text-[12px] text-slate-500">DR, GP Authority, traffic band, ad networks, domain age, guest post page and whether the site loads refresh automatically every week. Sites whose numbers look fake are flagged <strong>Looks fake</strong>.</p>
     </div>
   );

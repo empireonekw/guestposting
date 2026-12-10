@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Store, ShoppingBag, Globe, ShieldCheck, Wallet } from 'lucide-react';
-import api from '@/lib/api';
+import becomeSeller from '@/lib/becomeSeller';
 import useSession from '@/lib/useSession';
 import Button from '@/components/ui/Button';
 
@@ -25,10 +25,7 @@ const StartSelling = () => {
     setBusy(true);
     setError('');
     try {
-      const { data } = await api.post('/users/become-seller');
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem('userInfo')) || {}; } catch { /* start fresh */ }
-      localStorage.setItem('userInfo', JSON.stringify({ ...saved, ...data }));
+      await becomeSeller();
       // A full load, so the menus switch to the seller ones.
       window.location.assign('/add-listing');
     } catch (err) {

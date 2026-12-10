@@ -9,7 +9,7 @@ import {
   monitorLinks, escalateLinkCases, startLegacyMonitoring,
 } from './orderJobs';
 import { sendSavedSearchAlerts } from '../savedSearches';
-import { refreshDueSiteData } from '../sitedata';
+import { refreshDueSiteData, refreshDueDapa } from '../sitedata';
 import { ensurePopularityIndex } from '../sitedata/popularity';
 import { refreshAllGsc } from '../gsc';
 import { refreshAllSellers } from '../reputation';
@@ -105,6 +105,9 @@ const jobs = [
   // Free site data: DR (Ahrefs, 1000 domains per request, 5 s apart),
   // GP Authority (Common Crawl) and site details. Each listing at least weekly.
   { name: 'refresh-site-data', everyMs: 6 * HOUR, run: () => refreshDueSiteData({ batch: 5000 }) },
+  // DA, PA and spam score from DA PA Checker (paid per site): new sites and
+  // those last looked up 90+ days ago, within the month's credits.
+  { name: 'refresh-dapa', everyMs: HOUR, run: refreshDueDapa },
   // --- Module 7: reputation ---
   { name: 'refresh-seller-stats', everyMs: 6 * HOUR, run: refreshAllSellers },
   // --- Module 8: services and packages ---

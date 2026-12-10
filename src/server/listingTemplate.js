@@ -78,7 +78,7 @@ export const buildTemplateWorkbook = async (taxonomy) => {
   ['dr', 'da', 'pa', 'as'].forEach((k) => whole(k, 0, 100, 'A whole number from 0 to 100.'));
   whole('links_per_post', 1, 5, 'A whole number from 1 to 5.');
   whole('turnaround_days', 0, 60, 'A whole number of days from 0 to 60.');
-  ['ahrefs_traffic', 'keywords', 'semrush_traffic', 'backlinks'].forEach((k) => whole(k, 0, 2000000000, 'A whole number, no commas.'));
+  ['ahrefs_traffic', 'keywords', 'semrush_traffic'].forEach((k) => whole(k, 0, 2000000000, 'A whole number, no commas.'));
   ['price', 'link_insertion_price', 'crypto_extra_price', 'pharmacy_extra_price'].forEach((k) => decimal(k, 'A price in US dollars, numbers only.'));
 
   // 3. How to fill it in.

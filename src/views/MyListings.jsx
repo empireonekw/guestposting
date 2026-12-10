@@ -234,7 +234,6 @@ const MyListings = () => {
                             {cell('SS', m.ss.text, m.ss.note)}
                             {cell('Traffic', m.traffic.text, m.traffic.note)}
                             {cell('RD', m.rd.text, m.rd.note)}
-                            {cell('BL', m.bl.text)}
                             {cell('Age', m.age.text, m.age.note)}
                           </div>
                         );

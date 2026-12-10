@@ -108,7 +108,7 @@ const menuFor = (role) => {
       { name: 'Domain checker', icon: ScanSearch, path: '/tools/domain-checker' },
     ] },
     { title: 'Account', items: [
-      { name: 'Start selling', icon: Store, path: '/start-selling' },
+      { name: 'Sell on your site', icon: Store, path: '/start-selling' },
       { name: 'Agency', icon: Building2, path: '/agency', match: '/agency' },
       { name: 'Refer a friend', icon: Gift, path: '/referrals' },
       { name: 'Settings', icon: Settings, path: '/profile' },
@@ -272,7 +272,8 @@ const Layout = ({ children }) => {
   const groupOpen = (item) => openGroups[item.name] ?? item.children?.some((c) => isActive(c.path));
   const unreadCount = notifications.filter((n) => !n.isRead).length;
   const firstName = userInfo?.name?.split(' ')[0] || 'there';
-  const canAddSite = role === 'seller' || role === 'admin';
+  // Buyers see it too: the Add website page switches them to selling.
+  const canAddSite = role === 'seller' || role === 'admin' || role === 'buyer';
   const wide = !collapsed || mobileOpen; // labels shown
 
   const itemClass = (active) => `group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition-all ${

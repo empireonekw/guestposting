@@ -161,14 +161,24 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
               {listing.autoMetrics?.adNetworks?.length > 0 && (
                 <Metric source="ads.txt · automatic" label="Ad networks" value={listing.autoMetrics.adNetworks.length} note={listing.autoMetrics.adNetworks.join(', ')} />
               )}
-              <Metric source="Moz" label="Domain Authority" value={listing.da || '–'} date={mozDate} />
-              <Metric source="Moz" label="Page Authority" value={listing.pa || '–'} date={mozDate} />
-              <Metric source="Moz / Ahrefs" label="Backlinks" value={listing.backlinks ? compact(listing.backlinks) : '–'} date={mozDate} />
+              {Number.isFinite(listing.autoMetrics?.da) ? (
+                <>
+                  <Metric source="Moz · automatic" label="Domain Authority" value={listing.autoMetrics.da} note={`Moz, via DA PA Checker · ${fmtDate(listing.autoMetrics.dapaAt)}`} />
+                  <Metric source="Moz · automatic" label="Page Authority" value={listing.pa || '–'} note={`Home page · ${fmtDate(listing.autoMetrics.dapaAt)}`} />
+                </>
+              ) : (
+                <>
+                  <Metric source="Moz" label="Domain Authority" value={listing.da || '–'} date={mozDate} />
+                  <Metric source="Moz" label="Page Authority" value={listing.pa || '–'} date={mozDate} />
+                </>
+              )}
               <Metric source="Semrush" label="Authority Score" value={listing.authorityScore || '–'} date={semrushDate} />
               <Metric source="Ahrefs" label="Organic traffic" value={compact(listing.traffic)} date={ahrefsDate} />
               <Metric source="Ahrefs" label="Organic keywords" value={compact(listing.keywords)} date={ahrefsDate} />
               <Metric source="Semrush" label="Organic traffic" value={compact(listing.semrushTraffic)} date={semrushDate} />
-              {Number.isFinite(listing.spamScore) && <Metric source="Moz" label="Spam score" value={`${listing.spamScore}%`} date={mozDate} />}
+              {Number.isFinite(listing.spamScore) && (Number.isFinite(listing.autoMetrics?.da)
+                ? <Metric source="Moz · automatic" label="Spam score" value={`${listing.spamScore}%`} note={`Moz, via DA PA Checker · ${fmtDate(listing.autoMetrics.dapaAt)}`} />
+                : <Metric source="Moz" label="Spam score" value={`${listing.spamScore}%`} date={mozDate} />)}
             </div>
           </section>
 

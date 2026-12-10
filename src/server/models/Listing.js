@@ -115,6 +115,12 @@ const listingSchema = new mongoose.Schema(
     autoMetrics: {
       dr: Number,
       drAt: Date,
+      // DA, PA and spam score (Moz's numbers) from DA PA Checker; the
+      // public da / pa / spamScore fields are set from these.
+      da: Number,
+      pa: Number,
+      mozSpam: Number,
+      dapaAt: Date,
       gpScore: Number,
       gpRank: Number,
       gpTotal: Number,

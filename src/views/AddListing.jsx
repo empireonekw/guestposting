@@ -2,13 +2,59 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { UploadCloud, AlertCircle, CheckCircle2, Loader2, X, FileSpreadsheet, Download } from 'lucide-react';
+import { UploadCloud, AlertCircle, CheckCircle2, Loader2, X, FileSpreadsheet, Download, Store } from 'lucide-react';
 import api from '@/lib/api';
+import useSession from '@/lib/useSession';
+import becomeSeller from '@/lib/becomeSeller';
+import Button from '@/components/ui/Button';
 import ListingForm from '@/components/listing/ListingForm';
 import QuickAdd from '@/components/listing/QuickAdd';
 import { TEMPLATE_COLUMNS, MAX_UPLOAD_ROWS } from '@/data/listingTemplate';
 
+// A buyer who opens this page: one click turns the account into a seller
+// account, then the page shows the normal add-website tabs.
+const SwitchToSelling = () => {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const start = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await becomeSeller();
+      window.location.reload();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not switch your account. Please try again.');
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mx-auto max-w-2xl pb-16">
+      <h1 className="text-2xl font-medium tracking-tight text-ink">Add your website</h1>
+      <section className="mt-5 rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Store size={19} /></span>
+          <div>
+            <p className="text-[15px] font-semibold text-ink">Start selling guest posts on your site</p>
+            <p className="mt-1 text-[13.5px] text-ink-soft">One click turns your account into a seller account. Your orders, cart, saved sites and messages stay, and you can still buy. Our team approves new sellers; your websites go live after that.</p>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button onClick={start} loading={busy}>Start selling and add my site</Button>
+          <Button variant="ghost" href="/start-selling">Learn more</Button>
+        </div>
+        {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-danger" role="alert">{error}</p>}
+      </section>
+    </div>
+  );
+};
+
 const AddListing = () => {
+  const { user } = useSession();
+  if (user?.role === 'buyer') return <SwitchToSelling />;
+  return <AddListingForms />;
+};
+
+const AddListingForms = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('quick');
   const [file, setFile] = useState(null);
@@ -98,7 +144,7 @@ const AddListing = () => {
               </a>
             </div>
             <h2 className="mt-5 text-[14px] font-medium text-ink">2. Fill it in, then upload it below</h2>
-            <p className="mt-1 text-[13px] text-ink-soft">Only <strong>website</strong> and <strong>price</strong> are required. We fill in the niche, language, country, DR, traffic size, referring domains, spam score and domain age for free. Add DA, PA and backlinks yourself if you have them. Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
+            <p className="mt-1 text-[13px] text-ink-soft">Only <strong>website</strong> and <strong>price</strong> are required. We fill in the niche, language, country, DR, traffic size, referring domains, spam score and domain age for free. DA, PA and Moz spam score are filled in automatically too. Our team checks every site before buyers see it. Rows with a problem are listed below with the reason; the rest are added.</p>
             <details className="mt-3">
               <summary className="cursor-pointer text-[13px] font-semibold text-brand-700">What goes in each column</summary>
               <dl className="mt-3 space-y-1.5 text-[13px]">

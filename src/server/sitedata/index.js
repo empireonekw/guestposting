@@ -4,6 +4,7 @@ import { lookupAuthority, authorityStatus } from './authority';
 import { readSiteInfo } from './siteInfo';
 import { lookupPopularity, popularityStatus, bandLabel } from './popularity';
 import { lookupRefDomains, refDomainsStatus } from './refdomains';
+import { getDapa, dapaEnabled, dapaStatus, monthlyLimit, perMinuteLimit, DAPA_REFRESH_DAYS, DapaStop } from './dapa';
 import { getTaxonomy } from '../taxonomy';
 import { ALL_RESTRICTED_TOPICS } from '@/data/listingOptions';
 
@@ -121,8 +122,32 @@ export const refreshAutoFlags = (listing, at = new Date()) => {
   listing.flags = [...(listing.flags || []).filter((f) => !AUTO_FLAG_TYPES.includes(f.type)), ...autoFlags(listing, at)];
 };
 
+// The numbers that come automatically for this listing, which nobody types
+// over: DR (Ahrefs) and DA, PA and spam score (DA PA Checker).
+export const autoMetricKeys = (listing) => [
+  ...(Number.isFinite(listing?.autoMetrics?.dr) ? ['dr'] : []),
+  ...(Number.isFinite(listing?.autoMetrics?.da) ? ['da', 'pa', 'spamScore'] : []),
+];
+
 // Put fresh automatic data on a listing document (the caller saves it).
-export const applySiteData = (listing, { dr, authority, info, popularity, refDomains, error }, at = new Date()) => {
+export const applySiteData = (listing, { dr, dapa, authority, info, popularity, refDomains, error }, at = new Date()) => {
+  if (dapa) {
+    // First DA PA Checker value: keep what the seller typed for comparison.
+    ['da', 'pa'].forEach((k) => {
+      if (!Number.isFinite(listing.sellerReported?.[k]) && listing[k] > 0 && listing.metrics?.source !== 'checked') {
+        listing.set(`sellerReported.${k}`, listing[k]);
+        if (!listing.sellerReported?.at) listing.set('sellerReported.at', at);
+      }
+    });
+    listing.set('autoMetrics.da', dapa.da);
+    listing.set('autoMetrics.pa', dapa.pa);
+    listing.set('autoMetrics.mozSpam', dapa.spam);
+    listing.set('autoMetrics.dapaAt', at);
+    // Moz's numbers (via DA PA Checker) are the public DA, PA and spam score.
+    listing.da = dapa.da;
+    if (dapa.pa !== null) listing.pa = dapa.pa;
+    if (dapa.spam !== null) listing.spamScore = dapa.spam;
+  }
   if (dr !== undefined && dr !== null) {
     // First Ahrefs value: keep what the seller typed for the comparison.
     if (!Number.isFinite(listing.sellerReported?.dr) && Number.isFinite(listing.dr) && listing.metrics?.source !== 'checked') {
@@ -224,6 +249,26 @@ export const lookupSite = async (rawUrl) => {
   };
 };
 
+// Put fetched data on a listing and save it. The site may have been edited
+// while its data was being fetched (a seller's change, a team check): then
+// load the newest copy, put the data on it again and save that, so neither
+// is lost. False when the listing is gone.
+const saveWithData = async (listing, apply) => {
+  apply(listing);
+  let doc = listing;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await doc.save(); // eslint-disable-line no-await-in-loop
+      return true;
+    } catch (error) {
+      if (attempt >= 2 || !['VersionError', 'DocumentNotFoundError'].includes(error.name)) throw error;
+      doc = await Listing.findById(listing._id); // eslint-disable-line no-await-in-loop
+      if (!doc) return false;
+      apply(doc);
+    }
+  }
+};
+
 // Refresh a set of listings: DR for all of them in batches of 1000 (5 s
 // apart, see ahrefs.js), GP Authority from the local index, and the home
 // page / domain age for those whose details are older than INFO_DAYS.
@@ -273,26 +318,72 @@ export const refreshSiteData = async (listings, { infoLimit = 100 } = {}) => {
         doc.category = all.find((n) => n.slug === doc.niches[0])?.name;
       }
     };
-    apply(l);
-    // The site may have been edited while its data was being fetched (a
-    // seller's change, a team check): then load the newest copy, put the
-    // fetched data on it again and save that, so neither is lost.
-    let doc = l;
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        await doc.save(); // eslint-disable-line no-await-in-loop
-        break;
-      } catch (error) {
-        if (attempt >= 2 || !['VersionError', 'DocumentNotFoundError'].includes(error.name)) throw error;
-        doc = await Listing.findById(l._id); // eslint-disable-line no-await-in-loop
-        if (!doc) break;
-        apply(doc);
-      }
-    }
-    if (!doc) continue; // eslint-disable-line no-continue
-    refreshed += 1;
+    // eslint-disable-next-line no-await-in-loop
+    if (await saveWithData(l, apply)) refreshed += 1;
   }
   return { refreshed, withDr: drMap.size, withInfo: infos.size, drError };
+};
+
+// ---- DA, PA and spam score (DA PA Checker, paid per site) -----------------
+
+const startOfMonth = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
+const dapaDue = () => ({ $or: [{ 'autoMetrics.dapaAt': { $exists: false } }, { 'autoMetrics.dapaAt': null }, { 'autoMetrics.dapaAt': { $lt: new Date(Date.now() - DAPA_REFRESH_DAYS * DAY) } }] });
+
+// Credits left this month: each site looked up this month used one.
+export const dapaCreditsLeft = async () => {
+  const used = await Listing.countDocuments({ 'autoMetrics.dapaAt': { $gte: startOfMonth() } });
+  return { used, left: Math.max(0, monthlyLimit() - used), limit: monthlyLimit() };
+};
+
+// Looks up DA, PA and spam score for the given listings that need it (never
+// looked up, or longer ago than DAPA_REFRESH_DAYS), within this month's
+// credits, saving each batch as it arrives. `max` caps how many.
+export const refreshDapa = async (listings, { max = Infinity } = {}) => {
+  if (!dapaEnabled() || !listings.length) return { looked: 0, saved: 0 };
+  const cutoff = Date.now() - DAPA_REFRESH_DAYS * DAY;
+  const due = listings.filter((l) => !l.autoMetrics?.dapaAt || new Date(l.autoMetrics.dapaAt).getTime() < cutoff);
+  const { left } = await dapaCreditsLeft();
+  const take = due.slice(0, Math.min(left, max));
+  if (!take.length) return { looked: 0, saved: 0, noCredits: due.length > 0 && left === 0 };
+  const byDomain = new Map();
+  take.forEach((l) => {
+    const d = normalizeDomain(l.domain || l.url);
+    if (d) byDomain.set(d, [...(byDomain.get(d) || []), l]);
+  });
+  let saved = 0;
+  let error = null;
+  try {
+    await getDapa([...byDomain.keys()], {
+      onBatch: async (batch) => {
+        const at = new Date();
+        for (const [d, dapa] of batch) {
+          for (const l of byDomain.get(d) || []) {
+            // eslint-disable-next-line no-await-in-loop
+            if (await saveWithData(l, (doc) => applySiteData(doc, { dapa }, at))) saved += 1;
+          }
+        }
+      },
+    });
+  } catch (e) {
+    error = e.message;
+    if (!(e instanceof DapaStop)) console.error('[sitedata] DA PA Checker:', e.message);
+  }
+  return { looked: take.length, saved, error };
+};
+
+// The scheduled job for DA, PA and spam score. Short runs (about 20 minutes
+// of lookups at the plan's per-minute speed) so other jobs aren't held up.
+export const refreshDueDapa = async () => {
+  if (!dapaEnabled()) return 'off (add DAPA_API_KEY to .env)';
+  const max = perMinuteLimit() * 20;
+  const due = await Listing.find({
+    isDeleted: { $ne: true },
+    status: { $in: ['approved', 'pending', 'changes_requested'] },
+    ...dapaDue(),
+  }).sort({ 'autoMetrics.dapaAt': 1, createdAt: 1 }).limit(max);
+  const r = await refreshDapa(due, { max });
+  const credits = await dapaCreditsLeft();
+  return `${r.saved} site(s) got DA/PA/spam score · ${credits.left.toLocaleString()} of ${credits.limit.toLocaleString()} credits left this month${r.noCredits ? ' · out of credits, waiting for next month' : ''}${r.error ? ` · ${r.error}` : ''}`;
 };
 
 // The scheduled job: listings whose automatic data is oldest, up to 5000 per
@@ -313,7 +404,9 @@ export const refreshInBackground = (ids) => {
   const list = Array.isArray(ids) ? ids : [ids];
   Listing.find({ _id: { $in: list } })
     .then((docs) => refreshSiteData(docs, { infoLimit: 1000 }))
+    // DA, PA and spam score after the free data, on the newest copies.
+    .then(() => (dapaEnabled() ? Listing.find({ _id: { $in: list } }).then((docs) => refreshDapa(docs)) : null))
     .catch((error) => console.error('[sitedata] refresh failed:', error.message));
 };
 
-export const siteDataStatus = () => ({ ahrefs: ahrefsStatus(), authority: authorityStatus(), popularity: popularityStatus(), refDomains: refDomainsStatus() });
+export const siteDataStatus = async () => ({ dapa: { ...dapaStatus(), ...(dapaEnabled() ? await dapaCreditsLeft() : {}) }, ahrefs: ahrefsStatus(), authority: authorityStatus(), popularity: popularityStatus(), refDomains: refDomainsStatus() });
