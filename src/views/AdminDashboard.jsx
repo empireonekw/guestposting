@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Layers, Loader2, Search, Ban, Check, Star, ShieldCheck, PencilLine, MessageSquareWarning, RotateCcw,
-  CheckCircle2, AlertCircle, X, ExternalLink,
+  CheckCircle2, CheckCheck, AlertCircle, X, ExternalLink,
 } from 'lucide-react';
 import api from '@/lib/api';
 import Pagination from '@/components/Pagination';
@@ -80,6 +80,10 @@ const AdminDashboard = () => {
   const [note, setNote] = useState('');
   const [noteError, setNoteError] = useState('');
   const [alert, setAlert] = useState(null);
+  // "Approve all": { total, search } while its dialog is open, and how many
+  // are done so far while it runs.
+  const [approveAll, setApproveAll] = useState(null);
+  const [approvedSoFar, setApprovedSoFar] = useState(0);
 
   const notify = (type, message) => {
     setAlert({ type, message });
@@ -162,6 +166,39 @@ const AdminDashboard = () => {
     } finally {
       setBusy(null);
     }
+  };
+
+  // Approves every pending website (or those matching the search), 100 at a
+  // time until the server says it is finished.
+  const runApproveAll = async () => {
+    setBusy('all');
+    setApprovedSoFar(0);
+    let updated = 0;
+    const skipped = [];
+    let error = null;
+    try {
+      let cursor = {};
+      let finished = false;
+      while (!finished) {
+        // eslint-disable-next-line no-await-in-loop
+        const { data } = await api.post('/listings/admin/approve-all', { search: approveAll.search, ...cursor });
+        updated += data.updated;
+        skipped.push(...data.skipped);
+        setApprovedSoFar(updated);
+        cursor = { after: data.after, before: data.before };
+        finished = data.finished;
+      }
+    } catch (err) {
+      error = err.response?.data?.message || 'It stopped before the end. Click Approve all again to finish.';
+    }
+    const parts = [`${updated} website${updated === 1 ? '' : 's'} approved and live.`];
+    if (skipped.length) parts.push(`${skipped.length} skipped: ${[...new Set(skipped.map((x) => x.message))].join(' ')}`);
+    if (error) parts.push(error);
+    notify(error || skipped.length ? 'error' : 'success', parts.join(' '));
+    setApproveAll(null);
+    setBusy(null);
+    setSelected(new Set());
+    fetchListings();
   };
 
   const start = (status, ids, { bulk = false, site } = {}) => {
@@ -286,6 +323,16 @@ const AdminDashboard = () => {
               <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear</Button>
             </>
           )}
+          {activeTab === 'pending' && paging.total > 0 && listings.length > 0 && (
+            <Button
+              size="sm"
+              className="ml-auto"
+              disabled={!!busy || loading}
+              onClick={() => setApproveAll({ total: paging.total, search: search.trim() })}
+            >
+              <CheckCheck size={14} /> Approve all ({paging.total.toLocaleString('en-US')})
+            </Button>
+          )}
         </div>
 
         {/* Rows */}
@@ -388,6 +435,27 @@ const AdminDashboard = () => {
           <Pagination page={paging.page} pages={paging.pages} total={paging.total} limit={paging.limit} onChange={setPage} label="listings" />
         </div>
       </section>
+
+      <Dialog
+        open={!!approveAll}
+        onClose={() => busy !== 'all' && setApproveAll(null)}
+        title="Approve all pending websites"
+      >
+        {approveAll && (
+          <div className="space-y-4">
+            <p className="text-[14px] text-ink">
+              {approveAll.total === 1 ? '1 website' : `All ${approveAll.total.toLocaleString('en-US')} websites`}
+              {approveAll.search && <> matching “{approveAll.search}”</>} will go live and buyers can order from them straight away.
+            </p>
+            <p className="text-[13px] text-ink-soft">This includes websites from every seller, on every page of the list. Websites from sellers who aren’t approved yet, and gambling, betting or CBD sites, are skipped.</p>
+            {busy === 'all' && <p role="status" className="text-[13px] font-medium text-brand-700">{approvedSoFar.toLocaleString('en-US')} of {approveAll.total.toLocaleString('en-US')} approved… Keep this page open.</p>}
+            <div className="flex justify-end gap-2 border-t border-line pt-4">
+              <Button variant="secondary" onClick={() => setApproveAll(null)} disabled={busy === 'all'}>Cancel</Button>
+              <Button onClick={runApproveAll} loading={busy === 'all'}>Approve all</Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
 
       <Dialog
         open={!!asking}

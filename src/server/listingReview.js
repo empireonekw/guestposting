@@ -1,4 +1,5 @@
 import ActivityLog from './models/ActivityLog';
+import Listing from './models/Listing';
 import User, { sellerStatusOf } from './models/User';
 import Notification from './models/Notification';
 import { sendEmailInBackground } from './sendEmail';
@@ -97,6 +98,25 @@ const tellSellers = async (listings, status, note, admin) => {
   });
 };
 
+// Saves a review. The automatic site data may have been saved in between (just
+// after a bulk upload, for example): then the review goes on the newest copy.
+// Returns the saved listing, or null when it can't be saved.
+const saveReview = async (listing, apply) => {
+  let doc = listing;
+  for (let attempt = 0; ; attempt += 1) {
+    apply(doc);
+    try {
+      await doc.save(); // eslint-disable-line no-await-in-loop
+      return doc;
+    } catch (error) {
+      if (error.name === 'ValidationError') return null;
+      if (attempt >= 2 || !['VersionError', 'DocumentNotFoundError'].includes(error.name)) throw error;
+      doc = await Listing.findOne({ _id: listing._id, isDeleted: { $ne: true } }); // eslint-disable-line no-await-in-loop
+      if (!doc) return null;
+    }
+  }
+};
+
 // Sets `status` on the given (loaded, not deleted) listings. Listings whose
 // seller can't sell right now are skipped when approving. Returns the saved
 // listings and the skipped ones with the reason.
@@ -119,13 +139,15 @@ export const reviewListings = async (listings, status, note, admin) => {
       skipped.push({ _id: listing._id, site: siteName(listing), message: blocked });
       continue; // eslint-disable-line no-continue
     }
-    if (status === 'approved' && listing.status !== 'approved') listing.approvedAt = new Date();
-    listing.status = status;
-    listing.rejectionReason = status === 'rejected' ? note : undefined;
-    listing.reviewNote = status === 'changes_requested' ? note : undefined;
     // eslint-disable-next-line no-await-in-loop
-    await listing.save();
-    done.push(listing);
+    const saved = await saveReview(listing, (doc) => {
+      if (status === 'approved' && doc.status !== 'approved') doc.approvedAt = new Date();
+      doc.status = status;
+      doc.rejectionReason = status === 'rejected' ? note : undefined;
+      doc.reviewNote = status === 'changes_requested' ? note : undefined;
+    });
+    if (saved) done.push(saved);
+    else skipped.push({ _id: listing._id, site: siteName(listing), message: 'Some details are missing or wrong. Open Edit to fix them.' });
   }
 
   if (done.length) {

@@ -481,6 +481,42 @@ export const bulkReviewListings = async (request, params, user) => {
   }
 };
 
+// POST /api/listings/admin/approve-all  { search, after, before }
+// Approves the pending listings (those matching `search`, if given), up to 100
+// per call so a long queue never times out. The page calls it again with the
+// `after` and `before` it got back until `finished`. `before` is the newest
+// listing at the start, so sites added meanwhile still get a review.
+export const approveAllPending = async (request, params, user) => {
+  try {
+    const body = await readBody(request);
+    const search = str(body.search, 'search', 'Search', { required: false, max: 100 });
+    const query = { ...notDeleted, status: 'pending' };
+    if (search) query.url = { $regex: escapeRegex(search), $options: 'i' };
+
+    let before = body.before ? String(body.before) : null;
+    if (before) objectId(before, 'before', 'Listing');
+    if (body.after) objectId(String(body.after), 'after', 'Listing');
+    if (!before) {
+      const newest = await Listing.findOne(query).sort({ _id: -1 }).select('_id');
+      if (!newest) return json({ message: 'There are no pending websites to approve.', updated: 0, skipped: [], finished: true });
+      before = String(newest._id);
+    }
+    query._id = { $lte: before, ...(body.after ? { $gt: String(body.after) } : {}) };
+
+    const listings = await Listing.find(query).sort({ _id: 1 }).limit(MAX_BULK);
+    const { done, skipped } = await reviewListings(listings, 'approved', undefined, user);
+    return json({
+      updated: done.length,
+      skipped,
+      before,
+      after: listings.length ? String(listings[listings.length - 1]._id) : body.after || null,
+      finished: listings.length < MAX_BULK,
+    });
+  } catch (error) {
+    return serverError(error);
+  }
+};
+
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
 
 // POST /api/listings/bulk: the bulk template filled in, as Excel (.xlsx) or
