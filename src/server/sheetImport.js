@@ -14,7 +14,9 @@ import { BLOCKED_NICHES } from '@/data/listingOptions';
 //  - adds new domains as live listings owned by the admin who imports,
 //  - updates DR, DA, spam score, niches (and price, if asked) of sites it
 //    added before,
-//  - skips domains a seller already lists, and CBD / gambling sites.
+//  - skips domains a seller already lists.
+// Casino, betting and CBD sites are imported too, marked as accepting that
+// topic.
 // The sheet's DR, DA and spam score are the public numbers for these sites:
 // the automatic Ahrefs / DA PA Checker lookups leave them alone. Other
 // columns (Google / SEMrush / AI indexing, Majestic TF) are ignored.
@@ -23,10 +25,14 @@ import { BLOCKED_NICHES } from '@/data/listingOptions';
 
 const KEY = 'sheetImport';
 const DEFAULT_URL = 'https://docs.google.com/spreadsheets/d/1vXpp9nKTt-zGM1z1hvxDOmFvqeKFVkXXhtlc2T6KniI/edit';
-const RESTRICTED = /\b(cbd|cannabis|marijuana|weed|casino|gambling|betting|bookmaker|poker|vape|vaping)\b/i;
-const RESTRICTED_TLD = /\.(casino|bet|poker)$/i;
-// Tab names: niches we can't sell, and link services that aren't guest posts.
-const RESTRICTED_TAB = /casino|\.bet\b|\bbet\b|betting|gambl|cbd|vape/i;
+// Topics a site accepts, read from its categories, domain and tab name.
+const TOPIC_WORDS = {
+  casino: /\b(casino|casinos|gambling|slots?|poker|igaming|roulette|jackpot)\b|\.casino$|\.poker$/i,
+  sports: /\b(betting|bookmakers?|sportsbook|bet)\b|\.bet$/i,
+  cbd: /\b(cbd|cannabis|marijuana|hemp|dispensary|thc|vape|vaping)\b/i,
+};
+const topicsOf = (...texts) => Object.keys(TOPIC_WORDS).filter((k) => texts.some((t) => TOPIC_WORDS[k].test(t)));
+// Tab names: link services that aren't guest posts.
 const SERVICE_TAB = /profile creation|forum|web ?2\.0|comment/i;
 // Background refresh of free site details right away only for small imports;
 // the scheduled job picks up the rest.
@@ -105,7 +111,7 @@ const unescapeJs = (s) => s
   .replace(/\\u([0-9a-f]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
   .replace(/\\(.)/g, '$1');
 
-const kindOf = (name) => (RESTRICTED_TAB.test(name) ? 'restricted' : SERVICE_TAB.test(name) ? 'service' : 'sites');
+const kindOf = (name) => (SERVICE_TAB.test(name) ? 'service' : 'sites');
 
 // Every tab of the spreadsheet: [{ gid, name, kind }].
 export const listTabs = async (link) => {
@@ -196,7 +202,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
 
   const allTabs = await listTabs(link);
   const wanted = Array.isArray(chosen) && chosen.length ? new Set(chosen.map(String)) : null;
-  const tabs = allTabs.filter((t) => t.kind !== 'restricted' && (wanted ? wanted.has(t.gid) : t.kind === 'sites'));
+  const tabs = allTabs.filter((t) => (wanted ? wanted.has(t.gid) : t.kind === 'sites'));
   if (!tabs.length) throw new ValidationError('Choose at least one tab', 'tabs');
 
   const taxonomy = await getTaxonomy();
@@ -230,10 +236,6 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       if (seen.has(domain)) { duplicates += 1; stats.duplicates += 1; return; }
       seen.set(domain, tab.name);
       const cell = cols.niches >= 0 ? r[cols.niches] : '';
-      if (RESTRICTED.test(cell) || RESTRICTED.test(domain.replace(/[.-]/g, ' ')) || RESTRICTED_TLD.test(domain)) {
-        skip(domain, 'CBD, vape or gambling sites can’t be sold here');
-        return;
-      }
       const m = matcher.match(cell);
       stats.sites += 1;
       sites.push({
@@ -244,6 +246,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
         categories: m.categories.slice(0, 10),
         unmatched: m.unmatched,
         country: countryOf(domain, codes),
+        topics: topicsOf(cell, domain, tab.name),
         dr: cols.dr >= 0 ? num(r[cols.dr], 100) : undefined,
         da: cols.da >= 0 ? num(r[cols.da], 100) : undefined,
         spamScore: cols.spam >= 0 ? num(r[cols.spam], 100) : undefined,
@@ -258,7 +261,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
   for (let i = 0; i < sites.length; i += 2000) {
     // eslint-disable-next-line no-await-in-loop
     const existing = await Listing.find({ domain: { $in: sites.slice(i, i + 2000).map((s) => s.domain) }, isDeleted: { $ne: true } })
-      .select('domain seller sheet dr da spamScore niches status price country')
+      .select('domain seller sheet dr da spamScore niches status price country allowed')
       .lean();
     existing.forEach((l) => {
       // Our sheet copy wins over a seller's listing of the same domain.
@@ -283,6 +286,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       const newPrice = s.price || (priceAll ? defaultPrice : undefined);
       if (newPrice && newPrice !== l.price) set.price = newPrice;
       if (s.country && !l.country) set.country = s.country;
+      s.topics.forEach((k) => { if (!l.allowed?.[k]) set[`allowed.${k}`] = true; });
       if (!sameList(s.niches, l.niches || [])) {
         set.niches = s.niches;
         set.category = matcher.nameOf(s.niches[0]);
@@ -337,6 +341,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       dr: s.dr ?? 0,
       da: s.da ?? 0,
       ...(s.spamScore !== undefined ? { spamScore: s.spamScore } : {}),
+      ...(s.topics.length ? { allowed: Object.fromEntries(s.topics.map((k) => [k, true])) } : {}),
       status: 'approved',
       approvedAt: now,
       metrics: { source: 'checked', updatedAt: now, checkedBy: user.id },

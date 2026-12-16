@@ -160,11 +160,11 @@ const sections = [
             'is sexually explicit, hateful, harassing, violent or defamatory;',
             'contains malware, phishing, or links to sites that do;',
             'makes false or misleading claims, especially about health, medicine or money;',
-            'promotes gambling, betting, casinos or CBD products (our payment provider does not support them), or prescription medicines.',
+            'promotes gambling, betting, casinos or CBD products where they are illegal for the reader, the buyer or the publisher, or promotes prescription medicines.',
           ]}
         />
         <P>
-          Some listings accept sensitive topics such as crypto. Those orders are only allowed where the topic is legal for both the buyer and the seller,
+          Some listings accept sensitive topics such as crypto, casino, betting or CBD. Those orders are only allowed where the topic is legal for both the buyer and the seller,
           and the content must not offer investment advice or promise returns. We may remove content or cancel and refund orders that break these rules.
         </P>
         <P>

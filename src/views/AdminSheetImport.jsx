@@ -18,7 +18,6 @@ const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString() : '–');
 const when = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 const KIND = {
-  restricted: { label: 'Blocked niche', tone: 'danger', hint: 'Casino, betting, CBD and vape can’t be sold here.' },
   service: { label: 'Link service', tone: 'warning', hint: 'Profile, forum, Web 2.0 and comment links, not guest posts.' },
 };
 const STEP = {
@@ -317,7 +316,7 @@ const AdminSheetImport = () => {
             <Section title={s.applied ? 'Updated' : 'Will be updated'}>
               <ul className="divide-y divide-line-soft text-[13px]">
                 {result.changes.map((c) => (
-                  <li key={c.domain} className="flex items-center justify-between px-5 py-2"><span className="font-medium">{c.domain}</span><span className="text-ink-soft">{c.fields.map((f) => FIELD_LABEL[f] || f).join(', ')}</span></li>
+                  <li key={c.domain} className="flex items-center justify-between px-5 py-2"><span className="font-medium">{c.domain}</span><span className="text-ink-soft">{c.fields.map((f) => FIELD_LABEL[f] || (f.startsWith('allowed.') ? `accepts ${f.slice(8)}` : f)).join(', ')}</span></li>
                 ))}
               </ul>
             </Section>

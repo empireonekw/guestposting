@@ -23,12 +23,13 @@ export const ALL_RESTRICTED_TOPICS = [
   { key: 'sports', label: 'Sports betting & gaming' },
 ];
 
-// Topics and niches our payment provider (Stripe) doesn't allow: gambling,
-// betting and CBD. They are hidden from every form, filter, menu and list,
-// and the server refuses them. The data stays in the database, so removing
-// an entry here brings it back. Keep /terms in line with this list.
-export const BLOCKED_TOPICS = ['casino', 'cbd', 'sports'];
-export const BLOCKED_NICHES = ['casino-gambling', 'cbd-cannabis', 'betting-fantasy-sports'];
+// Topics and niches the marketplace refuses. Anything listed here is hidden
+// from every form, filter, menu and list, and the server refuses it; the
+// data stays in the database, so removing an entry brings it back. Empty
+// since 2026-12-16: casino, betting and CBD are sold too. Keep /terms in
+// line with this list.
+export const BLOCKED_TOPICS = [];
+export const BLOCKED_NICHES = [];
 export const BLOCKED_REASON = 'Gambling, betting and CBD can\u2019t be sold here because our payment provider doesn\u2019t support them.';
 
 // The topics sellers can choose and buyers can filter by.

@@ -75,6 +75,10 @@ const SHEET_WORDS = {
   'social-media-marketing': ['social media marketing'],
   'kids-parenting': ['parenting', 'kids', 'family', 'baby'],
   'senior-care': ['senior', 'elderly', 'care services'],
+  'casino-gambling': ['casino', 'casinos', 'gambling', 'igaming', 'slots', 'poker', 'online casino', 'jackpot', 'roulette'],
+  'betting-fantasy-sports': ['betting', 'sports betting', 'bookmaker', 'bookmaker platform', 'betting tips', 'sportsbook', 'fantasy sports', 'prediction'],
+  'cbd-cannabis': ['cbd', 'cannabis', 'marijuana', 'medical marijuana', 'hemp', 'dispensary', 'cbd store', 'cannabis dispensary'],
+  vaping: ['vape', 'vaping', 'e cigarette', 'vape shop'],
   'animals-pets': ['animal', 'animal lovers', 'animal conservation', 'pets', 'pet', 'animals', 'dogs', 'cats'],
 };
 
