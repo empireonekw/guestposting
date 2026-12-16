@@ -86,6 +86,7 @@ export const activeChips = (params, { niches, countries, languages }) => {
   });
   if (has('links')) chips.push({ id: 'links', label: `${params.links}+ links per post`, keys: ['links'] });
   if (has('gnews')) chips.push({ id: 'gnews', label: params.gnews === 'no' ? 'Not in Google News' : 'Google News', keys: ['gnews'] });
+  if (has('pbn')) chips.push({ id: 'pbn', label: params.pbn === 'no' ? 'No PBN sites' : 'PBN sites', keys: ['pbn'] });
   if (has('sponsored')) chips.push({ id: 'sponsored', label: params.sponsored === 'no' ? 'Not marked sponsored' : 'Marked sponsored', keys: ['sponsored'] });
   RESTRICTED_TOPICS.forEach((t) => {
     if (params[t.key] === 'yes') chips.push({ id: t.key, label: `Accepts ${t.label.toLowerCase()}`, keys: [t.key] });
@@ -99,7 +100,7 @@ export const activeChips = (params, { niches, countries, languages }) => {
 
 // URL parameters that are filters (not paging or sorting).
 export const FILTER_KEYS = [
-  'q', 'niche', 'country', 'lang', 'linkType', 'validity', 'links', 'gnews', 'sponsored',
+  'q', 'niche', 'country', 'lang', 'linkType', 'validity', 'links', 'gnews', 'pbn', 'sponsored',
   'sitewide', 'foreign', 'linkInsertion', 'maxTat',
   ...RESTRICTED_TOPICS.map((t) => t.key),
   ...RANGE_FILTERS.flatMap((f) => [`min${f.key}`, `max${f.key}`]),

@@ -14,12 +14,13 @@ export default async function sitemap() {
   const taxonomy = await getTaxonomy();
   const services = await connectDB().then(() => listServices()).catch(() => []);
   const posts = await connectDB().then(() => allPublished()).catch(() => []);
-  // Every live website page (/sites/<domain>) and the sellers behind them:
-  // the pages buyers search for by name.
+  // Live website pages (/sites/<domain>) and the sellers behind them: the
+  // pages buyers search for by name. Our own sites from Admin → Sheet import
+  // (thousands of near-identical pages) are left out; they are noindex too.
   const sites = await connectDB().then(async () => {
     const hidden = await hiddenSellerIds();
     return Listing.aggregate([
-      { $match: { status: 'approved', isDeleted: { $ne: true }, domain: { $type: 'string' }, ...(hidden.length ? { seller: { $nin: hidden } } : {}) } },
+      { $match: { status: 'approved', isDeleted: { $ne: true }, 'sheet.importedAt': { $exists: false }, domain: { $type: 'string' }, ...(hidden.length ? { seller: { $nin: hidden } } : {}) } },
       { $group: { _id: '$domain', updatedAt: { $max: '$updatedAt' }, sellers: { $addToSet: '$seller' } } },
       { $sort: { _id: 1 } },
       { $limit: 40000 },

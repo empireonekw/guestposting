@@ -17,7 +17,7 @@ const STEPS = ['Site', 'Metrics', 'Link rules', 'Prices'];
 const FIELD_STEP = {
   url: 0, niches: 0, language: 0, country: 0, description: 0,
   dr: 1, da: 1, pa: 1, backlinks: 1, authorityScore: 1, traffic: 1, keywords: 1, semrushTraffic: 1, topCountries: 1,
-  linkType: 2, linkValidity: 2, linksPerPost: 2, googleNews: 2, markedSponsored: 2, acceptsSitewide: 2,
+  linkType: 2, linkValidity: 2, linksPerPost: 2, googleNews: 2, isPbn: 2, markedSponsored: 2, acceptsSitewide: 2,
   acceptsForeignLanguage: 2, sampleUrls: 2, contentRules: 2, casino: 2, cbd: 2, crypto: 2, pharmacy: 2, sports: 2, 'topicPrices.crypto': 2, 'topicPrices.pharmacy': 2,
   price: 3, linkInsertionPrice: 3, turnaroundDays: 3,
 };
@@ -27,7 +27,7 @@ const EMPTY = {
   dr: '', da: '', pa: '', backlinks: '', authorityScore: '', traffic: '', keywords: '', semrushTraffic: '',
   topCountries: [{ code: '', share: '' }],
   linkType: 'dofollow', linkValidity: 'permanent', linksPerPost: '1',
-  googleNews: false, markedSponsored: false, acceptsSitewide: false, acceptsForeignLanguage: false,
+  googleNews: false, isPbn: false, markedSponsored: false, acceptsSitewide: false, acceptsForeignLanguage: false,
   allowed: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, false])),
   topicPrices: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, ''])),
   sampleUrls: [''], contentRules: '',
@@ -51,7 +51,7 @@ const fromListing = (l) => ({
   linkType: l.linkType || 'dofollow',
   linkValidity: l.linkValidity || 'permanent',
   linksPerPost: str(l.linksPerPost || 1),
-  googleNews: !!l.googleNews, markedSponsored: !!l.markedSponsored,
+  googleNews: !!l.googleNews, isPbn: !!l.isPbn, markedSponsored: !!l.markedSponsored,
   acceptsSitewide: !!l.acceptsSitewide, acceptsForeignLanguage: !!l.acceptsForeignLanguage,
   allowed: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, !!l.allowed?.[t.key]])),
   topicPrices: Object.fromEntries(RESTRICTED_TOPICS.map((t) => [t.key, str(l.topicPrices?.[t.key])])),
@@ -75,6 +75,7 @@ const toPayload = (f, { includeUrl }) => ({
   linkValidity: f.linkValidity,
   linksPerPost: f.linksPerPost,
   googleNews: f.googleNews,
+  isPbn: f.isPbn,
   markedSponsored: f.markedSponsored,
   acceptsSitewide: f.acceptsSitewide,
   acceptsForeignLanguage: f.acceptsForeignLanguage,
@@ -429,6 +430,7 @@ const ListingForm = ({ initial, mode = 'create', onSubmit, submitLabel }) => {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Checkbox label="Included in Google News" checked={form.googleNews} onChange={(e) => set('googleNews', e.target.checked)} />
+              <Checkbox label="This is a PBN site" description="Part of a private blog network. Shown under PBN links." checked={form.isPbn} onChange={(e) => set('isPbn', e.target.checked)} />
               <Checkbox label="Posts are marked as sponsored" description="The article carries a sponsored or partner label." checked={form.markedSponsored} onChange={(e) => set('markedSponsored', e.target.checked)} />
               <Checkbox label="Sells sidebar / footer / blogroll links" checked={form.acceptsSitewide} onChange={(e) => set('acceptsSitewide', e.target.checked)} />
               <Checkbox label="Accepts articles in other languages" checked={form.acceptsForeignLanguage} onChange={(e) => set('acceptsForeignLanguage', e.target.checked)} />

@@ -18,7 +18,7 @@ import {
 const EMPTY = {
   kind: 'link_package', name: '', slug: '', summary: '', description: '', features: [''],
   options: [{ name: '', quantity: '', price: '', days: '' }],
-  criteria: { product: 'guest_post', minDR: '', minTraffic: '', niches: [], countries: [], dofollow: true, articleIncluded: true },
+  criteria: { product: 'guest_post', minDR: '', minTraffic: '', niches: [], countries: [], dofollow: true, pbn: false, articleIncluded: true },
   countries: [], active: false, featured: false, order: 0,
 };
 const toForm = (s) => ({
@@ -176,6 +176,7 @@ const AdminServiceEdit = () => {
             <Field label="Niches" htmlFor="se-niches" error={err('niches')} hint="Empty = any topic"><MultiPick id="se-niches" values={f.criteria.niches} options={nicheOptions} onChange={(v) => setC('niches', v)} placeholder="Add a niche…" /></Field>
             <Field label="Countries of the websites" htmlFor="se-criteriaCountries" error={err('criteriaCountries')} hint="Empty = any country" className="sm:col-span-2"><MultiPick id="se-criteriaCountries" values={f.criteria.countries} options={countryOptions} onChange={(v) => setC('countries', v)} placeholder="Add a country…" flags /></Field>
             <Checkbox label="Dofollow links only" checked={f.criteria.dofollow} onChange={(e) => setC('dofollow', e.target.checked)} />
+            <Checkbox label="PBN sites only" description="Only websites marked as part of a private blog network." checked={!!f.criteria.pbn} onChange={(e) => setC('pbn', e.target.checked)} />
             {f.criteria.product === 'guest_post' && <Checkbox label="The article is included" checked={f.criteria.articleIncluded} onChange={(e) => setC('articleIncluded', e.target.checked)} />}
           </div>
           {match && (

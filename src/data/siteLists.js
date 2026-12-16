@@ -45,6 +45,16 @@ const ALL_SITE_LISTS = [
     params: { gnews: 'yes' },
   },
   {
+    slug: 'pbn',
+    icon: 'network',
+    title: 'PBN links: private blog network sites',
+    menuTitle: 'PBN links',
+    description: 'Websites from private blog networks (PBNs) that sell guest posts and links.',
+    params: { pbn: 'yes' },
+    // Flags with how many PBN sites each country has, above the list.
+    countryChips: true,
+  },
+  {
     slug: 'casino',
     icon: 'dice',
     title: 'Sites that accept casino and gambling posts',

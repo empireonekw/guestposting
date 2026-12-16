@@ -255,6 +255,7 @@ const SiteDetail = ({ listing, others = [], taxonomy }) => {
               <Row icon={CalendarClock} label="Link stays">{labelOf(LINK_VALIDITY, listing.linkValidity)}</Row>
               <Row icon={Clock} label="Turnaround">{listing.turnaroundDays ?? 3} day{listing.turnaroundDays === 1 ? '' : 's'}</Row>
               <Row icon={Newspaper} label="Google News">{listing.googleNews ? 'Yes' : 'No'}</Row>
+              {listing.isPbn && <Row icon={Newspaper} label="PBN site">Yes, part of a private blog network</Row>}
               <Row icon={Tag} label="Sponsored label">{listing.markedSponsored ? 'Yes' : 'No'}</Row>
               <Row icon={Languages} label="Other languages">{listing.acceptsForeignLanguage ? 'Accepted' : 'No'}</Row>
             </dl>

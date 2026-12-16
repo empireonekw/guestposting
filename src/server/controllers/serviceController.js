@@ -54,6 +54,7 @@ const readCriteria = async (body, taxonomy) => {
     niches: slugs,
     countries,
     dofollow: bool(c.dofollow, 'dofollow', 'Dofollow') ?? true,
+    pbn: bool(c.pbn, 'pbn', 'PBN sites only') ?? false,
     articleIncluded: c.product === 'link_insertion' ? false : bool(c.articleIncluded, 'articleIncluded', 'Article included') ?? false,
   };
 };

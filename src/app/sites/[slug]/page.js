@@ -30,15 +30,18 @@ const loadSite = cache(async (domain) => {
     isDeleted: { $ne: true },
     ...(suspended.length ? { seller: { $nin: suspended } } : {}),
   })
-    .select(PUBLIC_FIELDS)
+    .select(`${PUBLIC_FIELDS} sheet.importedAt`)
     .populate('seller', SELLER_FIELDS)
     .sort({ isVerified: -1, price: 1 })
     .lean();
   if (!rows.length) return null;
+  // Only our sheet-imported copy: kept out of Google (see sitemap.js).
+  const noindex = rows.every((r) => r.sheet?.importedAt);
+  rows.forEach((r) => { delete r.sheet; });
   // A publisher who is away goes after the ones who can take the order.
   const shown = toPlain(await withPublicSellers(rows)).sort((a, b) => Number(!!a.seller?.vacation) - Number(!!b.seller?.vacation));
   const [main, ...others] = shown;
-  return { main, others };
+  return { main, others, noindex };
 });
 
 // "Buy a guest post on x.com for $77: DR 87, DA 54, PA 66, Top 50K
@@ -97,6 +100,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       alternates: { canonical: `/sites/${l.domain}` },
+      ...(site.noindex ? { robots: { index: false, follow: true } } : {}),
       openGraph: { type: 'website', url: `/sites/${l.domain}`, title, description },
       twitter: { card: 'summary_large_image', title, description },
     };
@@ -130,6 +134,7 @@ export default async function Page({ params, searchParams }) {
       title={list.title}
       intro={list.description}
       crumbs={[{ label: list.menuTitle }]}
+      countryChips={!!list.countryChips}
     />
   );
 }

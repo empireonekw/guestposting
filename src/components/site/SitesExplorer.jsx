@@ -355,6 +355,9 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
         <Popover label="Google News" active={!!params.gnews} disabled={isLocked('gnews')} width="sm:w-44">
           {(close) => <ChoicePanel options={YES_NO} value={params.gnews} onPick={(v) => { update({ gnews: v }); close(); }} />}
         </Popover>
+        <Popover label="PBN" active={!!params.pbn} disabled={isLocked('pbn')} width="sm:w-44">
+          {(close) => <ChoicePanel options={YES_NO} value={params.pbn} onPick={(v) => { update({ pbn: v }); close(); }} />}
+        </Popover>
         <Popover label="Marked sponsored" active={!!params.sponsored} disabled={isLocked('sponsored')} width="sm:w-44">
           {(close) => <ChoicePanel options={YES_NO} value={params.sponsored} onPick={(v) => { update({ sponsored: v }); close(); }} />}
         </Popover>
@@ -502,6 +505,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                         <div className="mt-1 flex flex-wrap gap-1">
                           {l.isFeatured && <Badge tone="warning">Featured</Badge>}
                           {l.googleNews && <Badge tone="brand">Google News</Badge>}
+                          {l.isPbn && <Badge tone="warning">PBN</Badge>}
                           {l.linkType === 'nofollow' && <Badge>Nofollow</Badge>}
                           {l.markedSponsored && <Badge>Sponsored tag</Badge>}
                           <AwayMark vacation={l.seller?.vacation} />

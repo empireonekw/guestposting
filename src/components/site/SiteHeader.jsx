@@ -7,7 +7,7 @@ import {
   Star, TrendingUp, Search, Link2, Newspaper, Dices, Leaf, Bitcoin, PanelsTopLeft, Zap,
   Menu, X, ChevronDown, ChevronRight, LayoutGrid, User, LogOut, ShoppingBag, Layers, ShieldCheck,
   ShoppingCart, Heart, BellRing, Boxes, FileText, Megaphone, MapPin, ScanSearch, GitCompareArrows,
-  Gauge, ArrowRight, Sparkles, Bitcoin as Crypto, BadgeDollarSign, Trophy, Store,
+  Gauge, ArrowRight, Sparkles, Bitcoin as Crypto, BadgeDollarSign, Trophy, Store, Network,
 } from 'lucide-react';
 import Flag from '@/components/ui/Flag';
 import Badge from '@/components/ui/Badge';
@@ -25,7 +25,7 @@ import ThemeToggle from '@/components/theme/ThemeToggle';
 
 const LIST_ICONS = {
   star: Star, trending: TrendingUp, search: Search, link: Link2, newspaper: Newspaper,
-  dice: Dices, leaf: Leaf, bitcoin: Bitcoin, layout: PanelsTopLeft, zap: Zap,
+  dice: Dices, leaf: Leaf, bitcoin: Bitcoin, layout: PanelsTopLeft, zap: Zap, network: Network,
 };
 
 const MENUS = [
@@ -48,6 +48,7 @@ const servicesMenu = (services) => [
       { label: 'Niche edits', href: '/services/niche-edits', icon: Link2, note: 'Your link in an existing article' },
       { label: 'Link packages', href: '/packages', icon: Boxes, note: 'Our team picks the sites' },
       { label: 'Crypto guest posts', href: '/sites/crypto', icon: Crypto, note: 'Crypto and Web3 friendly sites' },
+      { label: 'PBN links', href: '/sites/pbn', icon: Network, note: 'Private blog network sites' },
     ],
   },
   {

@@ -127,6 +127,16 @@ export const TEMPLATES = [
     },
   },
   {
+    key: 'pbn',
+    label: 'PBN link package',
+    values: {
+      kind: 'link_package', name: 'PBN link package', slug: 'pbn-link-package', summary: 'Links from private blog network (PBN) sites, picked by our team.',
+      criteria: { product: 'guest_post', dofollow: true, pbn: true, articleIncluded: true },
+      features: ['Only PBN sites', 'Dofollow links', 'Article written for you', 'Every link checked when it goes live, then every month'],
+      options: [5, 10, 20].map((q) => ({ name: `${q} links`, quantity: q, price: '', days: q + 4 })),
+    },
+  },
+  {
     key: 'edits',
     label: 'Niche edit bundle',
     values: {

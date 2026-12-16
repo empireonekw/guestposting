@@ -18,6 +18,7 @@ export const criteriaParams = (c = {}) => ({
   ...(c.niches?.length ? { niche: c.niches.join(',') } : {}),
   ...(c.countries?.length ? { country: c.countries.join(',') } : {}),
   ...(c.dofollow ? { linkType: 'dofollow' } : {}),
+  ...(c.pbn ? { pbn: 'yes' } : {}),
   ...(c.product === 'link_insertion' ? { linkInsertion: 'yes' } : {}),
 });
 

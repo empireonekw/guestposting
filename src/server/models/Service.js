@@ -31,6 +31,8 @@ const serviceSchema = new mongoose.Schema(
       niches: { type: [String], default: undefined },
       countries: { type: [String], default: undefined },
       dofollow: Boolean,
+      // Only sites marked as part of a private blog network.
+      pbn: Boolean,
       articleIncluded: Boolean,
     },
     // Citations (and press releases): the countries a buyer can choose.

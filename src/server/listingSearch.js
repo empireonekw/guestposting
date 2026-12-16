@@ -141,6 +141,9 @@ export const buildListingQuery = async (q) => {
   if (yes(q.gnews)) query.googleNews = true;
   else if (no(q.gnews)) query.googleNews = { $ne: true };
 
+  if (yes(q.pbn)) query.isPbn = true;
+  else if (no(q.pbn)) query.isPbn = { $ne: true };
+
   if (yes(q.sponsored)) query.markedSponsored = true;
   else if (no(q.sponsored)) query.markedSponsored = { $ne: true };
 
@@ -162,7 +165,7 @@ export const PUBLIC_FIELDS = [
   'url', 'domain', 'category', 'niches', 'description',
   'price', 'linkInsertionPrice', 'da', 'pa', 'backlinks', 'dr', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords',
   'trafficHistory', 'language', 'country', 'topCountries',
-  'linkType', 'linkValidity', 'linksPerPost', 'googleNews', 'markedSponsored', 'acceptsSitewide',
+  'linkType', 'linkValidity', 'linksPerPost', 'googleNews', 'isPbn', 'markedSponsored', 'acceptsSitewide',
   'acceptsForeignLanguage', 'allowed', 'topicPrices', 'turnaroundDays', 'sampleUrls', 'contentRules',
   'isVerified', 'isFeatured', 'seller', 'createdAt', 'updatedAt',
   'spamScore', 'metrics.source', 'metrics.updatedAt',
@@ -225,6 +228,18 @@ export const countByNicheAndCountry = async () => {
     niches: Object.fromEntries(nicheRows.map((r) => [r._id, r.n])),
     countries: Object.fromEntries(countryRows.map((r) => [r._id, r.n])),
   };
+};
+
+// How many live listings of a list (e.g. PBN sites) each country has, by
+// the site's own country. [{ code, n }], most first.
+export const countByCountry = async (q) => {
+  const query = await buildListingQuery(q);
+  const rows = await Listing.aggregate([
+    { $match: { ...query, country: { $nin: [null, ''] } } },
+    { $group: { _id: '$country', n: { $sum: 1 } } },
+    { $sort: { n: -1, _id: 1 } },
+  ]);
+  return rows.map((r) => ({ code: r._id, n: r.n }));
 };
 
 // page / limit from a plain params object (limit is one of PAGE_SIZES).
