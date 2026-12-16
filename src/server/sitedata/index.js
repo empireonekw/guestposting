@@ -131,7 +131,9 @@ export const autoMetricKeys = (listing) => [
 
 // Put fresh automatic data on a listing document (the caller saves it).
 export const applySiteData = (listing, { dr, dapa, authority, info, popularity, refDomains, error }, at = new Date()) => {
-  if (dapa) {
+  // Sites from Admin → Sheet import keep the sheet's DR, DA and spam score.
+  const fromSheet = !!listing.sheet?.importedAt;
+  if (dapa && !fromSheet) {
     // First DA PA Checker value: keep what the seller typed for comparison.
     ['da', 'pa'].forEach((k) => {
       if (!Number.isFinite(listing.sellerReported?.[k]) && listing[k] > 0 && listing.metrics?.source !== 'checked') {
@@ -148,7 +150,7 @@ export const applySiteData = (listing, { dr, dapa, authority, info, popularity, 
     if (dapa.pa !== null) listing.pa = dapa.pa;
     if (dapa.spam !== null) listing.spamScore = dapa.spam;
   }
-  if (dr !== undefined && dr !== null) {
+  if (dr !== undefined && dr !== null && !fromSheet) {
     // First Ahrefs value: keep what the seller typed for the comparison.
     if (!Number.isFinite(listing.sellerReported?.dr) && Number.isFinite(listing.dr) && listing.metrics?.source !== 'checked') {
       listing.set('sellerReported.dr', listing.dr);
@@ -341,7 +343,7 @@ export const dapaCreditsLeft = async () => {
 export const refreshDapa = async (listings, { max = Infinity } = {}) => {
   if (!dapaEnabled() || !listings.length) return { looked: 0, saved: 0 };
   const cutoff = Date.now() - DAPA_REFRESH_DAYS * DAY;
-  const due = listings.filter((l) => !l.autoMetrics?.dapaAt || new Date(l.autoMetrics.dapaAt).getTime() < cutoff);
+  const due = listings.filter((l) => !l.sheet?.importedAt).filter((l) => !l.autoMetrics?.dapaAt || new Date(l.autoMetrics.dapaAt).getTime() < cutoff);
   const { left } = await dapaCreditsLeft();
   const take = due.slice(0, Math.min(left, max));
   if (!take.length) return { looked: 0, saved: 0, noCredits: due.length > 0 && left === 0 };
@@ -379,6 +381,7 @@ export const refreshDueDapa = async () => {
   const due = await Listing.find({
     isDeleted: { $ne: true },
     status: { $in: ['approved', 'pending', 'changes_requested'] },
+    'sheet.importedAt': { $exists: false },
     ...dapaDue(),
   }).sort({ 'autoMetrics.dapaAt': 1, createdAt: 1 }).limit(max);
   const r = await refreshDapa(due, { max });

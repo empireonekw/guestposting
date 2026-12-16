@@ -31,6 +31,7 @@ const menuFor = (role) => {
           { name: 'Reviews of our sites', path: '/reviews' },
         ] },
         { name: 'Services & packages', icon: Boxes, path: '/admin/services', area: 'catalog' },
+        { name: 'Sheet import', icon: FileSpreadsheet, path: '/admin/sheet-import', area: 'catalog' },
         { name: 'Niches & countries', icon: Tags, path: '/admin/taxonomy', area: 'catalog' },
       ] },
       { title: 'Marketplace', items: [

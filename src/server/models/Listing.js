@@ -181,6 +181,14 @@ const listingSchema = new mongoose.Schema(
       error: String,
     },
 
+    // Added by Admin → Sheet import from the owner's Google Sheet. Its DR, DA
+    // and spam score come from the sheet, not the automatic lookups.
+    sheet: {
+      importedAt: Date,
+      syncedAt: Date,
+      categories: { type: [String], default: undefined },
+    },
+
     // Problems the last metrics check found, for the admin report.
     flags: {
       type: [
@@ -254,6 +262,7 @@ listingSchema.index({ status: 1, isDeleted: 1, traffic: -1 });
 listingSchema.index({ status: 1, isDeleted: 1, dr: -1 });
 listingSchema.index({ status: 1, isDeleted: 1, approvedAt: -1 });
 listingSchema.index({ domain: 1 });
+listingSchema.index({ 'sheet.importedAt': 1 }, { sparse: true });
 // A seller's own listings, and duplicate checks.
 listingSchema.index({ seller: 1, isDeleted: 1, createdAt: -1 });
 listingSchema.index({ url: 1 });
