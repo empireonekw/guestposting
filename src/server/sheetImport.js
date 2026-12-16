@@ -5,6 +5,7 @@ import { getTaxonomy } from './taxonomy';
 import { buildNicheMatcher } from './sheetNiches';
 import { normalizeDomain, refreshInBackground } from './sitedata';
 import { ValidationError } from './validate';
+import { kindOfTabName } from '@/data/linkKinds';
 import { BLOCKED_NICHES } from '@/data/listingOptions';
 
 // Admin → Sheet import: the owner keeps a Google spreadsheet of our own
@@ -32,8 +33,6 @@ const TOPIC_WORDS = {
   cbd: /\b(cbd|cannabis|marijuana|hemp|dispensary|thc|vape|vaping)\b/i,
 };
 const topicsOf = (...texts) => Object.keys(TOPIC_WORDS).filter((k) => texts.some((t) => TOPIC_WORDS[k].test(t)));
-// Tab names: link services that aren't guest posts.
-const SERVICE_TAB = /profile creation|forum|web ?2\.0|comment/i;
 // Background refresh of free site details right away only for small imports;
 // the scheduled job picks up the rest.
 const REFRESH_NOW_MAX = 1000;
@@ -111,7 +110,8 @@ const unescapeJs = (s) => s
   .replace(/\\u([0-9a-f]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
   .replace(/\\(.)/g, '$1');
 
-const kindOf = (name) => (SERVICE_TAB.test(name) ? 'service' : 'sites');
+// Profile, forum, Web 2.0 and comment tabs hold manual link building sites.
+const kindOf = (name) => (kindOfTabName(name) ? 'manual' : 'sites');
 
 // Every tab of the spreadsheet: [{ gid, name, kind }].
 export const listTabs = async (link) => {
@@ -123,13 +123,13 @@ export const listTabs = async (link) => {
     if (!seen.has(m[2])) {
       seen.add(m[2]);
       const name = unescapeJs(m[1]).trim();
-      tabs.push({ gid: m[2], name, kind: kindOf(name) });
+      tabs.push({ gid: m[2], name, kind: kindOf(name), linkKind: kindOfTabName(name) || 'guest_post' });
     }
   }
   if (!tabs.length) {
     // Couldn't read the tab list: fall back to the tab in the link.
     const gid = String(link).match(/gid=(\d+)/)?.[1] || '0';
-    tabs.push({ gid, name: 'Sheet', kind: 'sites' });
+    tabs.push({ gid, name: 'Sheet', kind: 'sites', linkKind: 'guest_post' });
   }
   return tabs;
 };
@@ -176,6 +176,7 @@ export const getSheetSettings = async () => {
   return {
     url: v.url || DEFAULT_URL,
     price: v.price ?? null,
+    manualPrice: v.manualPrice ?? null,
     priceAll: !!v.priceAll,
     tabs: Array.isArray(v.tabs) ? v.tabs : null,
     lastRun: v.lastRun || null,
@@ -186,23 +187,27 @@ export const getSheetSettings = async () => {
 
 const sameList = (a = [], b = []) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-const readPrice = (price) => {
+const readPrice = (price, field = 'price') => {
   if (price === '' || price === null || price === undefined) return undefined;
   const p = Number(price);
-  if (!(p > 0 && p <= 100000)) throw new ValidationError('Price must be a number above 0', 'price');
+  if (!(p > 0 && p <= 100000)) throw new ValidationError('Price must be a number above 0', field);
   return p;
 };
 
 // Read the chosen tabs and work out what changes. With `apply`, save them.
-export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = false, apply = false, user, onProgress = () => {} }) => {
+export const runSheetImport = async ({ url, tabs: chosen, price, manualPrice, priceAll = false, apply = false, user, onProgress = () => {} }) => {
   const link = String(url || DEFAULT_URL).trim();
   const id = sheetIdOf(link);
-  const defaultPrice = readPrice(price);
+  const guestPrice = readPrice(price);
+  // Manual links (profile, forum…) are sold per link, usually far cheaper.
+  const linkPrice = readPrice(manualPrice, 'manualPrice') ?? guestPrice;
+  const priceFor = (kind) => (kind === 'guest_post' ? guestPrice : linkPrice);
+  const defaultPrice = guestPrice;
   if (apply && priceAll && !defaultPrice) throw new ValidationError('Enter the price to set on all sites', 'price');
 
   const allTabs = await listTabs(link);
   const wanted = Array.isArray(chosen) && chosen.length ? new Set(chosen.map(String)) : null;
-  const tabs = allTabs.filter((t) => (wanted ? wanted.has(t.gid) : t.kind === 'sites'));
+  const tabs = allTabs.filter((t) => (wanted ? wanted.has(t.gid) : true));
   if (!tabs.length) throw new ValidationError('Choose at least one tab', 'tabs');
 
   const taxonomy = await getTaxonomy();
@@ -211,7 +216,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
 
   const sites = [];
   const skipped = [];
-  const seen = new Map(); // domain -> tab name
+  const seen = new Map(); // "kind:domain" -> tab name (one site can be a guest post and a forum link)
   const perTab = [];
   let rowCount = 0;
   let duplicates = 0;
@@ -233,8 +238,9 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       const skip = (domain, why) => { skipped.push({ tab: tab.name, line, domain, why }); stats.skipped += 1; };
       const domain = normalizeDomain(raw);
       if (!domain) { skip(raw, 'Not a valid domain'); return; }
-      if (seen.has(domain)) { duplicates += 1; stats.duplicates += 1; return; }
-      seen.set(domain, tab.name);
+      const key = `${tab.linkKind}:${domain}`;
+      if (seen.has(key)) { duplicates += 1; stats.duplicates += 1; return; }
+      seen.set(key, tab.name);
       const cell = cols.niches >= 0 ? r[cols.niches] : '';
       const m = matcher.match(cell);
       stats.sites += 1;
@@ -242,6 +248,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
         tab: tab.name,
         line,
         domain,
+        linkKind: tab.linkKind,
         niches: m.niches,
         categories: m.categories.slice(0, 10),
         unmatched: m.unmatched,
@@ -261,11 +268,12 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
   for (let i = 0; i < sites.length; i += 2000) {
     // eslint-disable-next-line no-await-in-loop
     const existing = await Listing.find({ domain: { $in: sites.slice(i, i + 2000).map((s) => s.domain) }, isDeleted: { $ne: true } })
-      .select('domain seller sheet dr da spamScore niches status price country allowed')
+      .select('domain seller sheet dr da spamScore niches status price country allowed linkKind')
       .lean();
     existing.forEach((l) => {
       // Our sheet copy wins over a seller's listing of the same domain.
-      if (!byDomain.has(l.domain) || l.sheet?.importedAt) byDomain.set(l.domain, l);
+      const key = `${l.linkKind || 'guest_post'}:${l.domain}`;
+      if (!byDomain.has(key) || l.sheet?.importedAt) byDomain.set(key, l);
     });
   }
 
@@ -274,7 +282,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
   const toUpdate = [];
   let unchanged = 0;
   sites.forEach((s) => {
-    const l = byDomain.get(s.domain);
+    const l = byDomain.get(`${s.linkKind}:${s.domain}`);
     if (l && !l.sheet?.importedAt) {
       skipped.push({ tab: s.tab, line: s.line, domain: s.domain, why: 'A seller already lists this website' });
       return;
@@ -283,7 +291,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       const set = {};
       ['dr', 'da', 'spamScore'].forEach((k) => { if (s[k] !== undefined && s[k] !== l[k]) set[k] = s[k]; });
       // A Price column always counts; the price box only with "all sites".
-      const newPrice = s.price || (priceAll ? defaultPrice : undefined);
+      const newPrice = s.price || (priceAll ? priceFor(s.linkKind) : undefined);
       if (newPrice && newPrice !== l.price) set.price = newPrice;
       if (s.country && !l.country) set.country = s.country;
       s.topics.forEach((k) => { if (!l.allowed?.[k]) set[`allowed.${k}`] = true; });
@@ -295,7 +303,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       else unchanged += 1;
       return;
     }
-    toAdd.push({ s, price: s.price || defaultPrice || null });
+    toAdd.push({ s, price: s.price || priceFor(s.linkKind) || null });
   });
 
   const inSheet = sites.map((s) => s.domain);
@@ -319,7 +327,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
   const result = {
     summary,
     perTab,
-    newSites: toAdd.slice(0, 300).map(({ s, price: p }) => ({ tab: s.tab, domain: s.domain, niches: s.niches.map(matcher.nameOf), categories: s.categories, country: s.country, dr: s.dr, da: s.da, spamScore: s.spamScore, price: p })),
+    newSites: toAdd.slice(0, 300).map(({ s, price: p }) => ({ tab: s.tab, domain: s.domain, linkKind: s.linkKind, niches: s.niches.map(matcher.nameOf), categories: s.categories, country: s.country, dr: s.dr, da: s.da, spamScore: s.spamScore, price: p })),
     changes: toUpdate.slice(0, 300).map(({ s, set }) => ({ domain: s.domain, fields: Object.keys(set).filter((k) => k !== 'category') })),
     skipped: skipped.slice(0, 300),
     unmatched: [...unmatched].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([name, n]) => ({ name, sites: n })),
@@ -334,6 +342,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       seller: user.id,
       url: `https://${s.domain}`,
       domain: s.domain,
+      linkKind: s.linkKind,
       niches: s.niches,
       category: matcher.nameOf(s.niches[0]),
       ...(s.country ? { country: s.country } : {}),
@@ -370,6 +379,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, priceAll = fals
       $set: {
         'value.url': link,
         ...(defaultPrice ? { 'value.price': defaultPrice } : {}),
+        ...(readPrice(manualPrice, 'manualPrice') ? { 'value.manualPrice': readPrice(manualPrice, 'manualPrice') } : {}),
         'value.priceAll': !!priceAll,
         ...(wanted ? { 'value.tabs': [...wanted] } : {}),
         'value.lastRun': summary,
@@ -402,6 +412,7 @@ export const startSheetJob = ({ action, ...opts }) => {
   if (job.running && Date.now() - job.startedAt < DAY) throw new ValidationError('An import is already running. Wait for it to finish.', 'url');
   sheetIdOf(opts.url || DEFAULT_URL);
   readPrice(opts.price);
+  readPrice(opts.manualPrice, 'manualPrice');
   Object.assign(job, {
     running: true, action, startedAt: Date.now(), finishedAt: null, progress: null, error: null, errorField: null, result: null,
   });
@@ -417,7 +428,7 @@ export const startSheetJob = ({ action, ...opts }) => {
 };
 
 // Save the link, price and tabs without importing.
-export const saveSheetSettings = async ({ url, price, priceAll, tabs, user }) => {
+export const saveSheetSettings = async ({ url, price, manualPrice, priceAll, tabs, user }) => {
   sheetIdOf(url);
   const p = readPrice(price) ?? null;
   await Setting.updateOne(
@@ -426,6 +437,7 @@ export const saveSheetSettings = async ({ url, price, priceAll, tabs, user }) =>
       $set: {
         'value.url': String(url).trim(),
         'value.price': p,
+        'value.manualPrice': readPrice(manualPrice, 'manualPrice') ?? null,
         'value.priceAll': !!priceAll,
         ...(Array.isArray(tabs) ? { 'value.tabs': tabs.map(String).slice(0, 200) } : {}),
         updatedBy: user.id,

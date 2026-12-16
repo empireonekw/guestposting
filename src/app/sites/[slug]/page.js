@@ -24,7 +24,7 @@ const isDomain = (slug) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(slug);
 const loadSite = cache(async (domain) => {
   await connectDB();
   const suspended = await hiddenSellerIds();
-  const rows = await Listing.find({
+  let rows = await Listing.find({
     domain: domain.toLowerCase(),
     status: 'approved',
     isDeleted: { $ne: true },
@@ -35,6 +35,11 @@ const loadSite = cache(async (domain) => {
     .sort({ isVerified: -1, price: 1 })
     .lean();
   if (!rows.length) return null;
+  // A domain sold both as a guest post and as manual links (profile,
+  // forum…): this page is about the guest post.
+  if (rows.some((r) => !r.linkKind || r.linkKind === 'guest_post')) {
+    rows = rows.filter((r) => !r.linkKind || r.linkKind === 'guest_post');
+  }
   // Only our sheet-imported copy: kept out of Google (see sitemap.js).
   const noindex = rows.every((r) => r.sheet?.importedAt);
   rows.forEach((r) => { delete r.sheet; });

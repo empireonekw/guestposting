@@ -3,6 +3,7 @@ import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import connectDB from '@/server/db';
 import Listing from '@/server/models/Listing';
+import { MANUAL_KIND_KEYS } from '@/data/linkKinds';
 import { getTaxonomy } from '@/server/taxonomy';
 import { getServiceMenu } from '@/server/services';
 import { countByNicheAndCountry, searchListings } from '@/server/listingSearch';
@@ -32,7 +33,7 @@ const loadCountsNow = async () => {
     await connectDB();
     const [counts, sites, top] = await Promise.all([
       countByNicheAndCountry(),
-      Listing.countDocuments({ status: 'approved', isDeleted: { $ne: true } }),
+      Listing.countDocuments({ status: 'approved', isDeleted: { $ne: true }, linkKind: { $nin: MANUAL_KIND_KEYS } }),
       // Real publishers for the sliding row: highest DR, publishers who are
       // away left out.
       searchListings({ sort: 'dr_desc' }, { page: 1, limit: 16 }),

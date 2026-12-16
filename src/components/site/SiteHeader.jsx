@@ -7,14 +7,15 @@ import {
   Star, TrendingUp, Search, Link2, Newspaper, Dices, Leaf, Bitcoin, PanelsTopLeft, Zap,
   Menu, X, ChevronDown, ChevronRight, LayoutGrid, User, LogOut, ShoppingBag, Layers, ShieldCheck,
   ShoppingCart, Heart, BellRing, Boxes, FileText, Megaphone, MapPin, ScanSearch, GitCompareArrows,
-  Gauge, ArrowRight, Sparkles, Bitcoin as Crypto, BadgeDollarSign, Trophy, Store, Network,
+  Gauge, ArrowRight, Sparkles, Bitcoin as Crypto, BadgeDollarSign, Trophy, Store, Network, UserRound, MessagesSquare, Globe2, MessageCircle,
 } from 'lucide-react';
 import Flag from '@/components/ui/Flag';
 import Badge from '@/components/ui/Badge';
 import { buttonClass } from '@/components/ui/Button';
 import useSession from '@/lib/useSession';
 import useBuyerLists from '@/lib/buyerLists';
-import { SITE_LISTS } from '@/data/siteLists';
+import { GUEST_POST_LISTS } from '@/data/siteLists';
+import { MANUAL_KINDS } from '@/data/linkKinds';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
 import ThemeToggle from '@/components/theme/ThemeToggle';
@@ -27,6 +28,8 @@ const LIST_ICONS = {
   star: Star, trending: TrendingUp, search: Search, link: Link2, newspaper: Newspaper,
   dice: Dices, leaf: Leaf, bitcoin: Bitcoin, layout: PanelsTopLeft, zap: Zap, network: Network,
 };
+
+const MANUAL_ICONS = { profile: UserRound, forum: MessagesSquare, web2: Globe2, comment: MessageCircle };
 
 const MENUS = [
   { id: 'sites', label: 'Sites', match: (p) => p === '/sites' || (p.startsWith('/sites/') && !p.startsWith('/sites/niche') && !p.startsWith('/sites/country')) },
@@ -50,6 +53,10 @@ const servicesMenu = (services) => [
       { label: 'Crypto guest posts', href: '/sites/crypto', icon: Crypto, note: 'Crypto and Web3 friendly sites' },
       { label: 'PBN links', href: '/sites/pbn', icon: Network, note: 'Private blog network sites' },
     ],
+  },
+  {
+    title: 'Manual link building',
+    items: MANUAL_KINDS.map((k) => ({ label: k.label, href: `/sites/${k.slug}`, icon: MANUAL_ICONS[k.key], note: k.note })),
   },
   {
     title: 'PR & local SEO',
@@ -159,7 +166,7 @@ const FeatureCard = ({ id, onNavigate }) => {
 const SitesPanel = ({ onNavigate }) => (
   <div>
     <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-      {SITE_LISTS.map((l) => {
+      {GUEST_POST_LISTS.map((l) => {
         const Icon = LIST_ICONS[l.icon] || Star;
         return (
           <Link key={l.slug} href={`/sites/${l.slug}`} onClick={onNavigate} className="group flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-line-soft">

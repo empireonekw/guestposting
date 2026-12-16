@@ -1,3 +1,4 @@
+import { MANUAL_KIND_KEYS } from '@/data/linkKinds';
 import Listing from './models/Listing';
 import { getBadgeRules, publicSeller, SELLER_FIELDS } from './reputation';
 import User from './models/User';
@@ -78,16 +79,18 @@ const memo = globalThis.__lrSearchMemo || (globalThis.__lrSearchMemo = {});
 const remember = (key, ms, load) => {
   const hit = memo[key];
   if (hit && Date.now() - hit.at < ms) return hit.value;
-  const value = load();
+  const value = Promise.resolve().then(load);
   memo[key] = { at: Date.now(), value };
   // A failed lookup isn't kept.
-  Promise.resolve(value).catch(() => { if (memo[key]?.value === value) delete memo[key]; });
+  value.catch(() => { if (memo[key]?.value === value) delete memo[key]; });
   return value;
 };
 
+// .exec() makes it a real promise: a Mongoose query can only run once, so
+// a cached query object would fail for every later visitor.
 export const hiddenSellerIds = () => remember('hidden', 30_000, () => User.find({
   $or: [{ isSuspended: true }, { role: 'seller', sellerStatus: { $in: ['pending', 'blocked'] } }],
-}).distinct('_id'));
+}).distinct('_id').exec());
 
 export const buildListingQuery = async (q) => {
   const taxonomy = await getTaxonomy();
@@ -153,6 +156,10 @@ export const buildListingQuery = async (q) => {
   if (yes(q.gnews)) query.googleNews = true;
   else if (no(q.gnews)) query.googleNews = { $ne: true };
 
+  // Manual links (profile, forum, Web 2.0, comment) only on their own
+  // pages; everywhere else lists guest posts.
+  query.linkKind = MANUAL_KIND_KEYS.includes(q.kind) ? q.kind : { $nin: MANUAL_KIND_KEYS };
+
   if (yes(q.pbn)) query.isPbn = true;
   else if (no(q.pbn)) query.isPbn = { $ne: true };
 
@@ -177,7 +184,7 @@ export const PUBLIC_FIELDS = [
   'url', 'domain', 'category', 'niches', 'description',
   'price', 'linkInsertionPrice', 'da', 'pa', 'backlinks', 'dr', 'authorityScore', 'traffic', 'semrushTraffic', 'keywords',
   'trafficHistory', 'language', 'country', 'topCountries',
-  'linkType', 'linkValidity', 'linksPerPost', 'googleNews', 'isPbn', 'markedSponsored', 'acceptsSitewide',
+  'linkType', 'linkValidity', 'linksPerPost', 'googleNews', 'isPbn', 'linkKind', 'markedSponsored', 'acceptsSitewide',
   'acceptsForeignLanguage', 'allowed', 'topicPrices', 'turnaroundDays', 'sampleUrls', 'contentRules',
   'isVerified', 'isFeatured', 'seller', 'createdAt', 'updatedAt',
   'spamScore', 'metrics.source', 'metrics.updatedAt',
@@ -219,7 +226,7 @@ export const searchListings = async (q, { page = 1, limit = 25 } = {}) => {
 export const countByNicheAndCountry = () => remember('nicheCountry', 60_000, countByNicheAndCountryNow);
 
 const countByNicheAndCountryNow = async () => {
-  const live = { status: 'approved', isDeleted: { $ne: true } };
+  const live = { status: 'approved', isDeleted: { $ne: true }, linkKind: { $nin: MANUAL_KIND_KEYS } };
   const [nicheRows, countryRows] = await Promise.all([
     Listing.aggregate([{ $match: live }, { $unwind: '$niches' }, { $group: { _id: '$niches', n: { $sum: 1 } } }]),
     Listing.aggregate([

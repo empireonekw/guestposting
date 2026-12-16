@@ -1,5 +1,6 @@
 'use client';
 
+import { kindInfo } from '@/data/linkKinds';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -506,6 +507,7 @@ const SitesExplorer = ({ data, params, fixed = {}, taxonomy, basePath, error }) 
                           {l.isFeatured && <Badge tone="warning">Featured</Badge>}
                           {l.googleNews && <Badge tone="brand">Google News</Badge>}
                           {l.isPbn && <Badge tone="warning">PBN</Badge>}
+                          {kindInfo(l.linkKind) && <Badge tone="brand">{kindInfo(l.linkKind).label}</Badge>}
                           {l.linkType === 'nofollow' && <Badge>Nofollow</Badge>}
                           {l.markedSponsored && <Badge>Sponsored tag</Badge>}
                           <AwayMark vacation={l.seller?.vacation} />

@@ -18,7 +18,7 @@ const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString() : '–');
 const when = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 const KIND = {
-  service: { label: 'Link service', tone: 'warning', hint: 'Profile, forum, Web 2.0 and comment links, not guest posts.' },
+  manual: { label: 'Manual links', tone: 'brand', hint: 'Profile, forum, Web 2.0 or comment links: listed under Services → Manual link building, not as guest posts.' },
 };
 const STEP = {
   read: (p) => `Reading tab ${p.done + 1} of ${p.total}: ${p.tab}`,
@@ -49,6 +49,7 @@ const AdminSheetImport = () => {
   const [url, setUrl] = useState('');
   const [price, setPrice] = useState('');
   const [priceAll, setPriceAll] = useState(false);
+  const [manualPrice, setManualPrice] = useState('');
   const [busy, setBusy] = useState(null);
   const [alert, setAlert] = useState(null);
   const [errors, setErrors] = useState({});
@@ -122,6 +123,7 @@ const AdminSheetImport = () => {
       setUrl(data.url || '');
       setPrice(data.price ? String(data.price) : '');
       setPriceAll(!!data.priceAll);
+      setManualPrice(data.manualPrice ? String(data.manualPrice) : '');
       if (data.job?.running) { setBusy(data.job.action); watch(); }
       loadTabs(data.url, data.tabs);
     })();
@@ -133,7 +135,7 @@ const AdminSheetImport = () => {
     setAlert(null);
     setErrors({});
     try {
-      const body = { url, price, priceAll, tabs: [...picked], action };
+      const body = { url, price, manualPrice, priceAll, tabs: [...picked], action };
       const { data } = await api.post('/admin/sheet-import', body);
       if (action === 'save') {
         setAlert({ type: 'success', message: 'Saved.' });
@@ -183,18 +185,21 @@ const AdminSheetImport = () => {
       )}
 
       <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
-        <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+        <div className="grid gap-4 sm:grid-cols-[1fr_180px_180px]">
           <Field label="Google Sheet link" htmlFor="sheet-url" error={errors.url} hint="The sheet must be shared as “Anyone with the link can view”.">
             <Input id="sheet-url" value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url && url !== settings?.url && loadTabs(url)} error={errors.url} placeholder="https://docs.google.com/spreadsheets/d/…" />
           </Field>
           <Field label="Guest post price ($)" htmlFor="sheet-price" required error={errors.price} hint="Your sheet has no prices, so every new site gets this price. A Price column in the sheet wins.">
             <Input id="sheet-price" type="number" min="1" prefix="$" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.price} placeholder="e.g. 50" />
           </Field>
+          <Field label="Manual link price ($)" htmlFor="sheet-manual-price" error={errors.manualPrice} hint="Per link, for profile, forum, Web 2.0 and comment tabs. Empty: the guest post price.">
+            <Input id="sheet-manual-price" type="number" min="1" prefix="$" value={manualPrice} onChange={(e) => setManualPrice(e.target.value)} error={errors.manualPrice} placeholder="e.g. 10" />
+          </Field>
         </div>
         <label className="mt-4 flex items-start gap-2 text-[13px] text-ink">
           <input type="checkbox" checked={priceAll} onChange={(e) => setPriceAll(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-600" />
           <span>
-            Also set this price on all sites imported before
+            Also set these prices on all sites imported before
             <span className="block text-[12px] text-ink-faint">Leave it off to keep prices you changed by hand on single sites.</span>
           </span>
         </label>

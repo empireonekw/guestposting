@@ -62,6 +62,8 @@ const listingSchema = new mongoose.Schema(
     linkValidity: { type: String, enum: ['permanent', '24m', '12m', '6m'], default: 'permanent' },
     linksPerPost: { type: Number, default: 1, min: 1 },
     googleNews: { type: Boolean, default: false },
+    // What is sold: a guest post, or a single manual link (data/linkKinds.js).
+    linkKind: { type: String, enum: ['guest_post', 'profile', 'forum', 'web2', 'comment'], default: 'guest_post' },
     // Part of a private blog network (PBN): listed under PBN links.
     isPbn: { type: Boolean, default: false },
     markedSponsored: { type: Boolean, default: false },
@@ -265,6 +267,7 @@ listingSchema.index({ status: 1, isDeleted: 1, dr: -1 });
 listingSchema.index({ status: 1, isDeleted: 1, approvedAt: -1 });
 listingSchema.index({ domain: 1 });
 listingSchema.index({ status: 1, isDeleted: 1, isPbn: 1 });
+listingSchema.index({ status: 1, isDeleted: 1, linkKind: 1 });
 listingSchema.index({ 'sheet.importedAt': 1 }, { sparse: true });
 // A seller's own listings, and duplicate checks.
 listingSchema.index({ seller: 1, isDeleted: 1, createdAt: -1 });

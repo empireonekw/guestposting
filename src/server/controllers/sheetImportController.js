@@ -26,7 +26,7 @@ export const postSheetImport = async (request, params, user) => {
     const body = await readBody(request);
     if (body.action === 'tabs') return json({ tabs: await listTabs(body.url) });
     if (body.action === 'save') {
-      await saveSheetSettings({ url: body.url, price: body.price, priceAll: body.priceAll === true, tabs: tabsOf(body), user });
+      await saveSheetSettings({ url: body.url, price: body.price, manualPrice: body.manualPrice, priceAll: body.priceAll === true, tabs: tabsOf(body), user });
       return json({ message: 'Saved.', ...(await getSheetSettings()) });
     }
     const job = startSheetJob({
@@ -34,6 +34,7 @@ export const postSheetImport = async (request, params, user) => {
       url: body.url,
       tabs: tabsOf(body),
       price: body.price,
+      manualPrice: body.manualPrice,
       priceAll: body.priceAll === true,
       user,
     });

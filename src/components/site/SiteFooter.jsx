@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Flag from '@/components/ui/Flag';
-import { SITE_LISTS } from '@/data/siteLists';
+import { GUEST_POST_LISTS } from '@/data/siteLists';
 import BRAND from '@/data/brand';
 import Logo from '@/components/ui/Logo';
 import { POLICIES } from '@/data/legal';
@@ -34,7 +34,7 @@ const SiteFooter = ({ taxonomy }) => {
 
           <Column title="Publisher lists">
             <li><Link href="/sites" className="hover:text-white">All publishers</Link></li>
-            {SITE_LISTS.slice(0, 5).map((l) => (
+            {GUEST_POST_LISTS.slice(0, 5).map((l) => (
               <li key={l.slug}><Link href={`/sites/${l.slug}`} className="hover:text-white">{l.menuTitle}</Link></li>
             ))}
           </Column>

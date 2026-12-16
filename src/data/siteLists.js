@@ -2,6 +2,7 @@
 // filters fixed, plus its own title and description for search engines.
 
 import { BLOCKED_TOPICS } from './listingOptions';
+import { MANUAL_KINDS } from './linkKinds';
 
 const ALL_SITE_LISTS = [
   {
@@ -96,7 +97,22 @@ const ALL_SITE_LISTS = [
   },
 ];
 
+// Manual link building: one page per kind, shown in the Services menu
+// rather than the Sites menu.
+const MANUAL_LISTS = MANUAL_KINDS.map((k) => ({
+  slug: k.slug,
+  icon: 'link',
+  title: k.title,
+  menuTitle: k.label,
+  description: k.description,
+  params: { kind: k.key },
+  manual: true,
+  countryChips: true,
+}));
+
 // Lists for blocked topics (casino, CBD) are left out, so their pages 404.
-export const SITE_LISTS = ALL_SITE_LISTS.filter((l) => !Object.keys(l.params).some((k) => BLOCKED_TOPICS.includes(k)));
+export const SITE_LISTS = [...ALL_SITE_LISTS, ...MANUAL_LISTS].filter((l) => !Object.keys(l.params).some((k) => BLOCKED_TOPICS.includes(k)));
+// The guest post lists, for the Sites menu and the footer.
+export const GUEST_POST_LISTS = SITE_LISTS.filter((l) => !l.manual);
 
 export const SITE_LIST_BY_SLUG = Object.fromEntries(SITE_LISTS.map((l) => [l.slug, l]));
