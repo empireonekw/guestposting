@@ -12,7 +12,7 @@ import { Field, Input } from '@/components/ui/Field';
 // DR, DA, spam score and niches of sites imported before.
 
 const errorOf = (err, fallback) => err.response?.data?.message || fallback;
-const FIELD_LABEL = { dr: 'DR', da: 'DA', spamScore: 'spam score', niches: 'niches' };
+const FIELD_LABEL = { dr: 'DR', da: 'DA', spamScore: 'spam score', niches: 'niches', price: 'price' };
 const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString() : '–');
 const when = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
@@ -37,6 +37,7 @@ const AdminSheetImport = () => {
   const [settings, setSettings] = useState(null);
   const [url, setUrl] = useState('');
   const [price, setPrice] = useState('');
+  const [priceAll, setPriceAll] = useState(false);
   const [busy, setBusy] = useState(null);
   const [alert, setAlert] = useState(null);
   const [errors, setErrors] = useState({});
@@ -48,6 +49,7 @@ const AdminSheetImport = () => {
       setSettings(data);
       setUrl((u) => u || data.url || '');
       setPrice((p) => p || (data.price ? String(data.price) : ''));
+      if (data.priceAll) setPriceAll(true);
     } catch (err) {
       setAlert({ type: 'error', message: errorOf(err, 'Could not load the sheet settings.') });
     }
@@ -59,7 +61,7 @@ const AdminSheetImport = () => {
     setAlert(null);
     setErrors({});
     try {
-      const { data } = await api.post('/admin/sheet-import', { url, price, action }, { timeout: 180000 });
+      const { data } = await api.post('/admin/sheet-import', { url, price, priceAll, action }, { timeout: 180000 });
       if (action === 'save') {
         setAlert({ type: 'success', message: 'Saved.' });
       } else {
@@ -109,10 +111,17 @@ const AdminSheetImport = () => {
           <Field label="Google Sheet link" htmlFor="sheet-url" error={errors.url} hint="The sheet must be shared as “Anyone with the link can view”. The tab in the link is the one imported.">
             <Input id="sheet-url" value={url} onChange={(e) => setUrl(e.target.value)} error={errors.url} placeholder="https://docs.google.com/spreadsheets/d/…" />
           </Field>
-          <Field label="Price for new sites" htmlFor="sheet-price" error={errors.price} hint="Guest post price. A Price column in the sheet wins.">
+          <Field label="Guest post price ($)" htmlFor="sheet-price" required error={errors.price} hint="Your sheet has no prices, so every new site gets this price. A Price column in the sheet wins.">
             <Input id="sheet-price" type="number" min="1" prefix="$" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.price} placeholder="e.g. 50" />
           </Field>
         </div>
+        <label className="mt-4 flex items-start gap-2 text-[13px] text-ink">
+          <input type="checkbox" checked={priceAll} onChange={(e) => setPriceAll(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-600" />
+          <span>
+            Also set this price on all sites imported before
+            <span className="block text-[12px] text-ink-faint">Leave it off to keep prices you changed by hand on single sites.</span>
+          </span>
+        </label>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <Button onClick={() => run('import')} loading={busy === 'import'} disabled={!!busy}>
             {busy !== 'import' && <RefreshCw size={16} />} Import now

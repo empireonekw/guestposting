@@ -95,13 +95,13 @@ export const getSheetSettings = async () => {
   const doc = await Setting.findOne({ key: KEY }).lean();
   const v = doc?.value || {};
   const total = await Listing.countDocuments({ 'sheet.importedAt': { $exists: true }, isDeleted: { $ne: true } });
-  return { url: v.url || DEFAULT_URL, price: v.price ?? null, lastRun: v.lastRun || null, total, running: state.running };
+  return { url: v.url || DEFAULT_URL, price: v.price ?? null, priceAll: !!v.priceAll, lastRun: v.lastRun || null, total, running: state.running };
 };
 
 const sameList = (a = [], b = []) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // Read the sheet and work out what changes. With `apply`, save them.
-export const runSheetImport = async ({ url, price, apply = false, user }) => {
+export const runSheetImport = async ({ url, price, priceAll = false, apply = false, user }) => {
   const link = String(url || DEFAULT_URL).trim();
   const defaultPrice = price === '' || price === null || price === undefined ? undefined : Number(price);
   if (defaultPrice !== undefined && !(defaultPrice > 0 && defaultPrice <= 100000)) {
@@ -148,7 +148,7 @@ export const runSheetImport = async ({ url, price, apply = false, user }) => {
   });
 
   const existing = await Listing.find({ domain: { $in: sites.map((s) => s.domain) }, isDeleted: { $ne: true } })
-    .select('domain seller sheet dr da spamScore niches status')
+    .select('domain seller sheet dr da spamScore niches status price')
     .lean();
   const byDomain = new Map();
   existing.forEach((l) => {
@@ -169,6 +169,9 @@ export const runSheetImport = async ({ url, price, apply = false, user }) => {
     if (l) {
       const set = {};
       ['dr', 'da', 'spamScore'].forEach((k) => { if (s[k] !== undefined && s[k] !== l[k]) set[k] = s[k]; });
+      // A Price column always counts; the price box only with "all sites".
+      const newPrice = s.price || (priceAll ? defaultPrice : undefined);
+      if (newPrice && newPrice !== l.price) set.price = newPrice;
       if (!sameList(s.niches, l.niches || [])) {
         set.niches = s.niches;
         set.category = matcher.nameOf(s.niches[0]);
@@ -204,7 +207,8 @@ export const runSheetImport = async ({ url, price, apply = false, user }) => {
     unmatched: [...unmatched].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([name, sites]) => ({ name, sites })),
   };
   if (!apply) return preview;
-  if (summary.needPrice) throw new ValidationError(`${summary.needPrice} new site(s) have no price. Enter “Price for new sites” first.`, 'price');
+  if (summary.needPrice) throw new ValidationError(`${summary.needPrice} new site(s) have no price. Enter a price first.`, 'price');
+  if (priceAll && !defaultPrice) throw new ValidationError('Enter the price to set on all sites', 'price');
 
   state.running = true;
   try {
@@ -243,7 +247,7 @@ export const runSheetImport = async ({ url, price, apply = false, user }) => {
     if (insertedIds.length) refreshInBackground(insertedIds);
     await Setting.updateOne(
       { key: KEY },
-      { $set: { 'value.url': link, ...(defaultPrice ? { 'value.price': defaultPrice } : {}), 'value.lastRun': summary, updatedBy: user.id } },
+      { $set: { 'value.url': link, ...(defaultPrice ? { 'value.price': defaultPrice } : {}), 'value.priceAll': !!priceAll, 'value.lastRun': summary, updatedBy: user.id } },
       { upsert: true },
     );
     await logActivity(user.id, 'SHEET_IMPORT', null, `Sheet import: ${summary.added} added, ${summary.updated} updated, ${summary.skipped} skipped`);
@@ -254,9 +258,9 @@ export const runSheetImport = async ({ url, price, apply = false, user }) => {
 };
 
 // Save the link and default price without importing.
-export const saveSheetSettings = async ({ url, price, user }) => {
+export const saveSheetSettings = async ({ url, price, priceAll, user }) => {
   csvUrlOf(url);
   const p = price === '' || price === null || price === undefined ? null : Number(price);
   if (p !== null && !(p > 0 && p <= 100000)) throw new ValidationError('Price must be a number above 0', 'price');
-  await Setting.updateOne({ key: KEY }, { $set: { 'value.url': String(url).trim(), 'value.price': p, updatedBy: user.id } }, { upsert: true });
+  await Setting.updateOne({ key: KEY }, { $set: { 'value.url': String(url).trim(), 'value.price': p, 'value.priceAll': !!priceAll, updatedBy: user.id } }, { upsert: true });
 };

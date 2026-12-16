@@ -12,15 +12,15 @@ export const getSheetImport = async () => {
   }
 };
 
-// POST /api/admin/sheet-import { url, price, action: 'check' | 'import' | 'save' }
+// POST /api/admin/sheet-import { url, price, priceAll, action: 'check' | 'import' | 'save' }
 export const postSheetImport = async (request, params, user) => {
   try {
     const body = await readBody(request);
     if (body.action === 'save') {
-      await saveSheetSettings({ url: body.url, price: body.price, user });
+      await saveSheetSettings({ url: body.url, price: body.price, priceAll: body.priceAll === true, user });
       return json({ message: 'Saved.', ...(await getSheetSettings()) });
     }
-    const result = await runSheetImport({ url: body.url, price: body.price, apply: body.action === 'import', user });
+    const result = await runSheetImport({ url: body.url, price: body.price, priceAll: body.priceAll === true, apply: body.action === 'import', user });
     return json(result);
   } catch (error) {
     return serverError(error);
