@@ -50,7 +50,7 @@ const SectionHead = ({ eyebrow, title, text, action, center = false }) => (
 
 // Why buy here: what the platform really does, nothing it doesn't.
 const Features = () => (
-  <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+  <section className="cv-auto relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
     <SectionHead center eyebrow="Why Guest Posting" title={<>Links you can <span className="marker">trust</span>, not just buy</>} text="Every step is checked, so you know what you are paying for and that it stays live." />
     <div className="grid gap-4 md:grid-cols-6">
       <div className="reveal glow-card group relative overflow-hidden rounded-3xl raised-card bg-surface p-7 md:col-span-4">
@@ -99,7 +99,7 @@ const Features = () => (
 );
 
 const HowItWorks = () => (
-  <section className="relative overflow-hidden bg-canvas">
+  <section className="cv-auto relative overflow-hidden bg-canvas">
     <div aria-hidden="true" className="bg-dots absolute inset-0 [mask-image:linear-gradient(180deg,#000,transparent)]" />
     <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
       <SectionHead center eyebrow="How it works" title="From search to live link in four steps" />
@@ -143,7 +143,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
       <HowItWorks />
 
       {/* Ready-made lists */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <SectionHead
           eyebrow="Start here"
           title="Ready-made publisher lists"
@@ -165,7 +165,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
       </section>
 
       {/* Browse by country */}
-      <section className="bg-canvas">
+      <section className="cv-auto bg-canvas">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
           <SectionHead
             eyebrow="By country"
@@ -178,7 +178,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
       </section>
 
       {/* Popular niches */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <SectionHead
           eyebrow="By niche"
           title="Popular niches"
@@ -196,7 +196,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
       </section>
 
       {/* Services */}
-      <section className="bg-canvas">
+      <section className="cv-auto bg-canvas">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
           <SectionHead eyebrow="Services" title="Everything for off-page SEO" action={<Link href="/services" className={buttonClass({ variant: 'secondary' })}>All services <ArrowRight size={16} /></Link>} />
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -225,7 +225,7 @@ const HomePage = ({ taxonomy, counts, stats, services, fresh = [] }) => {
       </section>
 
       {/* Two calls to action: buyers and sellers */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="reveal bg-aurora grain relative isolate overflow-hidden rounded-3xl px-7 py-11 sm:px-11 sm:py-14">
             <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full border border-white/10" />

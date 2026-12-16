@@ -34,13 +34,13 @@ const HomeHero = ({ taxonomy, stats }) => {
             Reviewed publishers · Checked links
             <span className="h-px w-8 bg-accent-400 lg:hidden" aria-hidden="true" />
           </p>
-          <h1 className="fade-up text-[44px] font-medium leading-[1.02] text-ink [animation-delay:80ms] sm:text-[64px] lg:text-[76px]">
+          <h1 className="rise text-[44px] font-medium leading-[1.02] text-ink [animation-delay:80ms] sm:text-[64px] lg:text-[76px]">
             Guest posts on <span className="marker">real sites</span>
           </h1>
-          <p className="fade-up mt-4 font-display text-[26px] text-ink-soft [animation-delay:140ms] sm:text-[34px]">
+          <p className="rise mt-4 font-display text-[26px] text-ink-soft [animation-delay:140ms] sm:text-[34px]">
             for <RotatingWord words={WORDS} className="text-ink" /> brands
           </p>
-          <p className="fade-up mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-ink-soft [animation-delay:200ms] lg:mx-0">
+          <p className="rise mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-ink-soft [animation-delay:200ms] lg:mx-0">
             Search publishers by niche, country and authority, compare checked DR, DA and traffic, and order with one form. Every link is checked when it goes live, then every month.
           </p>
 

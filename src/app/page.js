@@ -17,7 +17,17 @@ export const metadata = {
 
 // Live numbers for the hero and the browse sections. The page still renders
 // (with zeros) if the database can't be reached.
+// Kept for a minute: the same for every visitor, and counting every
+// listing on each visit made the page slow.
+const homeCache = globalThis.__lrHome || (globalThis.__lrHome = { at: 0, data: null });
 const loadCounts = async () => {
+  if (homeCache.data && Date.now() - homeCache.at < 60_000) return homeCache.data;
+  const data = await loadCountsNow();
+  if (data.sites) { homeCache.data = data; homeCache.at = Date.now(); }
+  return data;
+};
+
+const loadCountsNow = async () => {
   try {
     await connectDB();
     const [counts, sites, top] = await Promise.all([

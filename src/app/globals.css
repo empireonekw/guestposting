@@ -522,6 +522,17 @@
 
 /* Load-in for the hero: plain CSS, so it runs before any JavaScript. */
 .fade-up { animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Like fade-up but never invisible: the hero headline and intro are what
+   Google times as the page's main content, so they show on the first paint. */
+@keyframes rise {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+.rise { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Sections below the first screen are laid out (and their flags fetched)
+   only when they come near the screen. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 /* Sections slide in as they scroll into view. Browsers without scroll
    timelines simply show them. */
@@ -541,7 +552,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal, .grow-on-scroll, .fade-up, .orbit, .orbit-reverse, .scroll-progress, .menu-in { animation: none !important; }
+  .reveal, .grow-on-scroll, .fade-up, .rise, .orbit, .orbit-reverse, .scroll-progress, .menu-in { animation: none !important; }
   .raised:hover, .raised:active, .raised-card:hover, .raised-card:active { transform: none; }
   .border-beam::before { animation: none; }
   *, *::before, *::after {

@@ -72,10 +72,22 @@ const yes = (value) => value === 'yes' || value === '1' || value === 'true';
 const no = (value) => value === 'no' || value === '0' || value === 'false';
 
 // Sellers whose listings buyers must not see.
-export const hiddenSellerIds = () =>
-  User.find({
-    $or: [{ isSuspended: true }, { role: 'seller', sellerStatus: { $in: ['pending', 'blocked'] } }],
-  }).distinct('_id');
+// Read on almost every public page, so kept for 30 seconds: a newly
+// suspended seller's sites disappear within half a minute.
+const memo = globalThis.__lrSearchMemo || (globalThis.__lrSearchMemo = {});
+const remember = (key, ms, load) => {
+  const hit = memo[key];
+  if (hit && Date.now() - hit.at < ms) return hit.value;
+  const value = load();
+  memo[key] = { at: Date.now(), value };
+  // A failed lookup isn't kept.
+  Promise.resolve(value).catch(() => { if (memo[key]?.value === value) delete memo[key]; });
+  return value;
+};
+
+export const hiddenSellerIds = () => remember('hidden', 30_000, () => User.find({
+  $or: [{ isSuspended: true }, { role: 'seller', sellerStatus: { $in: ['pending', 'blocked'] } }],
+}).distinct('_id'));
 
 export const buildListingQuery = async (q) => {
   const taxonomy = await getTaxonomy();
@@ -204,7 +216,9 @@ export const searchListings = async (q, { page = 1, limit = 25 } = {}) => {
 // How many live listings each niche and each country has, for the
 // browse-by-niche and browse-by-country pages. A country counts a listing
 // whose main country or top-3 traffic countries include it.
-export const countByNicheAndCountry = async () => {
+export const countByNicheAndCountry = () => remember('nicheCountry', 60_000, countByNicheAndCountryNow);
+
+const countByNicheAndCountryNow = async () => {
   const live = { status: 'approved', isDeleted: { $ne: true } };
   const [nicheRows, countryRows] = await Promise.all([
     Listing.aggregate([{ $match: live }, { $unwind: '$niches' }, { $group: { _id: '$niches', n: { $sum: 1 } } }]),
