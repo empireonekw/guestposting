@@ -160,8 +160,11 @@ export const buildListingQuery = async (q) => {
   // pages; everywhere else lists guest posts.
   query.linkKind = MANUAL_KIND_KEYS.includes(q.kind) ? q.kind : { $nin: MANUAL_KIND_KEYS };
 
-  if (yes(q.pbn)) query.isPbn = true;
-  else if (no(q.pbn)) query.isPbn = { $ne: true };
+  // PBN: sites marked as PBN, and every guest post site imported from the
+  // owner's Google Sheet (those are our own network).
+  const SHEET = { 'sheet.importedAt': { $exists: true } };
+  if (yes(q.pbn)) and.push({ $or: [{ isPbn: true }, SHEET] });
+  else if (no(q.pbn)) and.push({ isPbn: { $ne: true } }, { 'sheet.importedAt': { $exists: false } });
 
   if (yes(q.sponsored)) query.markedSponsored = true;
   else if (no(q.sponsored)) query.markedSponsored = { $ne: true };

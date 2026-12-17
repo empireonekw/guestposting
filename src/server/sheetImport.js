@@ -268,7 +268,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, manualPrice, pr
   for (let i = 0; i < sites.length; i += 2000) {
     // eslint-disable-next-line no-await-in-loop
     const existing = await Listing.find({ domain: { $in: sites.slice(i, i + 2000).map((s) => s.domain) }, isDeleted: { $ne: true } })
-      .select('domain seller sheet dr da spamScore niches status price country allowed linkKind')
+      .select('domain seller sheet dr da spamScore niches status price country allowed linkKind isPbn')
       .lean();
     existing.forEach((l) => {
       // Our sheet copy wins over a seller's listing of the same domain.
@@ -295,6 +295,7 @@ export const runSheetImport = async ({ url, tabs: chosen, price, manualPrice, pr
       if (newPrice && newPrice !== l.price) set.price = newPrice;
       if (s.country && !l.country) set.country = s.country;
       s.topics.forEach((k) => { if (!l.allowed?.[k]) set[`allowed.${k}`] = true; });
+      if (s.linkKind === 'guest_post' && !l.isPbn) set.isPbn = true;
       if (!sameList(s.niches, l.niches || [])) {
         set.niches = s.niches;
         set.category = matcher.nameOf(s.niches[0]);
@@ -343,6 +344,8 @@ export const runSheetImport = async ({ url, tabs: chosen, price, manualPrice, pr
       url: `https://${s.domain}`,
       domain: s.domain,
       linkKind: s.linkKind,
+      // The sheet is the owner's own network: its guest post sites are PBN sites.
+      isPbn: s.linkKind === 'guest_post',
       niches: s.niches,
       category: matcher.nameOf(s.niches[0]),
       ...(s.country ? { country: s.country } : {}),
